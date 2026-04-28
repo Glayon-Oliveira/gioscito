@@ -8,28 +8,18 @@ import com.lmlasmo.gioscito.core.flow.data.CRUDRepository;
 import com.lmlasmo.gioscito.core.flow.filter.FilterChain;
 import com.lmlasmo.gioscito.core.flow.filter.FilterChainAssembler;
 import com.lmlasmo.gioscito.core.flow.filter.FilterFactoryRegistry;
-import com.lmlasmo.gioscito.core.flow.security.SecurityFilterChain;
-import com.lmlasmo.gioscito.core.flow.security.SecurityFilterChainAssembler;
-import com.lmlasmo.gioscito.core.flow.security.SecurityFilterFactoryRegistry;
 import com.lmlasmo.gioscito.core.scheme.model.CollectionScheme;
 import com.lmlasmo.gioscito.core.scheme.model.FullScheme;
 
 public class CollectionOperationExecutorMapBuilder {
 	
-	private SecurityFilterFactoryRegistry securityFilterFactoryRegistry;
 	private FilterFactoryRegistry filterFactoryRegistry;
 	private CollectionOperationHandlerAssembler operationHandlerAssembler;
 	
 	public static CollectionOperationExecutorMapBuilder newInstance() {
 		return new CollectionOperationExecutorMapBuilder()
-				.with(SecurityFilterFactoryRegistry.open())
 				.with(FilterFactoryRegistry.open())
 				.with(CollectionOperationHandlerAssemblerBuilder.newInstance().build());
-	}
-	
-	public CollectionOperationExecutorMapBuilder with(SecurityFilterFactoryRegistry registry) {
-		this.securityFilterFactoryRegistry = registry;
-		return this;
 	}
 	
 	public CollectionOperationExecutorMapBuilder with(FilterFactoryRegistry registry) {
@@ -43,7 +33,6 @@ public class CollectionOperationExecutorMapBuilder {
 	}
 	
 	public CollectionOperationExecutorMap build(FullScheme fullScheme, CRUDRepository repository) {
-		if(!securityFilterFactoryRegistry.isClosed()) securityFilterFactoryRegistry.close();
 		if(!filterFactoryRegistry.isClosed()) filterFactoryRegistry.close();
 		
 		Set<CollectionOperationExecutor> executors = new HashSet<>();
@@ -58,9 +47,6 @@ public class CollectionOperationExecutorMapBuilder {
 	private CollectionOperationExecutor assemble(CollectionScheme collection, CRUDRepository repository) {
 		String name = collection.getName();
 		
-		SecurityFilterChain securityFilterChain = new SecurityFilterChainAssembler(securityFilterFactoryRegistry)
-				.assemble(collection);
-		
 		FilterChain filterChain = new FilterChainAssembler(filterFactoryRegistry)
 				.assemble(collection);
 		
@@ -68,7 +54,7 @@ public class CollectionOperationExecutorMapBuilder {
 		UnknownFieldVerifier verifier = new UnknownFieldVerifier(collection);
 		
 		return new CollectionOperationExecutor(
-				name, verifier, operationHandler, securityFilterChain, filterChain
+				name, verifier, operationHandler, filterChain
 				);
 	}
 	

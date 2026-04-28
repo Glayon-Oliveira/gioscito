@@ -18,8 +18,22 @@ public class FilterFactoryRegistry extends CloseableRegistry {
 	private Set<FilterFactory> factories = Collections.unmodifiableSet(originalFactories);
 	
 	public FilterFactoryRegistry add(FilterFactory factory) {
-		super.add(factory, originalFactories);
+		if(factory instanceof TopFilterDispatcherFactory dispatcherFactory) {
+			addTopFilterDispatcher(dispatcherFactory);
+		}else {
+			super.add(factory, originalFactories);
+		}
+		
 		return this;
+	}
+	
+	private void addTopFilterDispatcher(TopFilterDispatcherFactory factory) {
+		Set<FilterFactory> factories = new LinkedHashSet<>();
+		factories.add(factory);
+		factories.addAll(originalFactories);
+		
+		originalFactories.clear();
+		originalFactories.addAll(factories);
 	}
 	
 }

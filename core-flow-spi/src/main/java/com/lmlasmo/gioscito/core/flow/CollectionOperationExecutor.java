@@ -10,9 +10,8 @@ import com.lmlasmo.gioscito.core.flow.data.PsCriteria;
 import com.lmlasmo.gioscito.core.flow.data.PsQuery;
 import com.lmlasmo.gioscito.core.flow.filter.FilterChain;
 import com.lmlasmo.gioscito.core.flow.publisher.ReactiveSingler;
-import com.lmlasmo.gioscito.core.flow.publisher.ReactiveStream;
 import com.lmlasmo.gioscito.core.flow.publisher.ReactiveSingler.SinglerContextBuilder;
-import com.lmlasmo.gioscito.core.flow.security.SecurityFilterChain;
+import com.lmlasmo.gioscito.core.flow.publisher.ReactiveStream;
 
 import lombok.Getter;
 import lombok.NonNull;
@@ -24,7 +23,6 @@ public class CollectionOperationExecutor {
 	@NonNull @Getter private String collectionName;
 	@NonNull UnknownFieldVerifier unknownFieldVefirier;
 	@NonNull private CollectionOperationHandler operationHandler;
-	@NonNull private SecurityFilterChain securityFilterChain;
 	@NonNull private FilterChain filterChain;
 	
 	public ReactiveSingler<Content> create(ReactiveSingler<Content> create) {
@@ -32,9 +30,8 @@ public class CollectionOperationExecutor {
 					ctx.put("crudOperation", CRUDOperationType.CREATE);
 					ctx.put("collectionName", collectionName);
 				})
-				.as(securityFilterChain::doFilter)
-				.operation(c -> unknownFieldVefirier.verify(c.getKeys()))
 				.as(filterChain::doFilter)
+				.operation(c -> unknownFieldVefirier.verify(c.getKeys()))
 				.as(operationHandler::create);
 	}
 	
@@ -44,10 +41,9 @@ public class CollectionOperationExecutor {
 					ctx.put("query", psQuery);
 					ctx.put("collectionName", collectionName);
 				})
-				.as(securityFilterChain::doFilter)
+				.as(filterChain::doFilter)
 				.operation(c -> unknownFieldVefirier.verify(c.getKeys()))
 				.as(this::verifyQueryFields)
-				.as(filterChain::doFilter)
 				.as(operationHandler::update);
 	}
 	
@@ -57,10 +53,9 @@ public class CollectionOperationExecutor {
 					ctx.put("id", id);
 					ctx.put("collectionName", collectionName);
 				})
-				.as(securityFilterChain::doFilter)
-				.operation(c -> unknownFieldVefirier.verify(c.toMap().keySet()))
-				.as(this::verifyQueryFields)
 				.as(filterChain::doFilter)
+				.operation(c -> unknownFieldVefirier.verify(c.getKeys()))
+				.as(this::verifyQueryFields)
 				.as(operationHandler::updateById);
 	}
 	
@@ -68,10 +63,9 @@ public class CollectionOperationExecutor {
 		return delete.contextWriter(ctx -> {
 					ctx.put("crudOperation", CRUDOperationType.UPDATE);
 					ctx.put("collectionName", collectionName);
-				})
-				.as(securityFilterChain::doFilter)
-				.as(this::verifyQueryFields)
+				})				
 				.as(filterChain::doFilter)
+				.as(this::verifyQueryFields)
 				.as(operationHandler::delete);
 	}
 	
@@ -80,9 +74,8 @@ public class CollectionOperationExecutor {
 					ctx.put("crudOperation", CRUDOperationType.UPDATE);
 					ctx.put("collectionName", collectionName);
 				})
-				.as(securityFilterChain::doFilter)
-				.as(this::verifyQueryFields)
 				.as(filterChain::doFilter)
+				.as(this::verifyQueryFields)
 				.as(operationHandler::deleteById);
 	}
 	
@@ -91,9 +84,8 @@ public class CollectionOperationExecutor {
 					ctx.put("crudOperation", CRUDOperationType.FIND);
 					ctx.put("collectionName", collectionName);
 				})
-				.as(securityFilterChain::doFilter)
-				.as(this::verifyQueryFields)
 				.as(filterChain::doFilter)
+				.as(this::verifyQueryFields)
 				.toStream(operationHandler::find);
 	}
 	
@@ -102,9 +94,8 @@ public class CollectionOperationExecutor {
 					ctx.put("crudOperation", CRUDOperationType.FIND);
 					ctx.put("collectionName", collectionName);
 				})
-				.as(securityFilterChain::doFilter)
-				.as(this::verifyQueryFields)
 				.as(filterChain::doFilter)
+				.as(this::verifyQueryFields)
 				.as(operationHandler::findById);
 	}
 	
