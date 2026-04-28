@@ -1,7 +1,5 @@
 package com.lmlasmo.gioscito.core.content;
 
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Map.Entry;
 
 import com.lmlasmo.gioscito.core.content.model.FieldContentParser;
@@ -14,22 +12,16 @@ public class CollectionContentParser {
 
 	@NonNull private FieldContentParserMap parserMap;
 	
-	public Map<String, Object> parse(Map<String, Object> content) {
-		Map<String, Object> parsedContent = new HashMap<>();
+	public Content parse(Content content) {
+		Content.ReBuilder rebuilder = content.builder();
 		
-		for(Entry<String, Object> ey: content.entrySet()) {
+		for(Entry<String, Object> ey: content.toMap().entrySet()) {
 			FieldContentParser parser = parserMap.get(ey.getKey());
 			
-			if(parser != null) {
-				Object parsedValue = parser.parse(ey.getValue());
-				
-				parsedContent.put(ey.getKey(), parsedValue);
-			}else {
-				parsedContent.put(ey.getKey(), ey.getValue());
-			}
+			rebuilder.replace(ey.getKey(), parser.parse(ey.getValue()));
 		}
 		
-		return content;
+		return rebuilder.build();
 	}
 	
 }

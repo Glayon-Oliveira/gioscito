@@ -1,7 +1,6 @@
 package com.lmlasmo.gioscito.core.content;
 
 import java.util.LinkedHashSet;
-import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -30,7 +29,7 @@ public class CollectionContentValidator {
 		this.fieldValidators = fieldValidators;
 	}
 	
-	public void validateByFields(Map<String, Object> content) {
+	public void validateByFields(Content content) {
 		Set<Supplier<FieldValidationResult>> validateProperties = new LinkedHashSet<>();
 		Set<Supplier<FieldValidationResult>> validateConstraints = new LinkedHashSet<>();
 		
@@ -45,7 +44,7 @@ public class CollectionContentValidator {
 		validate(validateConstraints);
 	}
 	
-	public void validateByResources(Map<String, Object> content) {
+	public void validateByResources(Content content) {
 		resourceValidators.forEach(v -> v.validate(content));
 	}
 	

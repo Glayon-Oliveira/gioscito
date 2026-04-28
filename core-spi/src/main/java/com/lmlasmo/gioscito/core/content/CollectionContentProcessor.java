@@ -1,7 +1,5 @@
 package com.lmlasmo.gioscito.core.content;
 
-import java.util.Map;
-
 import lombok.Getter;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -14,8 +12,8 @@ public class CollectionContentProcessor {
 	@NonNull private CollectionContentValidator validator;
 	@NonNull private CollectionContentTransformer transformer;
 	
-	public Map<String, Object> process(Map<String, Object> content) {
-		Map<String, Object> transformed = transformer.transformByFields(content, true);
+	public Content process(Content content) {
+		Content transformed = transformer.transformByFields(content, true);
 		validator.validateByFields(content);
 		transformed = transformer.transformByFields(content, false);
 		

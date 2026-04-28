@@ -1,9 +1,9 @@
 package com.lmlasmo.gioscito.core.content.model;
 
-import java.util.Map;
+import com.lmlasmo.gioscito.core.content.Content;
 
 public interface ResourceContentValidator {
 
-	public void validate(Map<String, Object> content);
+	public void validate(Content content);
 	
 }

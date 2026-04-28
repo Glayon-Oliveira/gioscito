@@ -1,13 +1,10 @@
 package com.lmlasmo.gioscito.core.content;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Set;
 
 import com.lmlasmo.gioscito.core.content.model.ResourceContentTransformer;
 import com.lmlasmo.gioscito.core.util.PreValidator;
-
-import java.util.Set;
 
 import lombok.Getter;
 import lombok.NonNull;
@@ -21,40 +18,37 @@ public class CollectionContentTransformer {
 	@NonNull private FieldContentTransformerCompositeMap fieldTransformers;
 	@NonNull private Set<ResourceContentTransformer> resourceTransformers;
 	
-	public Map<String, Object> transformByFields(Map<String, Object> content, boolean isPreValidator) {
-		Map<String, Object> current = new LinkedHashMap<>();
+	public Content transformByFields(Content content, boolean isPreValidator) {
+		Content.ReBuilder rebuilder = content.builder();
 		
-		for(Entry<String, Object> entry: content.entrySet()) {
+		for(Entry<String, Object> entry: content.toMap().entrySet()) {
 			String key = entry.getKey();
 			Object value = entry.getValue();
 			
 			FieldContentTransformerComposite transformer = fieldTransformers.get(key);
 			
 			if(transformer == null || transformer.isEmpty()) {
-				current.put(key, value);
 				continue;
 			}
 			
-			current.put(key, transformer.transformer(value, isPreValidator));
+			rebuilder.replace(key, transformer.transformer(value, isPreValidator));
 		}
 		
-		return current;
+		return rebuilder.build();
 	}
 	
-	public Map<String, Object> transformByResource(Map<String, Object> content, boolean isPreValidator) {
-		Map<String, Object> current = new LinkedHashMap<>();
-		
+	public Content transformByResource(Content content, boolean isPreValidator) {
 		for(ResourceContentTransformer transformer: resourceTransformers) {
 			if(isPreValidator) {
 				if(transformer.getClass().isAnnotationPresent(PreValidator.class)) {
-					current = transformer.transform(content);
+					content = transformer.transform(content);
 				}
 			}else {
-				current = transformer.transform(content);
+				content = transformer.transform(content);
 			}
 		}
 		
-		return current;
+		return content;
 	}
 	
 }
