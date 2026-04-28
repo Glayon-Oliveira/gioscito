@@ -17,8 +17,6 @@ import com.lmlasmo.gioscito.core.content.FieldContentValidatorCompositeMap;
 import com.lmlasmo.gioscito.core.content.model.AttributeContentTransformer;
 import com.lmlasmo.gioscito.core.content.model.AttributeContentValidator;
 import com.lmlasmo.gioscito.core.content.model.FieldContentParser;
-import com.lmlasmo.gioscito.core.content.model.ResourceContentTransformer;
-import com.lmlasmo.gioscito.core.content.model.ResourceContentValidator;
 import com.lmlasmo.gioscito.core.scheme.model.CollectionScheme;
 import com.lmlasmo.gioscito.core.scheme.model.FullScheme;
 
@@ -31,7 +29,6 @@ public class CollectionContentResolver {
 	@NonNull private FieldContentParserResolver fieldParserResolver;
 	@NonNull private FieldContentValidatorResolver fieldValidationResolver;
 	@NonNull private FieldContentTransformerResolver fieldTransformerResolver;
-	@NonNull private ResourceContentOperatorResolver resourceResolver;
 	@NonNull private AttributeContentResolver attributeResolver;
 	
 	public CollectionContentProcessor resolve(FullScheme fullScheme, CollectionScheme collectionScheme) {
@@ -42,14 +39,12 @@ public class CollectionContentResolver {
 		FieldContentValidatorCompositeMap fieldValidatorRegistry = resolveFieldValidators(fullScheme, collectionScheme);
 		FieldContentTransformerCompositeMap fieldTransformerRegistry = resolveFieldTransformers(fullScheme, collectionScheme);
 		
-		Set<ResourceContentValidator> resourceValidators = resourceResolver.resolveValidators(fullScheme, collectionScheme);
-		Set<ResourceContentTransformer> resourceTransformer = resourceResolver.resolveTransformers(fullScheme, collectionScheme);
 		Set<AttributeContentValidator> attributeValidators = attributeResolver.resolveValidators(collectionScheme);
 		Set<AttributeContentTransformer> attributeTransformer = attributeResolver.resolveTransformer(collectionScheme);
 
 		CollectionContentParser collectionParser = new CollectionContentParser(parserMap);
-		CollectionContentValidator collectionValidator = new CollectionContentValidator(fieldValidatorRegistry, attributeValidators, resourceValidators);
-		CollectionContentTransformer collectionTransformer = new CollectionContentTransformer(name, fieldTransformerRegistry, resourceTransformer, attributeTransformer);
+		CollectionContentValidator collectionValidator = new CollectionContentValidator(fieldValidatorRegistry, attributeValidators);
+		CollectionContentTransformer collectionTransformer = new CollectionContentTransformer(name, fieldTransformerRegistry, attributeTransformer);
 		
 		return new CollectionContentProcessor(name, collectionParser, collectionValidator, collectionTransformer);
 	}

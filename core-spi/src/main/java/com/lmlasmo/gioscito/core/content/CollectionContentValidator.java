@@ -8,7 +8,6 @@ import java.util.stream.Collectors;
 import com.lmlasmo.gioscito.core.content.model.AttributeContentValidator;
 import com.lmlasmo.gioscito.core.content.model.AttributeValidationResult;
 import com.lmlasmo.gioscito.core.content.model.FieldValidationResult;
-import com.lmlasmo.gioscito.core.content.model.ResourceContentValidator;
 
 import lombok.Getter;
 import lombok.NonNull;
@@ -21,7 +20,6 @@ public class CollectionContentValidator {
 	
 	@NonNull private FieldContentValidatorCompositeMap fieldValidators;
 	@NonNull private Set<AttributeContentValidator> attributeValidators;
-	@NonNull private Set<ResourceContentValidator> resourceValidators;
 	
 	public void validateByFields(Content content) {
 		Set<Supplier<FieldValidationResult>> validateProperties = new LinkedHashSet<>();
@@ -36,10 +34,6 @@ public class CollectionContentValidator {
 		
 		validate(validateProperties);
 		validate(validateConstraints);
-	}
-	
-	public void validateByResources(Content content) {
-		resourceValidators.forEach(v -> v.validate(content));
 	}
 	
 	public AttributeValidationResult validateByAttributes(Content content) {
