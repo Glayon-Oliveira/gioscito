@@ -16,5 +16,6 @@ public class CollectionScheme {
 		
 	@NonNull private String name;
 	@NonNull private Set<FieldScheme> fields;
+	@NonNull private Set<CollectionAttribute> attributes;
 	
 }

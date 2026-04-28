@@ -25,7 +25,7 @@ public class CollectionSchemeParserResult {
 				.map(FieldSchemeParserResult::get)
 				.collect(Collectors.toUnmodifiableSet());
 		
-		return new CollectionScheme(name, fields);
+		return new CollectionScheme(name, fields, Set.of());
 	}
 		
 	public boolean isSuccessful() {
