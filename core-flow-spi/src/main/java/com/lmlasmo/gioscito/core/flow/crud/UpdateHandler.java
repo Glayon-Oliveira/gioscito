@@ -4,7 +4,6 @@ import java.util.Set;
 
 import com.lmlasmo.gioscito.core.content.Content;
 import com.lmlasmo.gioscito.core.flow.crud.content.ContentProcessingStep;
-import com.lmlasmo.gioscito.core.flow.crud.content.OutputFieldFilter;
 import com.lmlasmo.gioscito.core.flow.crud.content.PreContentProcessing;
 import com.lmlasmo.gioscito.core.flow.crud.hook.OnUpdate;
 import com.lmlasmo.gioscito.core.flow.crud.inteceptor.InputInteceptor;
@@ -30,7 +29,6 @@ public class UpdateHandler {
 	@NonNull private Set<InputInteceptor> inputInteceptors;
 	@NonNull private Set<OutputInteceptor> outputInteceptors;
 	@NonNull private Set<OnUpdate> onUpdates;
-	@NonNull private OutputFieldFilter outputFieldFilter;
 	@NonNull private CollectionDataValidator dataValidator;
 	@NonNull private CRUDRepository repository;	
 	
@@ -66,7 +64,6 @@ public class UpdateHandler {
 						.as(c -> inputIntecept(c, false))
 						.map(this::toPsUpdate)
 						.flatMap(u -> repository.updateById(collectionName, id, u))
-						.as(outputFieldFilter::doFilter)
 						.as(this::outputIntecept);
 			});
 		});

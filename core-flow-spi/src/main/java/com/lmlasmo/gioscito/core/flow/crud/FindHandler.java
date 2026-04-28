@@ -3,7 +3,6 @@ package com.lmlasmo.gioscito.core.flow.crud;
 import java.util.Set;
 
 import com.lmlasmo.gioscito.core.content.Content;
-import com.lmlasmo.gioscito.core.flow.crud.content.OutputFieldFilter;
 import com.lmlasmo.gioscito.core.flow.crud.hook.OnFind;
 import com.lmlasmo.gioscito.core.flow.crud.inteceptor.InputInteceptor;
 import com.lmlasmo.gioscito.core.flow.crud.inteceptor.OutputInteceptor;
@@ -26,7 +25,6 @@ public class FindHandler {
 	@NonNull private Set<InputInteceptor> inputInteceptors;
 	@NonNull private Set<OutputInteceptor> outputInteceptors;
 	@NonNull private Set<OnFind> onFinds;
-	@NonNull private OutputFieldFilter outputFieldFilter;
 	@NonNull private CRUDRepository repository;
 	
 	public ReactiveStream<Content> find(ReactiveSingler<Void> singler) {
@@ -41,7 +39,6 @@ public class FindHandler {
 			})
 			.flatMapMany(q -> repository.find(collectionName, q))
 			.as(this::onFind)
-			.as(outputFieldFilter::doFilter)
 			.as(this::outputIntecept);
 		});
 	}
@@ -54,7 +51,6 @@ public class FindHandler {
 				return s.as(this::inputIntecept)
 						.flatMap(id -> repository.findById(collectionName, id))
 						.as(this::onFind)
-						.as(outputFieldFilter::doFilter)
 						.as(this::outputIntecept);
 			});
 		});

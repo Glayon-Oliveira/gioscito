@@ -7,8 +7,6 @@ import com.lmlasmo.gioscito.core.content.CollectionContentProcessorMap;
 import com.lmlasmo.gioscito.core.flow.crud.CRUDOperationType;
 import com.lmlasmo.gioscito.core.flow.crud.UpdateHandler;
 import com.lmlasmo.gioscito.core.flow.crud.content.ContentProcessingStep;
-import com.lmlasmo.gioscito.core.flow.crud.content.OutputFieldFilter;
-import com.lmlasmo.gioscito.core.flow.crud.content.OutputFieldFilterResolver;
 import com.lmlasmo.gioscito.core.flow.crud.hook.HookFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.crud.hook.OnUpdate;
 import com.lmlasmo.gioscito.core.flow.crud.inteceptor.InputInteceptor;
@@ -29,7 +27,6 @@ public class UpdateHandlerAssembler {
 	@NonNull private CollectionDataValidatorAssembler dataValidatorAssembler;
 	@NonNull private InteceptorFactoryRegistry inteceptorRegistry;
 	@NonNull private HookFactoryRegistry hookRegistry;
-	@NonNull private OutputFieldFilterResolver fieldFilterResolver;
 	
 	public UpdateHandler assemble(CollectionScheme collection, CRUDRepository repository) {
 		CollectionDataValidator dataValidator = dataValidatorAssembler.assemble(collection);
@@ -39,15 +36,12 @@ public class UpdateHandlerAssembler {
 		Set<OutputInteceptor> outputInteceptors = resolveOutputInteceptors(collection);
 		Set<OnUpdate> onUpdates = resolveOnUpdates(collection);
 		
-		OutputFieldFilter fieldFilter = fieldFilterResolver.resolve(collection);
-		
 		return new UpdateHandler(
 				collection.getName(),
 				processingStep,
 				inputInteceptors,
 				outputInteceptors,
 				onUpdates,
-				fieldFilter,
 				dataValidator,
 				repository
 				);

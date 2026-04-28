@@ -27,7 +27,22 @@ public class InteceptorFactoryRegistry extends CloseableRegistry {
 	}
 	
 	public InteceptorFactoryRegistry addOutput(OutputInteceptorFactory factory) {
+		if(factory instanceof TopOutputInteceptorFactory topFactory) {
+			return addTopOutputFactory(topFactory);
+		}
+		
 		super.add(factory, originalOutputFactories);
+		return this;
+	}
+	
+	private InteceptorFactoryRegistry addTopOutputFactory(TopOutputInteceptorFactory factory) {
+		LinkedHashSet<OutputInteceptorFactory> factories = new LinkedHashSet<>();
+		factories.add(factory);
+		factories.addAll(originalOutputFactories);
+		
+		originalOutputFactories.clear();
+		originalOutputFactories.addAll(factories);
+		
 		return this;
 	}
 	

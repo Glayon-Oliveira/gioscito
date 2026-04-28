@@ -5,8 +5,6 @@ import java.util.stream.Collectors;
 
 import com.lmlasmo.gioscito.core.flow.crud.CRUDOperationType;
 import com.lmlasmo.gioscito.core.flow.crud.FindHandler;
-import com.lmlasmo.gioscito.core.flow.crud.content.OutputFieldFilter;
-import com.lmlasmo.gioscito.core.flow.crud.content.OutputFieldFilterResolver;
 import com.lmlasmo.gioscito.core.flow.crud.hook.HookFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.crud.hook.OnFind;
 import com.lmlasmo.gioscito.core.flow.crud.inteceptor.InputInteceptor;
@@ -23,21 +21,17 @@ public class FindHandlerAssembler {
 
 	@NonNull private InteceptorFactoryRegistry inteceptorRegistry;
 	@NonNull private HookFactoryRegistry hookRegistry;
-	@NonNull private OutputFieldFilterResolver fieldFilterResolver;
 	
 	public FindHandler assemble(CollectionScheme collection, CRUDRepository repository) {
 		Set<InputInteceptor> inputInteceptors = resolveInputInteceptors(collection);
 		Set<OutputInteceptor> outputInteceptors = resolveOutputInteceptors(collection);
 		Set<OnFind> onFinds = resolveOnFinds(collection);
 		
-		OutputFieldFilter fieldFilter = fieldFilterResolver.resolve(collection);
-				
 		return new FindHandler(
 				collection.getName(),
 				inputInteceptors,
 				outputInteceptors,
 				onFinds,
-				fieldFilter,
 				repository
 				);
 	}

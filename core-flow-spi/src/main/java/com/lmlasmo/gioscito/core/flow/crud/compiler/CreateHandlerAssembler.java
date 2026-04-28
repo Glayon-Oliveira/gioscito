@@ -7,8 +7,6 @@ import com.lmlasmo.gioscito.core.content.CollectionContentProcessorMap;
 import com.lmlasmo.gioscito.core.flow.crud.CRUDOperationType;
 import com.lmlasmo.gioscito.core.flow.crud.CreateHandler;
 import com.lmlasmo.gioscito.core.flow.crud.content.ContentProcessingStep;
-import com.lmlasmo.gioscito.core.flow.crud.content.OutputFieldFilter;
-import com.lmlasmo.gioscito.core.flow.crud.content.OutputFieldFilterResolver;
 import com.lmlasmo.gioscito.core.flow.crud.hook.HookFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.crud.hook.OnCreate;
 import com.lmlasmo.gioscito.core.flow.crud.inteceptor.InputInteceptor;
@@ -29,7 +27,6 @@ public class CreateHandlerAssembler {
 	@NonNull private CollectionDataValidatorAssembler dataValidatorAssembler;
 	@NonNull private InteceptorFactoryRegistry inteceptorRegistry;
 	@NonNull private HookFactoryRegistry hookRegistry;
-	@NonNull private OutputFieldFilterResolver fieldFilterResolver;
 	
 	public CreateHandler assemble(CollectionScheme collection, CRUDRepository repository) {
 		CollectionDataValidator dataValidator = dataValidatorAssembler.assemble(collection);
@@ -38,16 +35,13 @@ public class CreateHandlerAssembler {
 		Set<InputInteceptor> inputInteceptors = resolveInputInteceptors(collection);
 		Set<OutputInteceptor> outputInteceptors = resolveOutputInteceptors(collection);
 		Set<OnCreate> onCreates = resolveOnCreates(collection);
-		
-		OutputFieldFilter fieldFilter = fieldFilterResolver.resolve(collection);
-		
+
 		return new CreateHandler(
 				collection.getName(),
 				processingStep,
 				inputInteceptors,
 				outputInteceptors,
 				onCreates,
-				fieldFilter,
 				dataValidator,
 				repository
 				);

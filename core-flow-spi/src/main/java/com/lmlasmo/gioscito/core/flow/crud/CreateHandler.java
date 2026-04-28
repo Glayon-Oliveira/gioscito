@@ -4,7 +4,6 @@ import java.util.Set;
 
 import com.lmlasmo.gioscito.core.content.Content;
 import com.lmlasmo.gioscito.core.flow.crud.content.ContentProcessingStep;
-import com.lmlasmo.gioscito.core.flow.crud.content.OutputFieldFilter;
 import com.lmlasmo.gioscito.core.flow.crud.content.PreContentProcessing;
 import com.lmlasmo.gioscito.core.flow.crud.hook.OnCreate;
 import com.lmlasmo.gioscito.core.flow.crud.inteceptor.InputInteceptor;
@@ -27,7 +26,6 @@ public class CreateHandler {
 	@NonNull private Set<InputInteceptor> inputInteceptors;
 	@NonNull private Set<OutputInteceptor> outputInteceptors;
 	@NonNull private Set<OnCreate> onCreates;
-	@NonNull private OutputFieldFilter outputFieldFilter;
 	@NonNull private CollectionDataValidator dataValidator;
 	@NonNull private CRUDRepository repository;
 	
@@ -38,7 +36,6 @@ public class CreateHandler {
 				.as(c -> inputIntecept(c, false))
 				.flatMap(c -> repository.save(collectionName, c))
 				.as(this::onCreate)
-				.as(outputFieldFilter::doFilter)
 				.as(this::outputIntecept);
 	}
 	
