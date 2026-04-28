@@ -2,6 +2,7 @@ package com.lmlasmo.gioscito.core.flow.crud;
 
 import java.util.Set;
 
+import com.lmlasmo.gioscito.core.flow.crud.hook.OnDelete;
 import com.lmlasmo.gioscito.core.flow.crud.inteceptor.InputInteceptor;
 import com.lmlasmo.gioscito.core.flow.crud.inteceptor.OutputInteceptor;
 import com.lmlasmo.gioscito.core.flow.data.CRUDRepository;
@@ -21,6 +22,7 @@ public class DeleteHandler {
 	
 	@NonNull private Set<InputInteceptor> inputInteceptors;
 	@NonNull private Set<OutputInteceptor> outputInteceptors;
+	@NonNull private Set<OnDelete> onDeletes;
 	@NonNull private CRUDRepository repository;
 	
 	public ReactiveSingler<Long> delete(ReactiveSingler<Void> singler) {
@@ -32,6 +34,7 @@ public class DeleteHandler {
 				
 				return s.as(this::inputIntecept)
 						.flatMap(c -> repository.delete(collectionName, query))
+						.as(this::onDelete)
 						.as(this::outputIntecept);
 			});
 		});
@@ -59,14 +62,24 @@ public class DeleteHandler {
 		return inteceptedContent;
 	}
 	
-	private ReactiveSingler<Long> outputIntecept(ReactiveSingler<Long> content) {
-		ReactiveSingler<Long> inteceptedContent = content;
+	private ReactiveSingler<Long> outputIntecept(ReactiveSingler<Long> singler) {
+		ReactiveSingler<Long> inteceptedContent = singler;
 		
 		for(OutputInteceptor inteceptor: outputInteceptors) {
 			inteceptedContent = inteceptedContent.as(inteceptor::intecept);
 		}
 		
 		return inteceptedContent;
+	}
+	
+	private ReactiveSingler<Long> onDelete(ReactiveSingler<Long> singler) {
+		ReactiveSingler<Long> result = singler;
+		
+		for(OnDelete on: onDeletes) {
+			result = result.as(on::on);
+		}
+		
+		return result;
 	}
 	
 }

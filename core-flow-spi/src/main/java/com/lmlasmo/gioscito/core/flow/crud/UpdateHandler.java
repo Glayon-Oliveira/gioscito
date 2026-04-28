@@ -6,6 +6,7 @@ import com.lmlasmo.gioscito.core.content.Content;
 import com.lmlasmo.gioscito.core.flow.crud.content.ContentProcessingStep;
 import com.lmlasmo.gioscito.core.flow.crud.content.OutputFieldFilter;
 import com.lmlasmo.gioscito.core.flow.crud.content.PreContentProcessing;
+import com.lmlasmo.gioscito.core.flow.crud.hook.OnUpdate;
 import com.lmlasmo.gioscito.core.flow.crud.inteceptor.InputInteceptor;
 import com.lmlasmo.gioscito.core.flow.crud.inteceptor.OutputInteceptor;
 import com.lmlasmo.gioscito.core.flow.data.CRUDRepository;
@@ -28,6 +29,7 @@ public class UpdateHandler {
 	@NonNull private ContentProcessingStep contentProcessing;
 	@NonNull private Set<InputInteceptor> inputInteceptors;
 	@NonNull private Set<OutputInteceptor> outputInteceptors;
+	@NonNull private Set<OnUpdate> onUpdates;
 	@NonNull private OutputFieldFilter outputFieldFilter;
 	@NonNull private CollectionDataValidator dataValidator;
 	@NonNull private CRUDRepository repository;	
@@ -45,6 +47,7 @@ public class UpdateHandler {
 						.as(c -> inputIntecept(c, false))
 						.map(this::toPsUpdate)
 						.flatMap(u -> repository.update(collectionName, query, u))
+						.as(this::onUpdate)
 						.as(this::outputIntecept);
 			});
 		});
@@ -63,6 +66,7 @@ public class UpdateHandler {
 						.as(c -> inputIntecept(c, false))
 						.map(this::toPsUpdate)
 						.flatMap(u -> repository.updateById(collectionName, id, u))
+						.as(outputFieldFilter::doFilter)
 						.as(this::outputIntecept);
 			});
 		});
@@ -94,6 +98,16 @@ public class UpdateHandler {
 		}
 		
 		return inteceptedContent;
+	}
+	
+	private <R> ReactiveSingler<R> onUpdate(ReactiveSingler<R> singler) {
+		ReactiveSingler<R> result = singler;
+		
+		for(OnUpdate on: onUpdates) {
+			result = result.as(on::on);
+		}
+		
+		return result;
 	}
 	
 }

@@ -9,6 +9,7 @@ import com.lmlasmo.gioscito.core.flow.crud.compiler.FindHandlerAssembler;
 import com.lmlasmo.gioscito.core.flow.crud.compiler.UpdateHandlerAssembler;
 import com.lmlasmo.gioscito.core.flow.crud.content.LockFieldConditionFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.crud.content.OutputFieldFilterResolver;
+import com.lmlasmo.gioscito.core.flow.crud.hook.HookFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.crud.inteceptor.InteceptorFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.data.validation.CollectionDataValidatorAssembler;
 import com.lmlasmo.gioscito.core.flow.data.validation.CollectionDataValidatorAssemblerBuilder;
@@ -21,6 +22,7 @@ public class CollectionOperationHandlerAssemblerBuilder {
 
 	private CollectionContentProcessorMap contentProcessorMap;
 	private InteceptorFactoryRegistry inteceptorFactoryRegistry;
+	private HookFactoryRegistry hookFactoryRegistry;
 	private CollectionDataValidatorAssembler dataValidatorAssembler;
 	private LockFieldConditionFactoryRegistry conditionFactoryRegistry;
 	
@@ -56,10 +58,10 @@ public class CollectionOperationHandlerAssemblerBuilder {
 		
 		OutputFieldFilterResolver resolver = new OutputFieldFilterResolver(conditionFactoryRegistry);
 		
-		CreateHandlerAssembler createAssembler = new CreateHandlerAssembler(contentProcessorMap, dataValidatorAssembler, inteceptorFactoryRegistry, resolver);
-		FindHandlerAssembler findAssembler = new FindHandlerAssembler(inteceptorFactoryRegistry, resolver);
-		UpdateHandlerAssembler updateAssembler = new UpdateHandlerAssembler(contentProcessorMap, dataValidatorAssembler, inteceptorFactoryRegistry, resolver);
-		DeleteHandlerAssembler deleteAssembler = new DeleteHandlerAssembler(inteceptorFactoryRegistry);
+		CreateHandlerAssembler createAssembler = new CreateHandlerAssembler(contentProcessorMap, dataValidatorAssembler, inteceptorFactoryRegistry, hookFactoryRegistry, resolver);
+		FindHandlerAssembler findAssembler = new FindHandlerAssembler(inteceptorFactoryRegistry, hookFactoryRegistry, resolver);
+		UpdateHandlerAssembler updateAssembler = new UpdateHandlerAssembler(contentProcessorMap, dataValidatorAssembler, inteceptorFactoryRegistry, hookFactoryRegistry, resolver);
+		DeleteHandlerAssembler deleteAssembler = new DeleteHandlerAssembler(inteceptorFactoryRegistry, hookFactoryRegistry);
 		
 		return new CollectionOperationHandlerAssembler(
 				createAssembler,
