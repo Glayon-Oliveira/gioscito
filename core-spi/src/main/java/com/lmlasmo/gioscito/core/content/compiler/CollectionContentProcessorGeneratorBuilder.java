@@ -1,5 +1,6 @@
 package com.lmlasmo.gioscito.core.content.compiler;
 
+import com.lmlasmo.gioscito.core.content.compiler.factory.AttributeContentFactoryRegistry;
 import com.lmlasmo.gioscito.core.content.compiler.factory.FieldContentParserFactoryRegistry;
 import com.lmlasmo.gioscito.core.content.compiler.factory.FieldContentTransformerFactoryRegistry;
 import com.lmlasmo.gioscito.core.content.compiler.factory.FieldContentValidatorFactoryRegistry;
@@ -17,6 +18,7 @@ public final class CollectionContentProcessorGeneratorBuilder {
 	private FieldContentTransformerFactoryRegistry fieldTransformerRegistry;
 	
 	private ResourceContentOperatorRegistry resourceRegistry;
+	private AttributeContentFactoryRegistry attributeRegistry;
 	
 	public static CollectionContentProcessorGeneratorBuilder newInstance() {
 		return new CollectionContentProcessorGeneratorBuilder();
@@ -42,18 +44,25 @@ public final class CollectionContentProcessorGeneratorBuilder {
 		return this;
 	}
 	
+	public CollectionContentProcessorGeneratorBuilder with(@NonNull AttributeContentFactoryRegistry registry) {
+		this.attributeRegistry = registry;
+		return this;
+	}
+	
 	public CollectionContentProcessorGenerator build() {
 		FieldContentParserResolver fieldParserResolver = new FieldContentParserResolver(fieldParserRegistry);
 		FieldContentValidatorResolver fieldValidatorResolver = new FieldContentValidatorResolver(fieldValidatorRegistry);
 		FieldContentTransformerResolver fieldTransformerResolver = new FieldContentTransformerResolver(fieldTransformerRegistry);
 		
-		ResourceContentOperatorResolver resourceResolver = new ResourceContentOperatorResolver(resourceRegistry);		
+		ResourceContentOperatorResolver resourceResolver = new ResourceContentOperatorResolver(resourceRegistry);
+		AttributeContentResolver attributeResolver = new AttributeContentResolver(attributeRegistry);
 		
 		CollectionContentResolver collectionResolver = new CollectionContentResolver(
 				fieldParserResolver,
 				fieldValidatorResolver,
 				fieldTransformerResolver,
-				resourceResolver
+				resourceResolver,
+				attributeResolver
 				);
 		
 		return new CollectionContentProcessorGenerator(collectionResolver);

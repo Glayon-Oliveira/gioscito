@@ -5,6 +5,8 @@ import java.util.Set;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
+import com.lmlasmo.gioscito.core.content.model.AttributeContentValidator;
+import com.lmlasmo.gioscito.core.content.model.AttributeValidationResult;
 import com.lmlasmo.gioscito.core.content.model.FieldValidationResult;
 import com.lmlasmo.gioscito.core.content.model.ResourceContentValidator;
 
@@ -17,17 +19,9 @@ public class CollectionContentValidator {
 
 	@Getter private String name;
 	
-	private FieldContentValidatorCompositeMap fieldValidators;
-	private Set<ResourceContentValidator> resourceValidators;
-	
-	@NonNull
-	public CollectionContentValidator(String name, FieldContentValidatorCompositeMap fieldValidators,
-			Set<ResourceContentValidator> resourceValidators) {
-		
-		this.name = name;
-		this.resourceValidators = resourceValidators;
-		this.fieldValidators = fieldValidators;
-	}
+	@NonNull private FieldContentValidatorCompositeMap fieldValidators;
+	@NonNull private Set<AttributeContentValidator> attributeValidators;
+	@NonNull private Set<ResourceContentValidator> resourceValidators;
 	
 	public void validateByFields(Content content) {
 		Set<Supplier<FieldValidationResult>> validateProperties = new LinkedHashSet<>();
@@ -46,6 +40,12 @@ public class CollectionContentValidator {
 	
 	public void validateByResources(Content content) {
 		resourceValidators.forEach(v -> v.validate(content));
+	}
+	
+	public AttributeValidationResult validateByAttributes(Content content) {
+		return this.attributeValidators.stream()
+				.map(v -> v.validate(content))
+				.reduce(AttributeValidationResult.ok(), AttributeValidationResult::merge);
 	}
 	
 	private void validate(Set<Supplier<FieldValidationResult>> suppliers) {

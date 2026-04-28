@@ -18,8 +18,11 @@ public class CollectionContentProcessor {
 		transformed = transformer.transformByFields(content, false);
 		
 		transformed = transformer.transformByResource(content, true);
+		transformed = transformer.transformerByAttributes(content, true);
+		validator.validateByAttributes(content);
 		validator.validateByResources(content);
 		transformed = transformer.transformByResource(content, false);
+		transformed = transformer.transformerByAttributes(content, false);
 		
 		return transformed;
 	}
