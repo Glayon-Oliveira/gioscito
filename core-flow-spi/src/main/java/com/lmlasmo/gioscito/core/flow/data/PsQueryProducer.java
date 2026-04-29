@@ -1,17 +1,16 @@
 package com.lmlasmo.gioscito.core.flow.data;
 
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
 import java.util.stream.Stream;
 
 import com.lmlasmo.gioscito.core.content.FieldContentParserMap;
 import com.lmlasmo.gioscito.core.content.model.FieldContentParser;
 import com.lmlasmo.gioscito.core.flow.crud.content.UnknownFieldVerifier;
+import com.lmlasmo.gioscito.core.system.SystemField;
 
 import lombok.Getter;
 import lombok.NonNull;
@@ -21,6 +20,7 @@ import lombok.RequiredArgsConstructor;
 public abstract class PsQueryProducer {
 	
 	@NonNull @Getter private String collectionName;
+	@NonNull private Set<SystemField> systemFields;
 	@NonNull private UnknownFieldVerifier fieldVerifier;
 	@NonNull private FieldContentParserMap contentParserMap;
 
@@ -154,8 +154,8 @@ public abstract class PsQueryProducer {
     }
     
     private Object parseValue(String key, Object value) {
-    	if(fieldVerifier.documentKeys().contains(key)) {
-    		return parseDocumentValue(key, value);
+    	if(fieldVerifier.getSystemFieldKeys().contains(key)) {
+    		return parseSystemFieldValue(key, value);
     	}
     	
     	FieldContentParser parser = contentParserMap.get(key);
@@ -165,18 +165,13 @@ public abstract class PsQueryProducer {
     	return parser.parse(value);
     }
     
-    private Object parseDocumentValue(String key, Object value) {
-    	return switch (key) {
-			case "__id": {
-					yield UUID.fromString(value.toString());
-				}
-			case "created_at": 
-			case "updated_at": {
-					yield Instant.parse(value.toString());
-				}
-			default:
-				yield value;
-		};
+    private Object parseSystemFieldValue(String key, Object value) {
+    	SystemField systemField = systemFields.stream()
+    			.filter(sf -> sf.getName().equals(key))
+    			.findFirst()
+    			.orElse(null);
+    	
+    	return (systemField == null) ? value : systemField.parse(value);
     }
 	
 }
