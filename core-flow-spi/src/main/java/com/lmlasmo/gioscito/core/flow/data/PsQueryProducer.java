@@ -1,7 +1,6 @@
 package com.lmlasmo.gioscito.core.flow.data;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -29,35 +28,10 @@ public abstract class PsQueryProducer {
 	public PsQuery produce(Map<String, String> params) {
 		PsQuery psQuery = parse(params);
 		
-		Set<String> keys = new HashSet<>();
-		
-		keys.addAll(psQuery.getSort().getProperties());
-		keys.add(psQuery.getCriteria().getKey());
-		keys.addAll(extractKeysFromCriteria(psQuery.getCriteria()));
-		
-		fieldVerifier.verify(keys, true);
+		PsQueryUnknownFieldVerifier.verify(psQuery, fieldVerifier);
 		
 		return psQuery;
-	}
-	
-	private Set<String> extractKeysFromCriteria(PsCriteria criteria) {
-		if(criteria == null) return Set.of();
-		
-		Set<String> keys = new HashSet<>();
-		
-		keys.add(criteria.getKey());
-		keys.addAll(criteria.getCriteria().keySet());
-		
-		criteria.getAndCriteriaChain().stream()
-		.map(c -> extractKeysFromCriteria(c))
-		.forEach(keys::addAll);
-		
-		criteria.getOrCriteriaChain().stream()
-		.map(c -> extractKeysFromCriteria(c))
-		.forEach(keys::addAll);
-		
-		return keys;
-	}
+	}	
 
     protected boolean isSpecial(String key) {
         return "limit".equals(key) || "start".equals(key) || "sort".equals(key);
