@@ -1,13 +1,10 @@
 package com.lmlasmo.gioscito.core.flow;
 
-import java.util.HashSet;
-import java.util.Set;
-
 import com.lmlasmo.gioscito.core.content.Content;
 import com.lmlasmo.gioscito.core.flow.crud.CRUDOperationType;
 import com.lmlasmo.gioscito.core.flow.crud.content.UnknownFieldVerifier;
-import com.lmlasmo.gioscito.core.flow.data.PsCriteria;
 import com.lmlasmo.gioscito.core.flow.data.PsQuery;
+import com.lmlasmo.gioscito.core.flow.data.PsQueryUnknownFieldVerifier;
 import com.lmlasmo.gioscito.core.flow.filter.FilterChain;
 import com.lmlasmo.gioscito.core.flow.publisher.ReactiveSingler;
 import com.lmlasmo.gioscito.core.flow.publisher.ReactiveSingler.SinglerContextBuilder;
@@ -107,31 +104,13 @@ public class CollectionOperationExecutor {
 				PsQuery psQuery = (PsQuery) ctx.get("psQuery");
 				
 				try {
-					verifyQueryFields(psQuery);
+					PsQueryUnknownFieldVerifier.verify(psQuery, unknownFieldVefirier);
 					return builder.build(c);
 				} catch (Exception e) {
 					return builder.error(() -> e);
 				}
 			});
 		});
-	}
-	
-	private void verifyQueryFields(PsQuery psQuery) {
-		Set<String> keys = new HashSet<>();
-		
-		PsCriteria criteria = psQuery.getCriteria();
-		
-		keys.add(criteria.getKey());
-		
-		criteria.getAndCriteriaChain().stream()
-		.map(PsCriteria::getKey)
-		.forEach(keys::add);
-		
-		criteria.getOrCriteriaChain().stream()
-		.map(PsCriteria::getKey)
-		.forEach(keys::add);
-		
-		unknownFieldVefirier.verify(keys);
 	}
 	
 }
