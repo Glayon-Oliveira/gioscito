@@ -13,15 +13,17 @@ public class CollectionContentProcessor {
 	@NonNull private CollectionContentTransformer transformer;
 	
 	public Content process(Content content) {
-		Content transformed = transformer.transformByFields(content, true);
-		validator.validateByFields(content);
-		transformed = transformer.transformByFields(content, false);
+		Content result = parser.parse(content);
 		
-		transformed = transformer.transformerByAttributes(content, true);
+		result = transformer.transformByFields(content, true);
+		validator.validateByFields(result);
+		result = transformer.transformByFields(result, false);
+		
+		result = transformer.transformerByAttributes(result, true);
 		validator.validateByAttributes(content);
-		transformed = transformer.transformerByAttributes(content, false);
+		result = transformer.transformerByAttributes(result, false);
 		
-		return transformed;
+		return result;
 	}
 	
 }
