@@ -10,16 +10,23 @@ import com.lmlasmo.gioscito.core.flow.filter.FilterChainAssembler;
 import com.lmlasmo.gioscito.core.flow.filter.FilterFactoryRegistry;
 import com.lmlasmo.gioscito.core.schema.model.CollectionSchema;
 import com.lmlasmo.gioscito.core.schema.model.FullSchema;
+import com.lmlasmo.gioscito.core.system.SystemField;
 
 public class CollectionOperationExecutorMapBuilder {
 	
 	private FilterFactoryRegistry filterFactoryRegistry;
 	private CollectionOperationHandlerAssembler operationHandlerAssembler;
+	private Set<SystemField> systemFields;
 	
 	public static CollectionOperationExecutorMapBuilder newInstance() {
 		return new CollectionOperationExecutorMapBuilder()
 				.with(FilterFactoryRegistry.open())
 				.with(CollectionOperationHandlerAssemblerBuilder.newInstance().build());
+	}
+	
+	public CollectionOperationExecutorMapBuilder with(Set<SystemField> systemFields) {
+		this.systemFields = systemFields;
+		return this;
 	}
 	
 	public CollectionOperationExecutorMapBuilder with(FilterFactoryRegistry registry) {
@@ -51,7 +58,7 @@ public class CollectionOperationExecutorMapBuilder {
 				.assemble(collection);
 		
 		CollectionOperationHandler operationHandler = operationHandlerAssembler.assemble(collection, repository);
-		UnknownFieldVerifier verifier = new UnknownFieldVerifier(collection);
+		UnknownFieldVerifier verifier = new UnknownFieldVerifier(collection, systemFields);
 		
 		return new CollectionOperationExecutor(
 				name, verifier, operationHandler, filterChain
