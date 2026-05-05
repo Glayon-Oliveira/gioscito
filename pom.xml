@@ -7,8 +7,8 @@
 	<version>0.0.1-SNAPSHOT</version>
 	<packaging>pom</packaging>
 	<modules>
-        <module>gioscito-core-spi</module>
-        <module>gioscito-core-flow-spi</module>
+        <module>core</module>
+        <module>core-flow</module>
     </modules>
 	<name/>
 	<description/>
