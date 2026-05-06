@@ -4,6 +4,6 @@ import com.lmlasmo.gioscito.core.flow.publisher.ReactiveSingler;
 
 public interface FieldDataValidator {
 
-	public ReactiveSingler<Void> validate(ReactiveSingler<Object> singler);
+	public ReactiveSingler<DataValidationResult> validate(ReactiveSingler<Object> singler);
 	
 }
