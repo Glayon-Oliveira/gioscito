@@ -15,18 +15,29 @@ public class FieldDataValidatorComposite {
 	@NonNull @Getter private String name;
 	@NonNull private Set<FieldDataValidator> validators;
 	
-	public ReactiveSingler<Void> validate(ReactiveSingler<Object> singler) {
+	public ReactiveSingler<DataValidationResult> validate(ReactiveSingler<Object> singler) {
 		return singler.flatMap(v -> {
 			SinglerContextBuilder ctxBuilder = singler.getBuilder();
 			
-			ReactiveSingler<?> validated = ctxBuilder.build(v);
-					
+			ReactiveSingler<DataValidationResult> result = ctxBuilder.build(DataValidationResult.ok());
+			
 			for(FieldDataValidator validator: validators) {
-				validated = singler.as(validator::validate)
-						.then(ctxBuilder.build(v));
+				result = result.flatMap(res -> {
+					if(!res.successful()) {
+						return ctxBuilder.error(() -> 
+							new DataValidationException(
+									"The value of the \"" + name + "\" field failed data validation ",
+									res.getErrors()
+								)
+							);
+					}
+					
+					return validator.validate(ctxBuilder.build(v))							
+							.map(res::merge);
+				});
 			}
 			
-			return validated.then(ctxBuilder.empty());
+			return result;
 		});
 	}
 	
