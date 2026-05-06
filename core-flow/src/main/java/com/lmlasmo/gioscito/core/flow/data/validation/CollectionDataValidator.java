@@ -20,14 +20,17 @@ public class CollectionDataValidator {
 		return singler.flatMap(c -> {
 			SinglerContextBuilder ctxBuilder = singler.getBuilder();
 			
-			ReactiveSingler<Void> validated = singler.then(ctxBuilder.empty());
+			ReactiveSingler<DataValidationResult> validated = ctxBuilder.build(DataValidationResult.ok());
 			
 			for(Entry<String, Object> ey: c.toMap().entrySet()) {
 				FieldDataValidatorComposite composite = fieldValidatorMap.get(ey.getKey());
 				
 				if(composite == null) continue;
 				
-				validated = composite.validate(ctxBuilder.build(ey.getValue()));
+				validated = validated.flatMap(re -> {
+					return composite.validate(ctxBuilder.build(ey.getValue()))
+							.map(re::merge);
+				});
 			}
 			
 			return validated.then(ctxBuilder.build(c));
