@@ -10,12 +10,21 @@ public interface FieldPropertyParser extends ComponentParser<FieldPropertyParser
 	public default boolean supports(FieldType type) {
 		Set<Class<? extends FieldType>> supported = supportedTypes();
 		
-		if(supported.isEmpty()) return true;
-		
-		return supported.stream()
+		boolean isRejected = rejectedTypes().stream()
 				.anyMatch(ft -> ft.isInstance(type));
+		
+		boolean isSupported = (supported.isEmpty())
+				? true
+				: supported.stream()
+					.anyMatch(ft -> ft.isInstance(type));
+		
+		return isSupported && !isRejected;
 	}
 	
 	public Set<Class<? extends FieldType>> supportedTypes();
+	
+	public default Set<Class<? extends FieldType>> rejectedTypes() {
+		return Set.of();
+	}
 	
 }

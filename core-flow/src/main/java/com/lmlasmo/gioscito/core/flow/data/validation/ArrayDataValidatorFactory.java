@@ -1,0 +1,96 @@
+package com.lmlasmo.gioscito.core.flow.data.validation;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import com.lmlasmo.gioscito.core.flow.publisher.ReactiveSingler;
+import com.lmlasmo.gioscito.core.flow.publisher.ReactiveSingler.SinglerContextBuilder;
+import com.lmlasmo.gioscito.core.schema.ArrayType;
+import com.lmlasmo.gioscito.core.schema.model.FieldSchema;
+import com.lmlasmo.gioscito.core.schema.model.FieldType;
+
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
+
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class ArrayDataValidatorFactory {
+
+	public static FieldDataValidator create(FieldSchema field, FieldDataValidatorFactory factory) {
+		if(field.getType() instanceof ArrayType arrayType) {
+			FieldType subType = arrayType.getSubType();
+			
+			FieldSchema nestedField = new FieldSchema(
+					field.getName(),
+					subType,
+					field.getProperties(),
+					field.getConstraints());
+			
+			FieldDataValidator validator = FieldDataValidatorDispatcher.dispatch(nestedField, factory);
+			
+			if(validator == null) return null;
+			
+			return new ArrayDataValidator(field.getName(), validator);
+		}
+		
+		throw new IllegalArgumentException("The field must be array type");
+	}
+	
+	@RequiredArgsConstructor
+	public static class ArrayDataValidator implements FieldDataValidator {
+
+		@NonNull private String fieldName;
+		@NonNull private FieldDataValidator validator;
+		
+		@Override
+		public ReactiveSingler<DataValidationResult> validate(ReactiveSingler<Object> singler) {
+			SinglerContextBuilder builder = singler.getBuilder();
+			
+			return singler.flatMap(m -> {
+				if(m instanceof Collection<?> arrayValues) {
+					ReactiveSingler<DataValidationResult> result = builder.build(DataValidationResult.ok());
+					AtomicInteger index = new AtomicInteger();
+					
+					for(Object item: arrayValues) {
+						result = result.flatMap(res -> {
+							if(!res.successful()) {
+								return builder.build(res);
+							}
+							
+							return validator.validate(builder.build(item))
+									.map(nres -> res.merge(normalize(nres, index.incrementAndGet())));
+						});
+					}
+					
+					return result;
+				}
+				
+				return builder.error(() -> new RuntimeException("The array value was expected"));
+			});
+		}
+		
+		private DataValidationResult normalize(DataValidationResult result, int index) {
+			List<FieldDataValidationError> resultErrors = new ArrayList<>();
+			
+			for(FieldDataValidationError error: result.getErrors()) {
+				String indexedFieldName = fieldName + "[" + index + "]";
+				String subName = error.getName();							
+				
+				String errorName = (subName.startsWith(fieldName))
+						? subName.replaceFirst(fieldName, indexedFieldName)
+						: indexedFieldName;
+				
+				resultErrors.add(new FieldDataValidationError(errorName, error.getMessage()));
+			}
+			
+			return (resultErrors.isEmpty()) 
+					? DataValidationResult.ok()
+					: DataValidationResult.fail(resultErrors);
+		}
+		
+	}
+	
+}

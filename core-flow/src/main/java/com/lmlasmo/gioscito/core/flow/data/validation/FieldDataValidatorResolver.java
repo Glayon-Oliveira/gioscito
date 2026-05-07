@@ -21,7 +21,9 @@ public class FieldDataValidatorResolver {
 		Set<FieldDataValidator> validators = new LinkedHashSet<>();
 		
 		for(FieldDataValidatorFactory factory: registry.getFieldFactories()) {
-			if(factory.supports(fieldSchema)) {
+			FieldDataValidator validator = FieldDataValidatorDispatcher.dispatch(fieldSchema, factory);
+			
+			if(validator != null) {
 				validators.add(factory.create(fieldSchema));
 			}
 		}
