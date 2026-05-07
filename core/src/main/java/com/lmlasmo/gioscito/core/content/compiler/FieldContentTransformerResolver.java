@@ -5,6 +5,8 @@ import java.util.Set;
 
 import com.lmlasmo.gioscito.core.content.FieldContentTransformerComposite;
 import com.lmlasmo.gioscito.core.content.compiler.factory.FieldContentTransformerFactoryRegistry;
+import com.lmlasmo.gioscito.core.content.compiler.factory.PropertyContentTransformerFactory;
+import com.lmlasmo.gioscito.core.content.compiler.factory.inner.FieldContentInnerFactory;
 import com.lmlasmo.gioscito.core.content.model.FieldPropertyContentTransformer;
 import com.lmlasmo.gioscito.core.scheme.model.FieldScheme;
 
@@ -24,10 +26,11 @@ public class FieldContentTransformerResolver {
 		String name = fieldScheme.getName();
 		Set<FieldPropertyContentTransformer> transformers = new LinkedHashSet<>();
 		
-		registry.getProperties().stream()
-		.filter(f -> f.supports(fieldScheme))
-		.map(f -> f.create(fieldScheme))
-		.forEach(transformers::add);
+		for(PropertyContentTransformerFactory factory: registry.getProperties()) {
+			FieldPropertyContentTransformer transformer = FieldContentInnerFactory.create(fieldScheme, factory);
+			
+			if(transformer != null) transformers.add(transformer);
+		}
 		
 		return new FieldContentTransformerComposite(name, transformers);
 	}

@@ -1,0 +1,68 @@
+package com.lmlasmo.gioscito.core.content.compiler.factory.inner;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+
+import com.lmlasmo.gioscito.core.content.CollectionContentTransformerException;
+import com.lmlasmo.gioscito.core.content.compiler.factory.PropertyContentTransformerFactory;
+import com.lmlasmo.gioscito.core.content.model.FieldPropertyContentTransformer;
+import com.lmlasmo.gioscito.core.scheme.model.FieldScheme;
+import com.lmlasmo.gioscito.core.scheme.model.FieldType;
+import com.lmlasmo.gioscito.core.scheme.model.impl.ArrayType;
+
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
+
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class ArrayContentInnerTransformerFactory {
+
+	public static FieldPropertyContentTransformer create(FieldScheme field, PropertyContentTransformerFactory factory) {
+		if(field.getType() instanceof ArrayType arrayType) {
+			FieldType subType = arrayType.getSubType();
+			
+			FieldScheme innerField = new FieldScheme(
+					arrayType.getName(),
+					subType,
+					field.getProperties(),
+					field.getConstraints()
+					);
+			
+			FieldPropertyContentTransformer transformer = factory.create(innerField);
+			
+			if(transformer == null) return null;
+			
+			return new ArrayContentInnerTransformer(field.getName(), transformer);
+		}
+		
+		throw new IllegalArgumentException("The field must has array type");
+	}
+
+	@RequiredArgsConstructor
+	public static class ArrayContentInnerTransformer implements FieldPropertyContentTransformer {
+		
+		@NonNull private String fieldName;
+		@NonNull private FieldPropertyContentTransformer transformer;
+
+		@Override
+		public Object transform(Object value) {
+			List<Object> arrayValues = new ArrayList<>();
+			
+			if(value instanceof Collection<?> array) {
+				for(Object item: array) {
+					try {
+						arrayValues.add(transformer.transform(item));
+					}catch(Exception e) {
+						throw new CollectionContentTransformerException("Failure in transforming the values of the '" + fieldName + "' field", e);
+					}
+				}
+			}
+						
+			return arrayValues;
+		}
+		
+	}
+	
+}
