@@ -33,6 +33,10 @@ public interface ReactiveSingler<T> extends ReactivePublisher<T> {
 	
 	ReactiveSingler<T> publishOn();
 	
+	ReactiveSingler<T> onErrorResume(Function<Throwable, ReactiveSingler<T>> fallback);
+	
+	ReactiveSingler<T> doOnError(Consumer<Throwable> cons);
+	
 	public <U> ReactiveSingler<T> contextWriter(Consumer<ReactiveContext> context);
 	
 	public ReactiveSingler<T> contextWriter(BiConsumer<T, ReactiveContext> context);
@@ -46,6 +50,8 @@ public interface ReactiveSingler<T> extends ReactivePublisher<T> {
 	public static interface SinglerContextBuilder {
 		
 		<U> ReactiveSingler<U> build(U value);
+		
+		StreamContextBuilder stream();
 
 		ReactiveSingler<Void> empty();
 		

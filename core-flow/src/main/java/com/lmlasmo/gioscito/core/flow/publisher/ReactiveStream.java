@@ -2,12 +2,18 @@ package com.lmlasmo.gioscito.core.flow.publisher;
 
 import java.util.List;
 import java.util.function.BiConsumer;
+import java.util.function.BiFunction;
+import java.util.function.BinaryOperator;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 import com.lmlasmo.gioscito.core.flow.publisher.ReactiveSingler.SinglerContextBuilder;
+
+import lombok.Getter;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
 
 public interface ReactiveStream<T> extends ReactivePublisher<T> {
 	
@@ -17,7 +23,11 @@ public interface ReactiveStream<T> extends ReactivePublisher<T> {
 	
 	<R> ReactiveStream<R> flatMap(Function<T, ? extends ReactiveSingler<R>> mapper);
 	
+	<R> ReactiveStream<R> concatMap(Function<T, ? extends ReactiveSingler<R>> mapper);
+	
 	ReactiveStream<T> filter(Predicate<T> predicate);
+	
+	ReactiveStream<T> filterWhen(Function<T, ReactiveSingler<Boolean>> predicate);
 	
 	ReactiveSingler<T> first();
 	
@@ -31,9 +41,19 @@ public interface ReactiveStream<T> extends ReactivePublisher<T> {
 	
 	ReactiveStream<T> ifEmpty(ReactiveStream<T> stream);
 	
+	ReactiveSingler<T> reduce(BinaryOperator<T> accumulator);
+	
+	<U> ReactiveSingler<U> reduce(U identity, BiFunction<U, T, U> accumulator);
+	
 	<R> ReactiveStream<R> as(Function<ReactiveStream<T>, ? extends ReactiveStream<R>> stream);
 	
 	ReactiveStream<T> publishOn();
+	
+	ReactiveStream<T> onErrorResume(Function<Throwable, ReactiveStream<T>> fallback);
+	
+	ReactiveStream<T> doOnError(Consumer<Throwable> cons);
+	
+	ReactiveStream<Index<T>> index();
 	
 	public ReactiveStream<T> contextWriter(Consumer<ReactiveContext> context); 
 	
@@ -45,13 +65,24 @@ public interface ReactiveStream<T> extends ReactivePublisher<T> {
 	
 	public static interface StreamContextBuilder {
 		
-		<U> ReactiveStream<U> build(U value);
+		<U> ReactiveStream<U> build(Iterable<U> values);
+		
+		SinglerContextBuilder singler();
 
 		ReactiveStream<Void> empty();
 		
 		<U> ReactiveStream<U> error(Supplier<? extends Throwable> error);
 		
 		public <R> ReactiveStream<R> context(Function<ReactiveContext, ? extends ReactiveStream<R>> context);
+		
+	}
+	
+	@Getter
+	@RequiredArgsConstructor
+	public static class Index<T> {
+		
+		private long index;
+		@NonNull private T value;
 		
 	}
 	
