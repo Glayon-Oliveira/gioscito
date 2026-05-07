@@ -4,7 +4,10 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 
 import com.lmlasmo.gioscito.core.content.FieldContentValidatorComposite;
+import com.lmlasmo.gioscito.core.content.compiler.factory.ConstraintContentValidatorFactory;
 import com.lmlasmo.gioscito.core.content.compiler.factory.FieldContentValidatorFactoryRegistry;
+import com.lmlasmo.gioscito.core.content.compiler.factory.PropertyContentValidatorFactory;
+import com.lmlasmo.gioscito.core.content.compiler.factory.inner.FieldContentInnerFactory;
 import com.lmlasmo.gioscito.core.content.model.FieldConstraintContentValidator;
 import com.lmlasmo.gioscito.core.content.model.FieldPropertyContentValidator;
 import com.lmlasmo.gioscito.core.scheme.model.FieldScheme;
@@ -25,16 +28,18 @@ public class FieldContentValidatorResolver {
 		String name = fieldScheme.getName();
 		Set<FieldPropertyContentValidator> propertyValidators = new LinkedHashSet<>();
 		Set<FieldConstraintContentValidator> constraintValidators = new LinkedHashSet<>();
-	
-		registry.getProperties().stream()
-		.filter(f -> f.supports(fieldScheme))
-		.map(f -> f.create(fieldScheme))
-		.forEach(propertyValidators::add);
 		
-		registry.getConstraints().stream()
-		.filter(f -> f.supports(fieldScheme))
-		.map(f -> f.create(fieldScheme))
-		.forEach(constraintValidators::add);
+		for(PropertyContentValidatorFactory factory: registry.getProperties()) {
+			FieldPropertyContentValidator validator = FieldContentInnerFactory.create(fieldScheme, factory);
+			
+			if(validator != null) propertyValidators.add(validator);
+		}
+		
+		for(ConstraintContentValidatorFactory factory: registry.getConstraints()) {
+			FieldConstraintContentValidator validator = FieldContentInnerFactory.create(fieldScheme, factory);
+			
+			if(validator != null) constraintValidators.add(validator);
+		}
 		
 		return new FieldContentValidatorComposite(name, propertyValidators, constraintValidators);
 	}
