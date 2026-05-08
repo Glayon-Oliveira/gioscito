@@ -16,7 +16,7 @@ public class Content implements Iterable<Entry<String, Object>> {
 	private Map<String, Object> map;
 	
 	public Content(@NonNull Map<String, Object> map) {
-		this.map = Map.copyOf(map);
+		this.map = Collections.unmodifiableMap(map);
 	}
 	
 	public Object getValue(String key) {
