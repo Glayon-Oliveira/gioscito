@@ -20,6 +20,8 @@ import lombok.RequiredArgsConstructor;
 @SuppressWarnings("unchecked")
 public class FullSchemeAssembler {
 
+	public static final String COMPONENT_NAMING_REGEX = "^(?=.*\\p{L})[\\p{L}0-9_-]+$";
+	
 	@NonNull private CollectionSchemeAssembler collectionAssembler;
 	@NonNull private StructSchemeAssembler structAssembler;
 	@NonNull private ResourceSchemeAssembler resourceAssembler;
@@ -90,7 +92,7 @@ public class FullSchemeAssembler {
 				
 				results.add(result);
 			}else {
-				throw new RuntimeException("");
+				throw new RuntimeException("Expected a map type");
 			}
 		});
 		
@@ -108,7 +110,7 @@ public class FullSchemeAssembler {
 				
 				structs.add(struct);
 			}else {
-				throw new RuntimeException("");
+				throw new RuntimeException("Expected a map type");
 			}
 		});
 		
@@ -120,6 +122,7 @@ public class FullSchemeAssembler {
 		
 		roughSchemeMap.forEach((k,v) -> {
 			ResourceSchemeParserResult resource = resourceAssembler.resolve(k, v);
+			
 			resources.add(resource);
 		});
 		

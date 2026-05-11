@@ -16,7 +16,12 @@ public class CollectionSchemeAssembler {
 	@NonNull private FieldSchemeAssembler fieldResolver;
 	
 	public CollectionSchemeParserResult assemble(@NonNull String name, @NonNull Map<String, Object> collectionMap) {
+		if(!name.matches(FullSchemeAssembler.COMPONENT_NAMING_REGEX)) {
+			throw new RuntimeException("Collection name must contain at least one letter and only letters, numbers, '_' and '-' are allowed");
+		}
+		
 		Set<FieldSchemeParserResult> fields = new LinkedHashSet<>();
+		
 		try {
 			collectionMap.forEach((k,v) -> {
 				FieldSchemeParserResult field = fieldResolver.assemble(k, v);
