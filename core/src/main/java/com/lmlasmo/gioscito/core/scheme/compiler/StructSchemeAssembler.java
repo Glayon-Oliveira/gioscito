@@ -16,6 +16,10 @@ public class StructSchemeAssembler {
 	@NonNull private FieldSchemeAssembler fieldResolver;
 	
 	public StructSchemeParserResult assemble(@NonNull String name, @NonNull Map<String, Object> structMap) {
+		if(!name.matches(FullSchemeAssembler.COMPONENT_NAMING_REGEX)) {
+			throw new RuntimeException("Struct name must contain at least one letter and only letters, numbers, '_' and '-' are allowed");
+		}
+		
 		Set<FieldSchemeParserResult> fields = new LinkedHashSet<>();
 		
 		try {

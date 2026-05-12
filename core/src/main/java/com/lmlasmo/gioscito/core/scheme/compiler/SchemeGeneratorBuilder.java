@@ -1,5 +1,7 @@
 package com.lmlasmo.gioscito.core.scheme.compiler;
 
+import java.util.Set;
+
 import com.lmlasmo.gioscito.core.scheme.compiler.parser.FieldParserRegistry;
 import com.lmlasmo.gioscito.core.scheme.compiler.parser.ResourceComponentParserRegistry;
 import com.lmlasmo.gioscito.core.scheme.compiler.postprocess.ComponentTransformerRegistry;
@@ -18,6 +20,8 @@ public final class SchemeGeneratorBuilder {
 	private ComponentTransformerRegistry transformerRegistry;
 	private ComponentValidatorRegistry validatorRegistry;
 	private SchemeLoader loader;
+	
+	private Set<String> reservedFieldNames;
 	
 	public static SchemeGeneratorBuilder newInstance() {
 		return new SchemeGeneratorBuilder()
@@ -67,8 +71,13 @@ public final class SchemeGeneratorBuilder {
 		return this;
 	}
 	
+	public SchemeGeneratorBuilder withReservedTopFieldNames(Set<String> fieldNames) {
+		reservedFieldNames = fieldNames;
+		return this;
+	}
+	
 	public SchemeGenerator build() {		
-		CollectionSchemeAssembler collectionAssembler = new CollectionSchemeAssembler(fieldResolver);
+		CollectionSchemeAssembler collectionAssembler = new CollectionSchemeAssembler(fieldResolver, reservedFieldNames);
 		StructSchemeAssembler structAssembler = new StructSchemeAssembler(fieldResolver);
 		ResourceSchemeAssembler resourceAssembler = new ResourceSchemeAssembler(resourcePropertyResolver);
 		
