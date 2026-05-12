@@ -10,18 +10,14 @@ import com.lmlasmo.gioscito.core.content.compiler.factory.inner.FieldContentInne
 import com.lmlasmo.gioscito.core.content.model.FieldPropertyContentTransformer;
 import com.lmlasmo.gioscito.core.scheme.model.FieldScheme;
 
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
+
+@RequiredArgsConstructor
 public class FieldContentTransformerResolver {
 	
-	private FieldContentTransformerFactoryRegistry registry;
+	@NonNull private FieldContentTransformerFactoryRegistry registry;
 		
-	public FieldContentTransformerResolver(FieldContentTransformerFactoryRegistry registry) {
-		if(registry == null) throw new NullPointerException("registry must be not null");
-		
-		if(!registry.isClosed()) throw new java.lang.IllegalStateException("Registry must be closed");
-		
-		this.registry = registry;
-	}
-	
 	public FieldContentTransformerComposite resolve( FieldScheme fieldScheme) {
 		String name = fieldScheme.getName();
 		Set<FieldPropertyContentTransformer> transformers = new LinkedHashSet<>();

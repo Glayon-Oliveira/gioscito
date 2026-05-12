@@ -12,18 +12,14 @@ import com.lmlasmo.gioscito.core.content.model.FieldConstraintContentValidator;
 import com.lmlasmo.gioscito.core.content.model.FieldPropertyContentValidator;
 import com.lmlasmo.gioscito.core.scheme.model.FieldScheme;
 
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
+
+@RequiredArgsConstructor
 public class FieldContentValidatorResolver {
 
-	private FieldContentValidatorFactoryRegistry registry;
+	@NonNull private FieldContentValidatorFactoryRegistry registry;
 		
-	public FieldContentValidatorResolver(FieldContentValidatorFactoryRegistry registry) {
-		if(registry == null) throw new NullPointerException("registry must be not null");
-		
-		if(!registry.isClosed()) throw new IllegalStateException("Registry must is closed");
-		
-		this.registry = registry;
-	}
-	
 	public FieldContentValidatorComposite resolve(FieldScheme fieldScheme) {
 		String name = fieldScheme.getName();
 		Set<FieldPropertyContentValidator> propertyValidators = new LinkedHashSet<>();
