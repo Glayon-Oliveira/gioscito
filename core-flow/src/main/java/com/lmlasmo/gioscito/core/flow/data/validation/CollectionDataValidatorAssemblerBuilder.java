@@ -1,5 +1,7 @@
 package com.lmlasmo.gioscito.core.flow.data.validation;
 
+import com.lmlasmo.gioscito.core.util.CloseableRegistry;
+
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
@@ -19,7 +21,7 @@ public class CollectionDataValidatorAssemblerBuilder {
 	}
 	
 	public CollectionDataValidatorAssembler build() {
-		if(!registry.isClosed()) registry.close();
+		CloseableRegistry.closeAllIfOpen(registry);
 		
 		FieldDataValidatorResolver fieldResolver = new FieldDataValidatorResolver(registry);
 		

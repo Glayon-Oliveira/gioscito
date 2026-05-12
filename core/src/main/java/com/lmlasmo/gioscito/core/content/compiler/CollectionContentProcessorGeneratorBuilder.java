@@ -4,6 +4,7 @@ import com.lmlasmo.gioscito.core.content.compiler.factory.AttributeContentFactor
 import com.lmlasmo.gioscito.core.content.compiler.factory.FieldContentParserFactoryRegistry;
 import com.lmlasmo.gioscito.core.content.compiler.factory.FieldContentTransformerFactoryRegistry;
 import com.lmlasmo.gioscito.core.content.compiler.factory.FieldContentValidatorFactoryRegistry;
+import com.lmlasmo.gioscito.core.util.CloseableRegistry;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -43,6 +44,11 @@ public final class CollectionContentProcessorGeneratorBuilder {
 	}
 	
 	public CollectionContentProcessorGenerator build() {
+		CloseableRegistry.closeAllIfOpen(
+				fieldParserRegistry, attributeRegistry,
+				fieldValidatorRegistry, fieldTransformerRegistry
+				);
+		
 		FieldContentParserResolver fieldParserResolver = new FieldContentParserResolver(fieldParserRegistry);
 		FieldContentValidatorResolver fieldValidatorResolver = new FieldContentValidatorResolver(fieldValidatorRegistry);
 		FieldContentTransformerResolver fieldTransformerResolver = new FieldContentTransformerResolver(fieldTransformerRegistry);

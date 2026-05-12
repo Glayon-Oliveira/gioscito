@@ -1,6 +1,8 @@
 package com.lmlasmo.gioscito.core.util;
 
+import java.util.Collection;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 
 import lombok.AccessLevel;
@@ -78,6 +80,17 @@ public abstract class CloseableRegistry {
 		}
 		
 		return entities;
+	}
+	
+	public static <C extends CloseableRegistry> void closeAllIfOpen(Collection<C> registries) {
+		registries.stream()
+		.filter(cr -> !cr.isClosed())
+		.forEach(CloseableRegistry::close);
+	}
+	
+	@SafeVarargs
+	public static <C extends CloseableRegistry> void closeAllIfOpen(C... registries) {
+		closeAllIfOpen(List.of(registries));
 	}
 	
 }

@@ -7,6 +7,7 @@ import com.lmlasmo.gioscito.core.scheme.compiler.parser.ResourceComponentParserR
 import com.lmlasmo.gioscito.core.scheme.compiler.postprocess.ComponentTransformerRegistry;
 import com.lmlasmo.gioscito.core.scheme.compiler.postprocess.ComponentValidatorRegistry;
 import com.lmlasmo.gioscito.core.scheme.compiler.postprocess.SchemeProcessor;
+import com.lmlasmo.gioscito.core.util.CloseableRegistry;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -14,9 +15,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class SchemeGeneratorBuilder {
 	
-	private FieldSchemeAssembler fieldResolver;
-	private ResourceComponentResolver resourcePropertyResolver;
-	
+	private FieldParserRegistry parserRegistry;
+	private ResourceComponentParserRegistry resourceRegistry;
 	private ComponentTransformerRegistry transformerRegistry;
 	private ComponentValidatorRegistry validatorRegistry;
 	private SchemeLoader loader;
@@ -48,7 +48,7 @@ public final class SchemeGeneratorBuilder {
 		FieldPropertyResolver propertyResolver = new FieldPropertyResolver(registry);
 		FieldConstraintResolver constraintResolver = new FieldConstraintResolver(registry);
 				
-		this.fieldResolver = new FieldSchemeAssembler(typeResolver, propertyResolver, constraintResolver);;
+		this.fieldResolver = new FieldSchemeAssembler(typeResolver, propertyResolver, constraintResolver);
 		return this;
 	}
 	
@@ -76,10 +76,18 @@ public final class SchemeGeneratorBuilder {
 		return this;
 	}
 	
-	public SchemeGenerator build() {		
+	public SchemeGenerator build() {
+		CloseableRegistry.closeAllIfOpen(
+				parserRegistry, resourceRegistry,
+				transformerRegistry, validatorRegistry
+				);
+		
+		FieldSchemeAssembler fieldResolver = buildFieldAssembler();
+		
 		CollectionSchemeAssembler collectionAssembler = new CollectionSchemeAssembler(fieldResolver, reservedFieldNames);
 		StructSchemeAssembler structAssembler = new StructSchemeAssembler(fieldResolver);
-		ResourceSchemeAssembler resourceAssembler = new ResourceSchemeAssembler(resourcePropertyResolver);
+		
+		ResourceSchemeAssembler resourceAssembler = new ResourceSchemeAssembler(new ResourceComponentResolver(resourceRegistry));
 		
 		FullSchemeAssembler schemeAssembler = new FullSchemeAssembler(
 				collectionAssembler,
@@ -90,6 +98,14 @@ public final class SchemeGeneratorBuilder {
 		SchemeProcessor processor = new SchemeProcessor(validatorRegistry, transformerRegistry);
 		
 		return new SchemeGenerator(loader, schemeAssembler, processor);
+	}
+	
+	private FieldSchemeAssembler buildFieldAssembler() {
+		FieldTypeResolver typeResolver = new FieldTypeResolver(parserRegistry);
+		FieldPropertyResolver propertyResolver = new FieldPropertyResolver(parserRegistry);
+		FieldConstraintResolver constraintResolver = new FieldConstraintResolver(parserRegistry);
+		
+		return new FieldSchemeAssembler(typeResolver, propertyResolver, constraintResolver);
 	}
 	
 }
