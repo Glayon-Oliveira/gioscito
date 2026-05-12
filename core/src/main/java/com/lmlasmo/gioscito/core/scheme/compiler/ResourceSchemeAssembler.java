@@ -16,6 +16,10 @@ public class ResourceSchemeAssembler {
 	@NonNull private ResourceComponentResolver resourceResolver;
 
 	public ResourceSchemeParserResult resolve(@NonNull String name, Object value) {
+		if(!name.matches(FullSchemeAssembler.COMPONENT_NAMING_REGEX)) {
+			throw new RuntimeException("Resource name must contain at least one letter and only letters, numbers, '_' and '-' are allowed");
+		}
+		
 		Set<ResourcePropertyParserResult<? extends ResourceProperty>> properties = new LinkedHashSet<>();
 		
 		try {

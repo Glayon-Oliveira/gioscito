@@ -23,6 +23,10 @@ public class FieldSchemeAssembler {
 	@NonNull private FieldConstraintResolver constraintResolver;
 	
 	public FieldSchemeParserResult assemble(@NonNull String name, @NonNull Object value) {
+		if(!name.matches(FullSchemeAssembler.COMPONENT_NAMING_REGEX)) {
+			throw new RuntimeException("Field name must contain at least one letter and only letters, numbers, '_' and '-' are allowed");
+		}
+		
 		FieldTypeParserResult<?> type = null;
 		Set<FieldPropertyParserResult<?>> properties = new LinkedHashSet<>();
 		Set<FieldConstraintParserResult<?>> constraints = new LinkedHashSet<>();
