@@ -11,6 +11,7 @@ import com.lmlasmo.gioscito.core.flow.filter.FilterFactoryRegistry;
 import com.lmlasmo.gioscito.core.schema.model.CollectionSchema;
 import com.lmlasmo.gioscito.core.schema.model.FullSchema;
 import com.lmlasmo.gioscito.core.system.SystemField;
+import com.lmlasmo.gioscito.core.util.CloseableRegistry;
 
 public class CollectionOperationExecutorMapBuilder {
 	
@@ -40,7 +41,7 @@ public class CollectionOperationExecutorMapBuilder {
 	}
 	
 	public CollectionOperationExecutorMap build(FullSchema fullSchema, CRUDRepository repository) {
-		if(!filterFactoryRegistry.isClosed()) filterFactoryRegistry.close();
+		CloseableRegistry.closeAllIfOpen(filterFactoryRegistry);
 		
 		Set<CollectionOperationExecutor> executors = new HashSet<>();
 		

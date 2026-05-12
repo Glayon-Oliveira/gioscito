@@ -10,15 +10,13 @@ import com.lmlasmo.gioscito.core.flow.crud.hook.OnFind;
 import com.lmlasmo.gioscito.core.flow.crud.hook.OnUpdate;
 import com.lmlasmo.gioscito.core.schema.model.CollectionSchema;
 
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
+
+@RequiredArgsConstructor
 public class HooksResolver {
 
-	private HookFactoryRegistry registry;
-	
-	public HooksResolver(HookFactoryRegistry registry) {
-		if(!registry.isClosed()) throw new IllegalStateException("The InterceptorFactoryRegistry must be closed");
-		
-		this.registry = registry;
-	}
+	@NonNull private HookFactoryRegistry registry;
 	
 	public Set<OnCreate> resolveOnCreate(CollectionSchema collection) {
 		return registry.getOnCreate()

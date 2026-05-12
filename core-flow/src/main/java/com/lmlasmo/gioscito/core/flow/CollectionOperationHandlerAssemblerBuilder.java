@@ -13,6 +13,7 @@ import com.lmlasmo.gioscito.core.flow.crud.hook.HookFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.crud.interceptor.InterceptorFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.data.validation.CollectionDataValidatorAssembler;
 import com.lmlasmo.gioscito.core.flow.data.validation.CollectionDataValidatorAssemblerBuilder;
+import com.lmlasmo.gioscito.core.util.CloseableRegistry;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -48,8 +49,7 @@ public class CollectionOperationHandlerAssemblerBuilder {
 	}
 	
 	public CollectionOperationHandlerAssembler build() {
-		if(!interceptorFactoryRegistry.isClosed()) interceptorFactoryRegistry.close();
-		if(!hookFactoryRegistry.isClosed()) hookFactoryRegistry.close();
+		CloseableRegistry.closeAllIfOpen(interceptorFactoryRegistry, hookFactoryRegistry);
 		
 		InterceptorsResolver interceptorsResolver = new InterceptorsResolver(interceptorFactoryRegistry);
 		HooksResolver hooksResolver = new HooksResolver(hookFactoryRegistry);

@@ -7,6 +7,7 @@ import com.lmlasmo.gioscito.core.schema.compiler.parser.ResourceComponentParserR
 import com.lmlasmo.gioscito.core.schema.compiler.postprocess.ComponentTransformerRegistry;
 import com.lmlasmo.gioscito.core.schema.compiler.postprocess.ComponentValidatorRegistry;
 import com.lmlasmo.gioscito.core.schema.compiler.postprocess.SchemaProcessor;
+import com.lmlasmo.gioscito.core.util.CloseableRegistry;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -14,9 +15,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class SchemaGeneratorBuilder {
 	
-	private FieldSchemaAssembler fieldResolver;
-	private ResourceComponentResolver resourcePropertyResolver;
-	
+	private FieldParserRegistry parserRegistry;
+	private ResourceComponentParserRegistry resourceRegistry;
 	private ComponentTransformerRegistry transformerRegistry;
 	private ComponentValidatorRegistry validatorRegistry;
 	private SchemaLoader loader;
@@ -42,31 +42,21 @@ public final class SchemaGeneratorBuilder {
 	}
 	
 	public SchemaGeneratorBuilder withRegistry(FieldParserRegistry registry) {
-		registry.close();
-		
-		FieldTypeResolver typeResolver = new FieldTypeResolver(registry);
-		FieldPropertyResolver propertyResolver = new FieldPropertyResolver(registry);
-		FieldConstraintResolver constraintResolver = new FieldConstraintResolver(registry);
-				
-		this.fieldResolver = new FieldSchemaAssembler(typeResolver, propertyResolver, constraintResolver);;
+		this.parserRegistry = registry;
 		return this;
 	}
 	
 	public SchemaGeneratorBuilder withRegistry(ResourceComponentParserRegistry registry) {
-		registry.close();
-		
-		this.resourcePropertyResolver = new ResourceComponentResolver(registry);
+		this.resourceRegistry = registry;
 		return this;
 	}
 	
 	public SchemaGeneratorBuilder withRegistry(ComponentTransformerRegistry registry) {
-		registry.close();
 		this.transformerRegistry = registry;
 		return this;
 	}
 	
 	public SchemaGeneratorBuilder withRegistry(ComponentValidatorRegistry registry) {
-		registry.close();
 		this.validatorRegistry = registry;
 		return this;
 	}
@@ -76,10 +66,18 @@ public final class SchemaGeneratorBuilder {
 		return this;
 	}
 	
-	public SchemaGenerator build() {		
+	public SchemaGenerator build() {
+		CloseableRegistry.closeAllIfOpen(
+				parserRegistry, resourceRegistry,
+				transformerRegistry, validatorRegistry
+				);
+		
+		FieldSchemaAssembler fieldResolver = buildFieldAssembler();
+		
 		CollectionSchemaAssembler collectionAssembler = new CollectionSchemaAssembler(fieldResolver, reservedFieldNames);
 		StructSchemaAssembler structAssembler = new StructSchemaAssembler(fieldResolver);
-		ResourceSchemaAssembler resourceAssembler = new ResourceSchemaAssembler(resourcePropertyResolver);
+		
+		ResourceSchemaAssembler resourceAssembler = new ResourceSchemaAssembler(new ResourceComponentResolver(resourceRegistry));
 		
 		FullSchemaAssembler schemaAssembler = new FullSchemaAssembler(
 				collectionAssembler,
@@ -90,6 +88,14 @@ public final class SchemaGeneratorBuilder {
 		SchemaProcessor processor = new SchemaProcessor(validatorRegistry, transformerRegistry);
 		
 		return new SchemaGenerator(loader, schemaAssembler, processor);
+	}
+	
+	private FieldSchemaAssembler buildFieldAssembler() {
+		FieldTypeResolver typeResolver = new FieldTypeResolver(parserRegistry);
+		FieldPropertyResolver propertyResolver = new FieldPropertyResolver(parserRegistry);
+		FieldConstraintResolver constraintResolver = new FieldConstraintResolver(parserRegistry);
+		
+		return new FieldSchemaAssembler(typeResolver, propertyResolver, constraintResolver);
 	}
 	
 }

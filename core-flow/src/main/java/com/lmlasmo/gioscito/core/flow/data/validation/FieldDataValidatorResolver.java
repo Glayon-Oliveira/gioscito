@@ -6,16 +6,12 @@ import java.util.Set;
 import com.lmlasmo.gioscito.core.schema.model.FieldSchema;
 
 import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
 
+@RequiredArgsConstructor
 public class FieldDataValidatorResolver {
 
-	private DataValidatorFactoryRegistry registry;
-	
-	public FieldDataValidatorResolver(@NonNull DataValidatorFactoryRegistry registry) {
-		if(!registry.isClosed()) throw new IllegalStateException("DataValidatorFactoryRegistry must be closed");
-		
-		this.registry = registry;
-	}
+	@NonNull private DataValidatorFactoryRegistry registry;
 	
 	public FieldDataValidatorComposite resolve(FieldSchema fieldSchema) {
 		Set<FieldDataValidator> validators = new LinkedHashSet<>();

@@ -10,16 +10,12 @@ import com.lmlasmo.gioscito.core.flow.crud.interceptor.OutputInterceptor;
 import com.lmlasmo.gioscito.core.schema.model.CollectionSchema;
 
 import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
 
+@RequiredArgsConstructor
 public class InterceptorsResolver {
 
-	private InterceptorFactoryRegistry registry;
-	
-	public InterceptorsResolver(@NonNull InterceptorFactoryRegistry registry) {
-		if(!registry.isClosed()) throw new IllegalStateException("The InterceptorFactoryRegistry must be closed");
-		
-		this.registry = registry;
-	}
+	@NonNull private InterceptorFactoryRegistry registry;
 	
 	public Set<InputInterceptor> resolveInput(CollectionSchema collection, CRUDOperationType type) {
 		return registry.getInputFactories()
