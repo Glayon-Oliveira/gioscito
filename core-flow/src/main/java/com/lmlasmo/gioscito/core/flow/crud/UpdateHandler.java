@@ -35,14 +35,14 @@ public class UpdateHandler {
 	public ReactiveSingler<Long> update(ReactiveSingler<Content> content) {
 		SinglerContextBuilder builder = content.getBuilder();
 		
-		return content.as(s -> {
+		return content.flatMap(c -> {
 			return builder.context(ctx -> {
 				PsQuery query = (PsQuery) ctx.get("query");
 				
-				return content.as(c -> inputIntecept(c, true))
-						.map(c -> contentProcessing.process(c))
+				return inputIntecept(builder.build(c), true)
+						.map(c2 -> contentProcessing.process(c2))
 						.as(dataValidator::validate)
-						.as(c -> inputIntecept(c, false))
+						.as(as -> inputIntecept(as, false))
 						.map(this::toPsUpdate)
 						.flatMap(u -> repository.update(collectionName, query, u))
 						.as(this::onUpdate)
@@ -54,16 +54,17 @@ public class UpdateHandler {
 	public ReactiveSingler<Content> updateById(ReactiveSingler<Content> content) {
 		SinglerContextBuilder builder = content.getBuilder();
 		
-		return content.as(s -> {
+		return content.flatMap(c -> {
 			return builder.context(ctx -> {
 				String id = ctx.get("id").toString();
 				
-				return content.as(c -> inputIntecept(c, true))
-						.map(c -> contentProcessing.process(c))
+				return inputIntecept(builder.build(c), true)
+						.map(c2 -> contentProcessing.process(c2))
 						.as(dataValidator::validate)
-						.as(c -> inputIntecept(c, false))
+						.as(as -> inputIntecept(as, false))
 						.map(this::toPsUpdate)
 						.flatMap(u -> repository.updateById(collectionName, id, u))
+						.as(this::onUpdate)
 						.as(this::outputIntecept);
 			});
 		});
