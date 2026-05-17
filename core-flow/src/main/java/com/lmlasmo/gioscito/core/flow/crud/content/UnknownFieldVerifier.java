@@ -35,7 +35,7 @@ public class UnknownFieldVerifier {
 		Set<String> rejectKeys = new HashSet<>();
 		
 		for(String key: keys) {
-			if(!fieldMap.containsKey(key) || (allowSystemKeys && !systemFieldKeys.contains(key))) {
+			if(!(fieldMap.containsKey(key) || (allowSystemKeys && systemFieldKeys.contains(key)))) {
 				rejectKeys.add(key);
 			}
 		}
