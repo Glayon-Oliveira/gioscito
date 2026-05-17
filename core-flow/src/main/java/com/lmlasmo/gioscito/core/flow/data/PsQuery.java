@@ -1,12 +1,14 @@
 package com.lmlasmo.gioscito.core.flow.data;
 
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 
 @Getter
 @RequiredArgsConstructor
+@NoArgsConstructor
 public class PsQuery {
 
 	@Setter private long limit = -1;
@@ -29,9 +31,17 @@ public class PsQuery {
         this.sort = sort;
         return this;
     }
+    
+    public boolean isEmpty() {
+    	return criteria == null;
+    }
 
     public static PsQuery of(PsCriteria criteria) {
         return new PsQuery(criteria);
+    }
+    
+    public static PsQuery empty() {
+    	return new PsQuery();
     }
 	
 }

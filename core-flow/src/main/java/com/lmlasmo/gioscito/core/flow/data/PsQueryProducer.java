@@ -56,9 +56,10 @@ public abstract class PsQueryProducer {
     }
 
     protected PsQuery ensureQuery(PsQuery query, PsCriteria root) {
-        if (query == null) {
-            query = PsQuery.of(root != null ? root : PsCriteria.where("dummy"));
+    	if (query == null) {
+            query = (root != null) ? PsQuery.of(root) : (new PsQuery());
         }
+        
         return query;
     }
 
