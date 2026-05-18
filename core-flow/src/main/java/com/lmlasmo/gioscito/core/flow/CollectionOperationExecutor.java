@@ -28,7 +28,7 @@ public class CollectionOperationExecutor {
 					ctx.put("collectionName", collectionName);
 				})
 				.as(filterChain::doFilter)
-				.operation(c -> unknownFieldVefirier.verify(c.getKeys()))
+				.operation(c -> unknownFieldVefirier.verify(UnknownFieldVerifier.extractInnerKeysFromContent(c)))
 				.as(operationHandler::create);
 	}
 	
@@ -39,7 +39,7 @@ public class CollectionOperationExecutor {
 					ctx.put("collectionName", collectionName);
 				})
 				.as(filterChain::doFilter)
-				.operation(c -> unknownFieldVefirier.verify(c.getKeys()))
+				.operation(c -> unknownFieldVefirier.verify(UnknownFieldVerifier.extractInnerKeysFromContent(c)))
 				.as(this::verifyQueryFields)
 				.as(operationHandler::update);
 	}
@@ -51,7 +51,7 @@ public class CollectionOperationExecutor {
 					ctx.put("collectionName", collectionName);
 				})
 				.as(filterChain::doFilter)
-				.operation(c -> unknownFieldVefirier.verify(c.getKeys()))
+				.operation(c -> unknownFieldVefirier.verify(UnknownFieldVerifier.extractInnerKeysFromContent(c)))
 				.as(operationHandler::updateById);
 	}
 	
