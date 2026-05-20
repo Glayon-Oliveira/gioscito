@@ -21,7 +21,7 @@ public class FieldDataValidatorResolver {
 			FieldDataValidator validator = FieldDataInnerValidatorFactory.create(fieldScheme, factory);
 			
 			if(validator != null) {
-				validators.add(factory.create(fieldScheme));
+				validators.add(validator);
 			}
 		}
 		
