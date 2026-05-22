@@ -7,6 +7,8 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
+import com.lmlasmo.gioscito.core.flow.InputMetadata;
+import com.lmlasmo.gioscito.core.flow.OutputMetadata;
 import com.lmlasmo.gioscito.core.flow.publisher.ReactiveStream.StreamContextBuilder;
 
 public interface ReactiveSingler<T> extends ReactivePublisher<T> {
@@ -58,6 +60,10 @@ public interface ReactiveSingler<T> extends ReactivePublisher<T> {
 		<T> ReactiveSingler<T> error(Supplier<? extends Throwable> error);
 		
 		public <R> ReactiveSingler<R> context(Function<ReactiveContext, ? extends ReactiveSingler<R>> context);
+		
+		public <R> ReactiveSingler<R> inputMetadata(Function<InputMetadata, ? extends ReactiveSingler<R>> metadata);
+		
+		public <R> ReactiveSingler<R> outputMetadata(Function<OutputMetadata, ? extends ReactiveSingler<R>> metadata);
 		
 	}
 	

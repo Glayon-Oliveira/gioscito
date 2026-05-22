@@ -4,6 +4,7 @@ import com.lmlasmo.gioscito.core.content.Content;
 import com.lmlasmo.gioscito.core.flow.crud.CRUDOperationType;
 import com.lmlasmo.gioscito.core.flow.crud.content.UnknownFieldVerifier;
 import com.lmlasmo.gioscito.core.flow.data.PsQuery;
+import com.lmlasmo.gioscito.core.flow.data.PsQueryProducer;
 import com.lmlasmo.gioscito.core.flow.data.PsQueryUnknownFieldVerifier;
 import com.lmlasmo.gioscito.core.flow.filter.FilterChain;
 import com.lmlasmo.gioscito.core.flow.publisher.ReactiveSingler;
@@ -19,11 +20,13 @@ public class CollectionOperationExecutor {
 
 	@NonNull @Getter private String collectionName;
 	@NonNull UnknownFieldVerifier unknownFieldVefirier;
+	@NonNull PsQueryProducer queryProducer;
 	@NonNull private CollectionOperationHandler operationHandler;
 	@NonNull private FilterChain filterChain;
 	
 	public ReactiveSingler<Content> create(ReactiveSingler<Content> create) {
-		return create.contextWriter(ctx -> {
+		return create
+				.contextWriter(ctx -> {
 					ctx.put("crudOperation", CRUDOperationType.CREATE);
 					ctx.put("collectionName", collectionName);
 				})
@@ -32,10 +35,11 @@ public class CollectionOperationExecutor {
 				.as(operationHandler::create);
 	}
 	
-	public ReactiveSingler<Long> update(ReactiveSingler<Content> update, PsQuery psQuery) {
-		return update.contextWriter(ctx -> {
+	public ReactiveSingler<Long> update(ReactiveSingler<Content> update) {
+		return update
+				.as(this::setQuery)
+				.contextWriter(ctx -> {
 					ctx.put("crudOperation", CRUDOperationType.UPDATE);
-					ctx.put("query", psQuery);
 					ctx.put("collectionName", collectionName);
 				})
 				.as(filterChain::doFilter)
@@ -45,7 +49,8 @@ public class CollectionOperationExecutor {
 	}
 	
 	public ReactiveSingler<Content> updateById(String id, ReactiveSingler<Content> update) {
-		return update.contextWriter(ctx -> {
+		return update
+				.contextWriter(ctx -> {
 					ctx.put("crudOperation", CRUDOperationType.UPDATE);
 					ctx.put("id", id);
 					ctx.put("collectionName", collectionName);
@@ -56,7 +61,9 @@ public class CollectionOperationExecutor {
 	}
 	
 	public ReactiveSingler<Long> delete(ReactiveSingler<Void> delete) {
-		return delete.contextWriter(ctx -> {
+		return delete
+				.as(this::setQuery)
+				.contextWriter(ctx -> {
 					ctx.put("crudOperation", CRUDOperationType.UPDATE);
 					ctx.put("collectionName", collectionName);
 				})				
@@ -66,7 +73,8 @@ public class CollectionOperationExecutor {
 	}
 	
 	public ReactiveSingler<Long> deleteById(ReactiveSingler<String> delete) {
-		return delete.contextWriter(ctx -> {
+		return delete
+				.contextWriter(ctx -> {
 					ctx.put("crudOperation", CRUDOperationType.UPDATE);
 					ctx.put("collectionName", collectionName);
 				})
@@ -75,7 +83,9 @@ public class CollectionOperationExecutor {
 	}
 	
 	public ReactiveStream<Content> find(ReactiveSingler<Void> find) {
-		return find.contextWriter(ctx -> {
+		return find
+				.as(this::setQuery)
+				.contextWriter(ctx -> {
 					ctx.put("crudOperation", CRUDOperationType.FIND);
 					ctx.put("collectionName", collectionName);
 				})
@@ -85,12 +95,30 @@ public class CollectionOperationExecutor {
 	}
 	
 	public ReactiveSingler<Content> findById(ReactiveSingler<String> find) {
-		return find.contextWriter(ctx -> {
+		return find
+				.contextWriter(ctx -> {
 					ctx.put("crudOperation", CRUDOperationType.FIND);
 					ctx.put("collectionName", collectionName);
 				})
 				.as(filterChain::doFilter)
 				.as(operationHandler::findById);
+	}
+	
+	@SuppressWarnings("unchecked")
+	private <R> ReactiveSingler<R> setQuery(ReactiveSingler<R> singler) {
+		SinglerContextBuilder builder = singler.getBuilder();
+		
+		return singler.flatMap(c -> {
+			return builder.inputMetadata(meta -> {
+				return builder.build(c)
+						.contextWriter(ctx -> ctx.put("query", queryProducer.produce(meta.getParams())));
+			});
+		}).ifEmpty(
+			(ReactiveSingler<R>) builder.inputMetadata(meta -> {
+				return builder.empty()
+						.contextWriter(ctx -> ctx.put("query", queryProducer.produce(meta.getParams())));
+			})
+		);
 	}
 	
 	private <U> ReactiveSingler<U> verifyQueryFields(ReactiveSingler<U> singler) {
