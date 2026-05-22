@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import com.lmlasmo.gioscito.core.content.CollectionContentParserException;
@@ -18,14 +20,14 @@ import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
-public abstract class PsQueryProducer {
+public class PsQueryProducer {
+	
+	private static final Pattern FILTER_PATTERN = Pattern.compile("^(?:(and|or)\\.)?(.+)\\.([^.]+)$");
 	
 	@NonNull @Getter private String collectionName;
 	@NonNull private Set<SystemField> systemFields;
 	@NonNull private UnknownFieldVerifier fieldVerifier;
 	@NonNull private FieldContentParserMap contentParserMap;
-
-	protected abstract PsQuery parse(Map<String, String> params);
 	
 	public PsQuery produce(Map<String, String> params) {
 		PsQuery psQuery = parse(params);
@@ -34,6 +36,49 @@ public abstract class PsQueryProducer {
 		
 		return psQuery;
 	}	
+
+	protected PsQuery parse(Map<String, String> params) {
+	    PsCriteria root = null;
+	    PsQuery query = null;
+
+	    for (Map.Entry<String, String> entry : params.entrySet()) {
+
+	        String key = entry.getKey();
+	        String value = entry.getValue();
+
+	        if (isSpecial(key)) {
+	            query = applySpecial(query, key, value, root);
+	            continue;
+	        }
+
+	        Matcher matcher = FILTER_PATTERN.matcher(key);
+
+	        if (!matcher.matches()) {
+	            continue;
+	        }
+
+	        String logical = matcher.group(1);
+	        String field = matcher.group(2);
+	        String operator = matcher.group(3);
+
+	        PsCriteria criteria = PsCriteria.where(field);
+
+	        applyOperator(criteria, operator, field, value);
+
+	        if (root == null) {
+	            root = criteria;
+	            continue;
+	        }
+
+	        if ("or".equalsIgnoreCase(logical)) {
+	            root.or(criteria);
+	        } else {
+	            root.and(criteria);
+	        }
+	    }
+
+	    return ensureQuery(query, root);
+	}
 
     protected boolean isSpecial(String key) {
         return "limit".equals(key) || "start".equals(key) || "sort".equals(key);

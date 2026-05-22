@@ -5,6 +5,9 @@ import java.util.Set;
 
 import com.lmlasmo.gioscito.core.flow.crud.content.UnknownFieldVerifier;
 import com.lmlasmo.gioscito.core.flow.data.CRUDRepository;
+import com.lmlasmo.gioscito.core.flow.data.PsQueryProducer;
+import com.lmlasmo.gioscito.core.flow.data.PsQueryProducerAssembler;
+import com.lmlasmo.gioscito.core.flow.data.PsQueryProducerAssemblerBuilder;
 import com.lmlasmo.gioscito.core.flow.filter.FilterChain;
 import com.lmlasmo.gioscito.core.flow.filter.FilterChainAssembler;
 import com.lmlasmo.gioscito.core.flow.filter.FilterFactoryRegistry;
@@ -17,12 +20,14 @@ public class CollectionOperationExecutorMapBuilder {
 	
 	private FilterFactoryRegistry filterFactoryRegistry;
 	private CollectionOperationHandlerAssembler operationHandlerAssembler;
+	private PsQueryProducerAssembler queryProducerAssembler;
 	private Set<SystemField> systemFields;
 	
 	public static CollectionOperationExecutorMapBuilder newInstance() {
 		return new CollectionOperationExecutorMapBuilder()
 				.with(FilterFactoryRegistry.open())
 				.with(CollectionOperationHandlerAssemblerBuilder.newInstance().build())
+				.with(PsQueryProducerAssemblerBuilder.newInstance().build())
 				.with(Set.of());
 	}
 	
@@ -38,6 +43,11 @@ public class CollectionOperationExecutorMapBuilder {
 	
 	public CollectionOperationExecutorMapBuilder with(CollectionOperationHandlerAssembler operationHandlerAssembler) {
 		this.operationHandlerAssembler = operationHandlerAssembler;
+		return this;
+	}
+	
+	public CollectionOperationExecutorMapBuilder with(PsQueryProducerAssembler assembler) {
+		this.queryProducerAssembler = assembler;
 		return this;
 	}
 	
@@ -61,9 +71,10 @@ public class CollectionOperationExecutorMapBuilder {
 		
 		CollectionOperationHandler operationHandler = operationHandlerAssembler.assemble(collection, repository);
 		UnknownFieldVerifier verifier = new UnknownFieldVerifier(collection, systemFields);
+		PsQueryProducer queryProducer = queryProducerAssembler.assemble(collection);
 		
 		return new CollectionOperationExecutor(
-				name, verifier, operationHandler, filterChain
+				name, verifier, queryProducer, operationHandler, filterChain
 				);
 	}
 	
