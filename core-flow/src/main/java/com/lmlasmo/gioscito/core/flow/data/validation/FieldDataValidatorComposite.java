@@ -23,6 +23,11 @@ public class FieldDataValidatorComposite {
 			
 			for(FieldDataValidator validator: validators) {
 				result = result.flatMap(res -> {
+					return validator.validate(ctxBuilder.build(v))							
+							.map(res::merge)
+							.operation(e -> System.out.println(e.getErrors()));
+				})
+				.flatMap(res -> {
 					if(!res.successful()) {
 						return ctxBuilder.error(() -> 
 							new DataValidationException(
@@ -32,8 +37,7 @@ public class FieldDataValidatorComposite {
 							);
 					}
 					
-					return validator.validate(ctxBuilder.build(v))							
-							.map(res::merge);
+					return ctxBuilder.build(res);
 				});
 			}
 			

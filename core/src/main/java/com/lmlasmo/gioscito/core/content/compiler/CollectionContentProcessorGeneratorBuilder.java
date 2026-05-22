@@ -20,7 +20,11 @@ public final class CollectionContentProcessorGeneratorBuilder {
 	private AttributeContentFactoryRegistry attributeRegistry;
 	
 	public static CollectionContentProcessorGeneratorBuilder newInstance() {
-		return new CollectionContentProcessorGeneratorBuilder();
+		return new CollectionContentProcessorGeneratorBuilder()
+				.with(FieldContentParserFactoryRegistry.open())
+				.with(FieldContentValidatorFactoryRegistry.open())
+				.with(FieldContentTransformerFactoryRegistry.open())
+				.with(AttributeContentFactoryRegistry.open());
 	}
 	
 	public CollectionContentProcessorGeneratorBuilder with(@NonNull FieldContentParserFactoryRegistry registry) {

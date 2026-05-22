@@ -30,7 +30,7 @@ public final class ArrayContentInnerTransformerFactory {
 					field.getConstraints()
 					);
 			
-			FieldPropertyContentTransformer transformer = factory.create(innerField);
+			FieldPropertyContentTransformer transformer = FieldContentInnerFactory.create(innerField, factory);
 			
 			if(transformer == null) return null;
 			

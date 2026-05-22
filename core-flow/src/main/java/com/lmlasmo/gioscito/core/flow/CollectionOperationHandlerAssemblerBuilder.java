@@ -30,6 +30,7 @@ public class CollectionOperationHandlerAssemblerBuilder {
 		return new CollectionOperationHandlerAssemblerBuilder()
 				.with(new CollectionContentProcessorMap(Set.of()))
 				.with(InteceptorFactoryRegistry.open())
+				.with(HookFactoryRegistry.open())
 				.with(CollectionDataValidatorAssemblerBuilder.newInstance().build());
 	}
 	
@@ -40,6 +41,11 @@ public class CollectionOperationHandlerAssemblerBuilder {
 	
 	public CollectionOperationHandlerAssemblerBuilder with(InteceptorFactoryRegistry registry) {
 		this.inteceptorFactoryRegistry = registry;
+		return this;
+	}
+	
+	public CollectionOperationHandlerAssemblerBuilder with(HookFactoryRegistry registry) {
+		this.hookFactoryRegistry = registry;
 		return this;
 	}
 	

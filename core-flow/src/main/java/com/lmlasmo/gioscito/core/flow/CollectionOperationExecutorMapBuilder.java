@@ -22,7 +22,8 @@ public class CollectionOperationExecutorMapBuilder {
 	public static CollectionOperationExecutorMapBuilder newInstance() {
 		return new CollectionOperationExecutorMapBuilder()
 				.with(FilterFactoryRegistry.open())
-				.with(CollectionOperationHandlerAssemblerBuilder.newInstance().build());
+				.with(CollectionOperationHandlerAssemblerBuilder.newInstance().build())
+				.with(Set.of());
 	}
 	
 	public CollectionOperationExecutorMapBuilder with(Set<SystemField> systemFields) {
