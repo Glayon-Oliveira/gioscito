@@ -29,7 +29,8 @@ public class CollectionDataValidator {
 				
 				validated = validated.flatMap(re -> {
 					return composite.validate(ctxBuilder.build(ey.getValue()))
-							.map(re::merge);
+							.map(re::merge)
+							.ifEmpty(ctxBuilder.build(DataValidationResult.ok()));
 				});
 			}
 			
