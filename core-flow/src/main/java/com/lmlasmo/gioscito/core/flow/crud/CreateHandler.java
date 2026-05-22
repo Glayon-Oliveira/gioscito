@@ -43,7 +43,7 @@ public class CreateHandler {
 		ReactiveSingler<Content> inteceptedContent = content;
 		
 		for(InputInteceptor inteceptor: inputInteceptors) {
-			if(preProcessing &&!inteceptor.getClass().isAnnotationPresent(PreContentProcessing.class)) {
+			if(preProcessing != inteceptor.getClass().isAnnotationPresent(PreContentProcessing.class)) {
 				continue;
 			}
 			

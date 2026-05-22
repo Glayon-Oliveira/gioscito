@@ -6,8 +6,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
 
+import com.lmlasmo.gioscito.core.content.CollectionContentParserException;
 import com.lmlasmo.gioscito.core.content.FieldContentParserMap;
 import com.lmlasmo.gioscito.core.content.model.FieldContentParser;
+import com.lmlasmo.gioscito.core.content.model.ParserResult;
 import com.lmlasmo.gioscito.core.flow.crud.content.UnknownFieldVerifier;
 import com.lmlasmo.gioscito.core.system.SystemField;
 
@@ -56,9 +58,10 @@ public abstract class PsQueryProducer {
     }
 
     protected PsQuery ensureQuery(PsQuery query, PsCriteria root) {
-        if (query == null) {
-            query = PsQuery.of(root != null ? root : PsCriteria.where("dummy"));
+    	if (query == null) {
+            query = (root != null) ? PsQuery.of(root) : (new PsQuery());
         }
+        
         return query;
     }
 
@@ -67,7 +70,7 @@ public abstract class PsQueryProducer {
     	
         switch (operator) {
             case "eq":
-                criteria.eq(value);
+                criteria.eq(parseValue(key, value));
                 break;
             case "gt":
                 criteria.gt(parseValue(key, value));
@@ -136,7 +139,13 @@ public abstract class PsQueryProducer {
     	
     	if(parser == null) return value;
     	
-    	return parser.parse(value);
+    	ParserResult result = parser.parse(value);
+    	
+    	if(result.isSucessful()) {
+    		return result.getValue();
+    	}else {
+    		throw new CollectionContentParserException(Map.of(key, result.getErrors()));
+    	}
     }
     
     private Object parseSystemFieldValue(String key, Object value) {

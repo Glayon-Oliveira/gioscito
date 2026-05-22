@@ -28,28 +28,22 @@ public class DeleteHandler {
 	public ReactiveSingler<Long> delete(ReactiveSingler<Void> singler) {
 		SinglerContextBuilder builder = singler.getBuilder();
 		
-		return singler.as(s -> {
-			return builder.context(ctx -> {
-				PsQuery query = (PsQuery) ctx.get("query");
-				
-				return s.as(this::inputIntecept)
-						.flatMap(c -> repository.delete(collectionName, query))
-						.as(this::onDelete)
-						.as(this::outputIntecept);
-			});
-		});
+		return singler.then(builder.context(ctx -> {
+			PsQuery query = (PsQuery) ctx.get("query");
+			
+			return builder.build(query)
+					.as(this::inputIntecept)
+					.flatMap(c -> repository.delete(collectionName, query))
+					.as(this::onDelete)
+					.as(this::outputIntecept);
+		}));
 	}
 	
 	public ReactiveSingler<Long> deleteById(ReactiveSingler<String> singler) {
-		SinglerContextBuilder builder = singler.getBuilder();
-		
-		return singler.as(s -> {
-			return builder.context(ctx -> {				
-				return s.as(this::inputIntecept)
-						.flatMap(id -> repository.deleteById(collectionName, id))
-						.as(this::outputIntecept);
-			});
-		});
+		return singler.as(this::inputIntecept)
+				.flatMap(id -> repository.deleteById(collectionName, id))
+				.as(this::onDelete)
+				.as(this::outputIntecept);
 	}
 	
 	private <T> ReactiveSingler<T> inputIntecept(ReactiveSingler<T> singler) {

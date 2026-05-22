@@ -22,9 +22,19 @@ public abstract class PsQueryUnknownFieldVerifier {
 	}
 	
 	private static Set<String> extractKeys(PsQuery psQuery) {
-		Set<String> keys = extractKeys(psQuery.getCriteria());
+		Set<String> keys = new HashSet<String>();
 		
-		keys.addAll(psQuery.getSort().getProperties());
+		if(psQuery.isEmpty()) {
+			return keys;
+		}
+		
+		keys.addAll(extractKeys(psQuery.getCriteria()));
+		
+		PsSort sort = psQuery.getSort();
+		
+		if(sort != null) {
+			keys.addAll(sort.getProperties());
+		}
 		
 		return keys;
 	}

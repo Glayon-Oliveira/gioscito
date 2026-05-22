@@ -28,7 +28,7 @@ public class CollectionOperationExecutor {
 					ctx.put("collectionName", collectionName);
 				})
 				.as(filterChain::doFilter)
-				.operation(c -> unknownFieldVefirier.verify(c.getKeys()))
+				.operation(c -> unknownFieldVefirier.verify(UnknownFieldVerifier.extractInnerKeysFromContent(c)))
 				.as(operationHandler::create);
 	}
 	
@@ -39,7 +39,7 @@ public class CollectionOperationExecutor {
 					ctx.put("collectionName", collectionName);
 				})
 				.as(filterChain::doFilter)
-				.operation(c -> unknownFieldVefirier.verify(c.getKeys()))
+				.operation(c -> unknownFieldVefirier.verify(UnknownFieldVerifier.extractInnerKeysFromContent(c)))
 				.as(this::verifyQueryFields)
 				.as(operationHandler::update);
 	}
@@ -51,8 +51,7 @@ public class CollectionOperationExecutor {
 					ctx.put("collectionName", collectionName);
 				})
 				.as(filterChain::doFilter)
-				.operation(c -> unknownFieldVefirier.verify(c.getKeys()))
-				.as(this::verifyQueryFields)
+				.operation(c -> unknownFieldVefirier.verify(UnknownFieldVerifier.extractInnerKeysFromContent(c)))
 				.as(operationHandler::updateById);
 	}
 	
@@ -72,7 +71,6 @@ public class CollectionOperationExecutor {
 					ctx.put("collectionName", collectionName);
 				})
 				.as(filterChain::doFilter)
-				.as(this::verifyQueryFields)
 				.as(operationHandler::deleteById);
 	}
 	
@@ -92,7 +90,6 @@ public class CollectionOperationExecutor {
 					ctx.put("collectionName", collectionName);
 				})
 				.as(filterChain::doFilter)
-				.as(this::verifyQueryFields)
 				.as(operationHandler::findById);
 	}
 	
@@ -101,7 +98,7 @@ public class CollectionOperationExecutor {
 		
 		return singler.flatMap(c -> {
 			return builder.context(ctx -> {
-				PsQuery psQuery = (PsQuery) ctx.get("psQuery");
+				PsQuery psQuery = (PsQuery) ctx.get("query");
 				
 				try {
 					PsQueryUnknownFieldVerifier.verify(psQuery, unknownFieldVefirier);

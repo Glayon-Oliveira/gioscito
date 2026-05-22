@@ -49,6 +49,8 @@ public final class ArrayContentInnerParserFactory {
 
 		@Override
 		public ParserResult parse(Object value) {
+			if(value == null) return ParserResult.ok(value);
+			
 			List<Object> resultValues = new ArrayList<>();
 			List<ParserError> resultErrors = new ArrayList<>();
 			
