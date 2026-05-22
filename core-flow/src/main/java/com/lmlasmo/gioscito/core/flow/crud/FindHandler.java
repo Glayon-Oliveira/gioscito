@@ -30,30 +30,23 @@ public class FindHandler {
 	public ReactiveStream<Content> find(ReactiveSingler<Void> singler) {
 		SinglerContextBuilder builder = singler.getBuilder();
 		
-		return singler.toStream(s -> {
-			return builder.context(ctx -> {
-				PsQuery query = (PsQuery) ctx.get("query");
-				
-				return s.as(this::inputIntecept)
-						.then(builder.build(query));
-			})
-			.flatMapMany(q -> repository.find(collectionName, q))
-			.as(this::onFind)
-			.as(this::outputIntecept);
-		});
+		return singler.then(builder.context(ctx -> {
+			PsQuery query = (PsQuery) ctx.get("query");
+			
+			return builder.empty()
+					.as(this::inputIntecept)
+					.then(builder.build(query));
+		}))
+		.flatMapMany(q -> repository.find(collectionName, q))
+		.as(this::onFind)
+		.as(this::outputIntecept);
 	}
 	
 	public ReactiveSingler<Content> findById(ReactiveSingler<String> singler) {
-		SinglerContextBuilder builder = singler.getBuilder();
-		
-		return singler.as(s -> {
-			return builder.context(ctx -> {				
-				return s.as(this::inputIntecept)
-						.flatMap(id -> repository.findById(collectionName, id))
-						.as(this::onFind)
-						.as(this::outputIntecept);
-			});
-		});
+		return singler.as(this::inputIntecept)
+				.flatMap(id -> repository.findById(collectionName, id))
+				.as(this::onFind)
+				.as(this::outputIntecept);
 	}
 	
 	private <T> ReactiveSingler<T> inputIntecept(ReactiveSingler<T> singler) {

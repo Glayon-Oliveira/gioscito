@@ -53,6 +53,8 @@ public final class StructContentParserFactory {
 		@SuppressWarnings("unchecked")
 		@Override
 		public ParserResult parse(Object value) {
+			if(value == null) return ParserResult.ok(value);
+			
 			if(value instanceof Content content) {
 				return parse(content.toMap());
 			}else if(value instanceof Map<?,?> map) {

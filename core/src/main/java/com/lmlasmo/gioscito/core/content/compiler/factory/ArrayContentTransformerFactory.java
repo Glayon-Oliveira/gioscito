@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.List;
 
 import com.lmlasmo.gioscito.core.content.CollectionContentTransformerException;
+import com.lmlasmo.gioscito.core.content.compiler.FieldContentDispatcher;
 import com.lmlasmo.gioscito.core.content.model.FieldPropertyContentTransformer;
 import com.lmlasmo.gioscito.core.schema.ArrayType;
 import com.lmlasmo.gioscito.core.schema.model.FieldSchema;
@@ -29,7 +30,7 @@ public final class ArrayContentTransformerFactory {
 					field.getConstraints()
 					);
 			
-			FieldPropertyContentTransformer transformer = factory.create(nestedField);
+			FieldPropertyContentTransformer transformer = FieldContentDispatcher.dispatch(nestedField, factory);
 			
 			if(transformer == null) return null;
 			

@@ -20,7 +20,7 @@ public class FieldDataValidatorResolver {
 			FieldDataValidator validator = FieldDataValidatorDispatcher.dispatch(fieldSchema, factory);
 			
 			if(validator != null) {
-				validators.add(factory.create(fieldSchema));
+				validators.add(validator);
 			}
 		}
 		
