@@ -3,7 +3,6 @@ package com.lmlasmo.gioscito.core.flow.data;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -15,7 +14,6 @@ import com.lmlasmo.gioscito.core.content.model.ParserResult;
 import com.lmlasmo.gioscito.core.flow.crud.content.UnknownFieldVerifier;
 import com.lmlasmo.gioscito.core.scheme.model.CollectionScheme;
 import com.lmlasmo.gioscito.core.scheme.model.FieldScheme;
-import com.lmlasmo.gioscito.core.scheme.model.FullScheme;
 import com.lmlasmo.gioscito.core.scheme.model.impl.ArrayType;
 import com.lmlasmo.gioscito.core.scheme.model.impl.StructType;
 import com.lmlasmo.gioscito.core.system.SystemField;
@@ -24,28 +22,19 @@ import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
-public abstract class AbstractPsQueryProducerAssembler {
+public class PsQueryProducerAssembler {
 
 	@NonNull private Set<SystemField> systemFields;
 	@NonNull private FieldContentParserFactoryRegistry parserRegistry;
 	
-	public PsQueryProducerMap<? extends PsQueryProducer> assemble(FullScheme scheme) {
-		Set<PsQueryProducer> producers = new HashSet<>();
+	public PsQueryProducer assemble(CollectionScheme collection) {
+		String collectionName = collection.getName();
 		
-		for(CollectionScheme collection: scheme.getCollections()) {
-			String collectionName = collection.getName();
-			
-			FieldContentParserMap parserMap = createParserMap(collection);
-			UnknownFieldVerifier verifier = new UnknownFieldVerifier(collection, systemFields);
-			
-			producers.add(assemble(collectionName, systemFields, verifier, parserMap));
-		}
+		FieldContentParserMap parserMap = createParserMap(collection);
+		UnknownFieldVerifier verifier = new UnknownFieldVerifier(collection, systemFields);
 		
-		return new PsQueryProducerMap<>(producers);
+		return new PsQueryProducer(collectionName, systemFields, verifier, parserMap);
 	}
-	
-	protected abstract PsQueryProducer assemble(String collectionName, Set<SystemField> systemFields,
-			UnknownFieldVerifier fieldVerifier, FieldContentParserMap contentParserMap);
 	
 	private FieldContentParserMap createParserMap(CollectionScheme collection) {
 		Map<String, FieldContentParser> parsers = new HashMap<>();
