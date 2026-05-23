@@ -1,23 +1,19 @@
 package com.lmlasmo.gioscito.core.scheme.compiler.parser;
 
-import java.util.Collections;
-import java.util.LinkedHashSet;
 import java.util.ServiceLoader;
 import java.util.Set;
 
 import com.lmlasmo.gioscito.core.scheme.compiler.registration.ResourceComponentParserRegistration;
 import com.lmlasmo.gioscito.core.util.CloseableRegistry;
 
-import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @NoArgsConstructor(staticName = "open")
 public final class ResourceComponentParserRegistry extends CloseableRegistry {
 	
-	private LinkedHashSet<ResourcePropertyParser> originalResources = new LinkedHashSet<>();
-	
-	@Getter
-	private Set<ResourcePropertyParser> resources = Collections.unmodifiableSet(originalResources);
+	public Set<ResourcePropertyParser> getResources() {
+		return super.get(ResourcePropertyParser.class);
+	}
 	
 	public ResourceComponentParserRegistry withDefault() {
 		ServiceLoader.load(ResourceComponentParserRegistration.class)
@@ -27,12 +23,12 @@ public final class ResourceComponentParserRegistry extends CloseableRegistry {
 	}
 	
 	public ResourceComponentParserRegistry add(ResourcePropertyParser parser) {
-		super.add(parser, this.originalResources);
+		super.add(parser, ResourcePropertyParser.class);
 		return this;
 	}
 	
 	public ResourceComponentParserRegistry remove(Class<ResourcePropertyParser> clazz) {
-		super.remove(clazz, originalResources);
+		super.remove(clazz, ResourcePropertyParser.class);
 		return this;
 	}
 	

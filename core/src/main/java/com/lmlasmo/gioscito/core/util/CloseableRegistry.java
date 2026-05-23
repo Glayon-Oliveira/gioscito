@@ -1,8 +1,11 @@
 package com.lmlasmo.gioscito.core.util;
 
 import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import lombok.AccessLevel;
@@ -16,6 +19,8 @@ public abstract class CloseableRegistry {
 
 	private boolean closed = false;
 	
+	private Map<Class<?>, LinkedHashSet<? extends Object>> registries = new HashMap<>();
+	
 	public void close() {
 		if(closed) throw new UnsupportedOperationException("This registry already is closed");
 		
@@ -23,41 +28,60 @@ public abstract class CloseableRegistry {
 	}
 	
 	@SuppressWarnings("unchecked")
-	protected <T> void add(@NonNull T entity, @NonNull LinkedHashSet<T> source) {
+	protected <T> Set<T> get(Class<T> type) {
+		if(!registries.containsKey(type)) {
+			registries.put(type, new LinkedHashSet<>());
+		}
+		
+		LinkedHashSet<T> source = (LinkedHashSet<T>) registries.get(type);
+		
+		return Collections.unmodifiableSet(source);
+	}
+	
+	@SuppressWarnings("unchecked")
+	protected <T extends U, U> void add(@NonNull T entity, Class<U> type) {
 		if(isClosed()) throw new UnsupportedOperationException("This registry is closed");
 		
-		remove((Class<T>) entity.getClass(), source);
+		if(!registries.containsKey(type)) {
+			registries.put(type, new LinkedHashSet<>());
+		}
+		
+		LinkedHashSet<T> source = (LinkedHashSet<T>) registries.get(type);
+		
+		remove((Class<T>) entity.getClass(), type);
 		source.add(entity);
 	}
 	
-	protected <T> void addBefore(@NonNull T entity, @NonNull Class<? extends T> target, @NonNull LinkedHashSet<T> source) {
+	protected <T extends U, U> void addBefore(@NonNull T entity, @NonNull Class<? extends U> target, Class<U> type) {
 		if(isClosed()) throw new UnsupportedOperationException("This registry is closed");
 		
-		Set<T> entities = insertBeforeOrAfterType(entity, target, source, true);
-		
-		source.clear();
-		source.addAll(entities);
+		insertBeforeOrAfterType(entity, target, type, true);
 	}
 	
-	protected <T> void addAfter(@NonNull T entity, @NonNull Class<? extends T> target, @NonNull LinkedHashSet<T> source) {
+	protected <T extends U, U> void addAfter(@NonNull T entity, @NonNull Class<? extends U> target, Class<U> type) {
 		if(isClosed()) throw new UnsupportedOperationException("This registry is closed");
 		
-		Set<T> entities = insertBeforeOrAfterType(entity, target, source, false);
-		
-		source.clear();
-		source.addAll(entities);
+		insertBeforeOrAfterType(entity, target, type, false);
 	}
 	
-	protected <T> void remove(@NonNull Class<T> clazz, @NonNull LinkedHashSet<T> source) {
+	@SuppressWarnings("unchecked")
+	protected <T extends U, U> void remove(@NonNull Class<T> clazz, Class<U> type) {
 		if(isClosed()) throw new UnsupportedOperationException("This registry is closed");
+		
+		LinkedHashSet<T> source = (LinkedHashSet<T>) registries.get(type);
+		
+		if(source == null) return;
 		
 		source.removeIf(t -> t.getClass().equals(clazz));
 	}
 	
-	private <T> Set<T> insertBeforeOrAfterType(@NonNull T entity, @NonNull Class<? extends T> target, 
-			@NonNull LinkedHashSet<T> source, boolean insertBefore) {
-		
+	@SuppressWarnings("unchecked")
+	private <T extends U, U> void insertBeforeOrAfterType(@NonNull T entity, @NonNull Class<? extends U> target, Class<U> type, boolean insertBefore) {
 		Set<T> entities = new LinkedHashSet<>();
+		
+		LinkedHashSet<T> source = (LinkedHashSet<T>) registries.get(type);
+		
+		if(source == null) return;
 		
 		for(T fac: source) {
 			if(fac.getClass().equals(entity.getClass())) {
@@ -79,7 +103,8 @@ public abstract class CloseableRegistry {
 			entities.add(entity);
 		}
 		
-		return entities;
+		source.clear();
+		source.addAll(entities);
 	}
 	
 	public static <C extends CloseableRegistry> void closeAllIfOpen(Collection<C> registries) {
