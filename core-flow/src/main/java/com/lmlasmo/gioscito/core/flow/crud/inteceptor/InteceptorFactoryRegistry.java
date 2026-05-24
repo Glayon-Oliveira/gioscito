@@ -1,28 +1,24 @@
 package com.lmlasmo.gioscito.core.flow.crud.inteceptor;
 
-import java.util.Collections;
-import java.util.LinkedHashSet;
 import java.util.Set;
 
 import com.lmlasmo.gioscito.core.util.CloseableRegistry;
 
-import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @NoArgsConstructor(staticName = "open")
 public class InteceptorFactoryRegistry extends CloseableRegistry {
 	
-	private LinkedHashSet<InputInteceptorFactory> originalInputFactories = new LinkedHashSet<>();	
-	private LinkedHashSet<OutputInteceptorFactory> originalOutputFactories = new LinkedHashSet<>();
+	public Set<InputInteceptorFactory> getInputFactories() {
+		return super.get(InputInteceptorFactory.class);
+	}
 	
-	@Getter
-	private Set<InputInteceptorFactory> inputFactories = Collections.unmodifiableSet(originalInputFactories);
-	
-	@Getter
-	private Set<OutputInteceptorFactory> outputFactories = Collections.unmodifiableSet(originalOutputFactories);
+	public Set<OutputInteceptorFactory> getOutputFactories() {
+		return super.get(OutputInteceptorFactory.class);
+	}
 	
 	public InteceptorFactoryRegistry addInput(InputInteceptorFactory factory) {
-		super.add(factory, originalInputFactories);
+		super.add(factory, InputInteceptorFactory.class);
 		return this;
 	}
 	
@@ -31,17 +27,17 @@ public class InteceptorFactoryRegistry extends CloseableRegistry {
 			return addTopOutputFactory(topFactory);
 		}
 		
-		super.add(factory, originalOutputFactories);
+		super.add(factory, OutputInteceptorFactory.class);
 		return this;
 	}
 	
 	private InteceptorFactoryRegistry addTopOutputFactory(TopOutputInteceptorFactory factory) {
-		LinkedHashSet<OutputInteceptorFactory> factories = new LinkedHashSet<>();
-		factories.add(factory);
-		factories.addAll(originalOutputFactories);
-		
-		originalOutputFactories.clear();
-		originalOutputFactories.addAll(factories);
+		for(OutputInteceptorFactory fac: getOutputFactories()) {
+			if(fac instanceof TopOutputInteceptorFactory) continue;
+			
+			super.addBefore(factory, fac.getClass(), OutputInteceptorFactory.class);
+			break;
+		}
 		
 		return this;
 	}

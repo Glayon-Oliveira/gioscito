@@ -1,23 +1,19 @@
 package com.lmlasmo.gioscito.core.content.compiler.factory;
 
-import java.util.Collections;
-import java.util.LinkedHashSet;
 import java.util.ServiceLoader;
 import java.util.Set;
 
 import com.lmlasmo.gioscito.core.content.compiler.registration.FieldContentParserRegistration;
 import com.lmlasmo.gioscito.core.util.CloseableRegistry;
 
-import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @NoArgsConstructor(staticName = "open")
 public class FieldContentParserFactoryRegistry extends CloseableRegistry {
 
-	private LinkedHashSet<FieldContentParserFactory> originalFactories = new LinkedHashSet<>();
-	
-	@Getter
-	private Set<FieldContentParserFactory> factories = Collections.unmodifiableSet(originalFactories);
+	public Set<FieldContentParserFactory> getFactories() {
+		return super.get(FieldContentParserFactory.class);
+	}
 	
 	public FieldContentParserFactoryRegistry withDefault() {
 		ServiceLoader.load(FieldContentParserRegistration.class)
@@ -27,13 +23,13 @@ public class FieldContentParserFactoryRegistry extends CloseableRegistry {
 	}
 	
 	public FieldContentParserFactoryRegistry add(FieldContentParserFactory factory) {
-		super.add(factory, originalFactories);
+		super.add(factory, FieldContentParserFactory.class);
 		
 		return this;
 	}
 	
 	public FieldContentParserFactoryRegistry remove(Class<FieldContentParserFactory> clazz) {
-		super.remove(clazz, originalFactories);
+		super.remove(clazz, FieldContentParserFactory.class);
 		return this;
 	}
 	
