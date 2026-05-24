@@ -1,28 +1,24 @@
 package com.lmlasmo.gioscito.core.flow.crud.interceptor;
 
-import java.util.Collections;
-import java.util.LinkedHashSet;
 import java.util.Set;
 
 import com.lmlasmo.gioscito.core.util.CloseableRegistry;
 
-import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @NoArgsConstructor(staticName = "open")
 public class InterceptorFactoryRegistry extends CloseableRegistry {
 	
-	private LinkedHashSet<InputInterceptorFactory> originalInputFactories = new LinkedHashSet<>();	
-	private LinkedHashSet<OutputInterceptorFactory> originalOutputFactories = new LinkedHashSet<>();
+	public Set<InputInterceptorFactory> getInputFactories() {
+		return super.get(InputInterceptorFactory.class);
+	}
 	
-	@Getter
-	private Set<InputInterceptorFactory> inputFactories = Collections.unmodifiableSet(originalInputFactories);
-	
-	@Getter
-	private Set<OutputInterceptorFactory> outputFactories = Collections.unmodifiableSet(originalOutputFactories);
+	public Set<OutputInterceptorFactory> getOutputFactories() {
+		return super.get(OutputInterceptorFactory.class);
+	}
 	
 	public InterceptorFactoryRegistry addInput(InputInterceptorFactory factory) {
-		super.add(factory, originalInputFactories);
+		super.add(factory, InputInterceptorFactory.class);
 		return this;
 	}
 	
@@ -31,17 +27,17 @@ public class InterceptorFactoryRegistry extends CloseableRegistry {
 			return addTopOutputFactory(topFactory);
 		}
 		
-		super.add(factory, originalOutputFactories);
+		super.add(factory, OutputInterceptorFactory.class);
 		return this;
 	}
 	
 	private InterceptorFactoryRegistry addTopOutputFactory(TopOutputInterceptorFactory factory) {
-		LinkedHashSet<OutputInterceptorFactory> factories = new LinkedHashSet<>();
-		factories.add(factory);
-		factories.addAll(originalOutputFactories);
-		
-		originalOutputFactories.clear();
-		originalOutputFactories.addAll(factories);
+		for(OutputInterceptorFactory fac: getOutputFactories()) {
+			if(fac instanceof TopOutputInterceptorFactory) continue;
+			
+			super.addBefore(factory, fac.getClass(), OutputInterceptorFactory.class);
+			break;
+		}
 		
 		return this;
 	}

@@ -1,31 +1,27 @@
 package com.lmlasmo.gioscito.core.schema.compiler.parser;
 
-import java.util.Collections;
-import java.util.LinkedHashSet;
 import java.util.ServiceLoader;
 import java.util.Set;
 
 import com.lmlasmo.gioscito.core.schema.compiler.registration.FieldParserRegistration;
 import com.lmlasmo.gioscito.core.util.CloseableRegistry;
 
-import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @NoArgsConstructor(staticName = "open")
 public final class FieldParserRegistry extends CloseableRegistry {
 	
-	private LinkedHashSet<FieldTypeParser> originalTypes = new LinkedHashSet<>();
-	private LinkedHashSet<FieldPropertyParser> originalProperties = new LinkedHashSet<>();
-	private LinkedHashSet<FieldConstraintParser> originalConstraints = new LinkedHashSet<>();
+	public Set<FieldTypeParser> getTypes() {
+		return super.get(FieldTypeParser.class);
+	}
 	
-	@Getter
-	private Set<FieldTypeParser> types = Collections.unmodifiableSet(originalTypes);
+	public Set<FieldPropertyParser> getProperties() {
+		return super.get(FieldPropertyParser.class);
+	}
 	
-	@Getter
-	private Set<FieldPropertyParser> properties = Collections.unmodifiableSet(originalProperties);
-	
-	@Getter
-	private Set<FieldConstraintParser> constraints = Collections.unmodifiableSet(originalConstraints);
+	public Set<FieldConstraintParser> getConstraints() {
+		return super.get(FieldConstraintParser.class);
+	}
 	
 	public FieldParserRegistry withDefault() {
 		ServiceLoader.load(FieldParserRegistration.class)
@@ -35,32 +31,32 @@ public final class FieldParserRegistry extends CloseableRegistry {
 	}
 	
 	public FieldParserRegistry addType(FieldTypeParser parser) {
-		super.add(parser, this.originalTypes);
+		super.add(parser, FieldTypeParser.class);
 		return this;
 	}
 	
 	public FieldParserRegistry addProperty(FieldPropertyParser parser) {
-		super.add(parser, this.originalProperties);
+		super.add(parser, FieldPropertyParser.class);
 		return this;
 	}
 	
 	public FieldParserRegistry addConstraint(FieldConstraintParser parser) {
-		super.add(parser, this.originalConstraints);
+		super.add(parser, FieldConstraintParser.class);
 		return this;
 	}
 	
 	public FieldParserRegistry removeType(Class<FieldTypeParser> clazz) {
-		super.remove(clazz, originalTypes);
+		super.remove(clazz, FieldTypeParser.class);
 		return this;
 	}
 	
 	public FieldParserRegistry removeProperty(Class<FieldPropertyParser> clazz) {
-		super.remove(clazz, originalProperties);
+		super.remove(clazz, FieldPropertyParser.class);
 		return this;
 	}
 	
 	public FieldParserRegistry removeConstraint(Class<FieldConstraintParser> clazz) {
-		super.remove(clazz, originalConstraints);
+		super.remove(clazz, FieldConstraintParser.class);
 		return this;
 	}
 

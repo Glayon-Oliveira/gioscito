@@ -1,39 +1,38 @@
 package com.lmlasmo.gioscito.core.flow.filter;
 
-import java.util.Collections;
-import java.util.LinkedHashSet;
+import java.util.Iterator;
 import java.util.Set;
 
 import com.lmlasmo.gioscito.core.util.CloseableRegistry;
 
-import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @NoArgsConstructor(staticName = "open")
 public class FilterFactoryRegistry extends CloseableRegistry {
 
-	private LinkedHashSet<FilterFactory> originalFactories = new LinkedHashSet<>();
-	
-	@Getter
-	private Set<FilterFactory> factories = Collections.unmodifiableSet(originalFactories);
+	public Set<FilterFactory> getFactories() {
+		return super.get(FilterFactory.class);
+	}
 	
 	public FilterFactoryRegistry add(FilterFactory factory) {
 		if(factory instanceof TopFilterDispatcherFactory dispatcherFactory) {
 			addTopFilterDispatcher(dispatcherFactory);
 		}else {
-			super.add(factory, originalFactories);
+			super.add(factory, FilterFactory.class);
 		}
 		
 		return this;
 	}
 	
 	private void addTopFilterDispatcher(TopFilterDispatcherFactory factory) {
-		Set<FilterFactory> factories = new LinkedHashSet<>();
-		factories.add(factory);
-		factories.addAll(originalFactories);
+		Set<FilterFactory> factories = getFactories();
+		Iterator<FilterFactory> iterator = factories.iterator();
 		
-		originalFactories.clear();
-		originalFactories.addAll(factories);
+		if(iterator.hasNext()) {
+			super.addBefore(factory, iterator.next().getClass(), FilterFactory.class);
+		}else {
+			super.add(factory, FilterFactory.class);
+		}
 	}
 	
 }
