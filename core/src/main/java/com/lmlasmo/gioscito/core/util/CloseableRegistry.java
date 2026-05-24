@@ -17,7 +17,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
-import lombok.ToString;
 
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -36,103 +35,77 @@ public abstract class CloseableRegistry {
 		sort();
 	}
 	
-	@SuppressWarnings("unchecked")
 	protected <T> Set<T> get(Class<T> type) {
 		if(!registries.containsKey(type)) {
 			registries.put(type, new LinkedHashSet<>());
 		}
 		
-		LinkedHashSet<T> source = (LinkedHashSet<T>) registries.get(type);
+		LinkedHashSet<T> registry = registryOf(type);
 		
-		return Collections.unmodifiableSet(source);
+		return Collections.unmodifiableSet(registry);
 	}
 	
 	@SuppressWarnings("unchecked")
-	protected <T extends U, U> void add(@NonNull T entity, Class<U> type) {
+	protected <T extends U, U> void add(@NonNull T entity, Class<U> registryType) {
 		if(isClosed()) throw new UnsupportedOperationException("This registry is closed");
 		
-		if(!registries.containsKey(type)) {
-			registries.put(type, new LinkedHashSet<>());
-		}
+		LinkedHashSet<U> registry = registryOf(registryType);
+		LinkedHashSet<OrderNode> orderNodes = orderOf(registryType);
 		
-		if(!order.containsKey(type)) {
-			order.put(type, new LinkedHashSet<>());
-		}
+		remove((Class<T>) entity.getClass(), registryType);
 		
-		LinkedHashSet<T> source = (LinkedHashSet<T>) registries.get(type);
-		LinkedHashSet<OrderNode> nodeSource = order.get(type);
+		registry.add(entity);
 		
-		remove((Class<T>) entity.getClass(), type);
+		OrderNode detachedNode = detachOrder(orderNodes, registryType);
 		
-		source.add(entity);
-		
-		OrderNode existing = removeExistingOrder(nodeSource, type);
-		
-		if(existing != null) {
-			if(existing.getParent() != null) {
-				existing.getParent().addChield(existing);
-			}else {
-				nodeSource.add(existing);
-			}
+		if(detachedNode != null) {
+			attachDetachedNode(orderNodes, detachedNode);
 		}else {
-			nodeSource.add(new OrderNode(entity.getClass()));
+			orderNodes.add(new OrderNode(entity.getClass()));
 		}
+	}
+
+	@SuppressWarnings("unchecked")
+	protected <T extends U, U> void addBefore(@NonNull T entity, @NonNull Class<? extends U> target, Class<U> registryType) {
+		if(isClosed()) throw new UnsupportedOperationException("This registry is closed");
+		
+		LinkedHashSet<U> registry = registryOf(registryType);
+		registry.add(entity);
+		
+		insertBeforeOrAfterType((Class<T>)entity.getClass(), target, registryType, true);
 	}
 	
 	@SuppressWarnings("unchecked")
-	protected <T extends U, U> void addBefore(@NonNull T entity, @NonNull Class<? extends U> target, Class<U> type) {
+	protected <T extends U, U> void addAfter(@NonNull T entity, @NonNull Class<? extends U> target, Class<U> registryType) {
 		if(isClosed()) throw new UnsupportedOperationException("This registry is closed");
 		
-		if(!registries.containsKey(type)) {
-			registries.put(type, new LinkedHashSet<>());
-		}
+		LinkedHashSet<U> registry = registryOf(registryType);
+		registry.add(entity);
 		
-		LinkedHashSet<T> source = (LinkedHashSet<T>) registries.get(type);
-		source.add(entity);
-		
-		insertBeforeOrAfterType((Class<T>)entity.getClass(), target, type, true);
+		insertBeforeOrAfterType((Class<T>)entity.getClass(), target, registryType, false);
 	}
 	
-	@SuppressWarnings("unchecked")
-	protected <T extends U, U> void addAfter(@NonNull T entity, @NonNull Class<? extends U> target, Class<U> type) {
+	protected <T extends U, U> void remove(@NonNull Class<T> entityClass, Class<U> registryType) {
 		if(isClosed()) throw new UnsupportedOperationException("This registry is closed");
 		
-		if(!registries.containsKey(type)) {
-			registries.put(type, new LinkedHashSet<>());
-		}
+		LinkedHashSet<U> registry = registryOf(registryType);
 		
-		LinkedHashSet<T> source = (LinkedHashSet<T>) registries.get(type);
-		source.add(entity);
-		
-		insertBeforeOrAfterType((Class<T>)entity.getClass(), target, type, false);
+		registry.removeIf(t -> t.getClass().equals(entityClass));
 	}
 	
-	@SuppressWarnings("unchecked")
-	protected <T extends U, U> void remove(@NonNull Class<T> clazz, Class<U> type) {
-		if(isClosed()) throw new UnsupportedOperationException("This registry is closed");
+	private <T extends U, U> void insertBeforeOrAfterType(@NonNull Class<T> entityClass, @NonNull Class<? extends U> target,
+			Class<U> registryType, boolean insertBefore) {
 		
-		LinkedHashSet<T> source = (LinkedHashSet<T>) registries.get(type);
-		
-		if(source != null) {
-			source.removeIf(t -> t.getClass().equals(clazz));
-		}
-	}
-	
-	private <T extends U, U> void insertBeforeOrAfterType(@NonNull Class<T> entity, @NonNull Class<? extends U> target, Class<U> type, boolean insertBefore) {
-		if(!order.containsKey(type)) {
-			order.put(type, new LinkedHashSet<>());
-		}
-		
-		LinkedHashSet<OrderNode> source = (LinkedHashSet<OrderNode>) order.get(type);
+		LinkedHashSet<OrderNode> orderNodes = orderOf(registryType);
 		
 		boolean inserted = false;
 		
-		OrderNode existing = removeExistingOrder(source, entity);
+		OrderNode detachedNode = detachOrder(orderNodes, entityClass);
 		
-		for(OrderNode node: source) {
+		for(OrderNode node: orderNodes) {
 			int originalHashCode = node.hashCode();
 			
-			insertBeforeOrAfterType(node.getChields(), entity, target, existing, insertBefore);
+			insertBeforeOrAfterType(node.getChildren(), entityClass, target, detachedNode, insertBefore);
 			
 			inserted = (node.hashCode() != originalHashCode);
 		}
@@ -140,92 +113,91 @@ public abstract class CloseableRegistry {
 		if(!inserted) {
 			OrderNode newOrder = new OrderNode(target);
 			
-			if(existing != null) {
+			if(detachedNode != null) {
 				if(insertBefore) {
-					if(existing.getParent() != null) {
-						existing.getParent().addChield(newOrder);
-						existing.getParent().removeChield(existing);
+					OrderNode parent = detachedNode.getParent();
+					newOrder.addChild(detachedNode);
+					
+					if(parent != null) {
+						parent.addChild(newOrder);
+					}else {
+						orderNodes.add(newOrder);
 					}
-					newOrder.addChield(existing);
-					source.add(newOrder);
 				}else {
-					existing.addChield(newOrder);
-					source.add(existing);
+					attachDetachedNode(orderNodes, detachedNode);
+					detachedNode.addChild(newOrder);
 				}
 			}else if(insertBefore) {
-				OrderNode newOrderParent = new OrderNode(entity);
-				newOrderParent.addChield(newOrder);
-				source.add(newOrderParent);
+				OrderNode newOrderParent = new OrderNode(entityClass);
+				newOrderParent.addChild(newOrder);
+				orderNodes.add(newOrderParent);
 			}else {
-				newOrder.addChield(new OrderNode(entity));
-				source.add(newOrder);
+				newOrder.addChild(new OrderNode(entityClass));
+				orderNodes.add(newOrder);
 			}
 		}
 	}
 	
-	private <T extends U, U> void insertBeforeOrAfterType(Set<OrderNode> nodes, Class<T> entity, Class<? extends U> target,
-			OrderNode existing, boolean isBefore) {
+	private <T extends U, U> void insertBeforeOrAfterType(Set<OrderNode> nodes, Class<T> entityClass, Class<? extends U> target,
+			OrderNode detachedNode, boolean isBefore) {
 		
 		if(nodes == null) return;
 		
 		for(OrderNode node: nodes) {
 			if(node.getEntity().equals(target)) {
-				OrderNode newNode = new OrderNode(entity);
+				OrderNode newNode = new OrderNode(entityClass);
 				
 				OrderNode parent = node.getParent();
-				OrderNode highParent = parent;
+				OrderNode highParent = (parent != null) ? parent.root() : parent;
 				
-				if(parent != null) {
-					for(;highParent.getParent() != null; highParent = highParent.getParent());
-				}
-				
-				if(existing != null) {
-					newNode.addChields(existing.getChields());
-					existing.getParent().addChield(newNode);
+				if(detachedNode != null) {
+					newNode.addChildren(detachedNode.getChildren());
+					detachedNode.getParent().addChild(newNode);
 				}
 				
 				if(isBefore) {
-					if(existing.getParent() != null) {
-						newNode.getParent().addChield(highParent);
+					if(newNode.getParent() != null) {
+						newNode.getParent().addChild(highParent);
+						continue;
+					}
+					
+					newNode.addChild(node);
+					
+					if(parent == null) {
+						nodes.add(newNode);
 					}else {
-						newNode.addChield(node);
+						parent.addChild(newNode);
 						
-						if(parent == null) {
-							nodes.add(newNode);
-						}else {
-							parent.addChield(newNode);
-						}
-						
-						if(parent.getChields().contains(node)) {
-							parent.removeChield(node);
+						if(parent.getChildren().contains(node)) {
+							parent.removeChild(node);
 						}
 					}
 				}else {
-					OrderNode existingHighParent = existing.getParent();
-					
-					if(existingHighParent.getParent() != null) {
-						for(;existingHighParent.getParent() != null; existingHighParent = existingHighParent.getParent());
+					if(detachedNode != null) {
+						OrderNode detachedHighParent = detachedNode.root();
+						
+						node.addChild(detachedHighParent);
+					}else {
+						node.addChild(new OrderNode(entityClass));
 					}
-					
-					node.addChield(existingHighParent);
 				}
-				
-				continue;
 			}
 		}
 	}
 	
-	private <T> OrderNode removeExistingOrder(Set<OrderNode> nodes, Class<T> entity) {
+	private <T> OrderNode detachOrder(Set<OrderNode> nodes, Class<T> entityClass) {
 		for(OrderNode node: nodes) {
-			if(node.getEntity().equals(entity)) {
+			if(node.getEntity().equals(entityClass)) {
 				return node;
 			}
 			
-			OrderNode order = removeExistingOrder(node.getChields(), entity);
+			OrderNode order = detachOrder(node.getChildren(), entityClass);
 			
 			if(order != null) {
-				if(order.getParent() != null) {
-					order.getParent().removeChield(order);
+				OrderNode parent = order.getParent();
+				
+				if(parent != null) {
+					parent.removeChild(order);
 				}else {
 					nodes.remove(order);
 				}
@@ -237,49 +209,68 @@ public abstract class CloseableRegistry {
 		return null;
 	}
 	
-	private void sort() {
-		for(Entry<Class<?>, LinkedHashSet<?>> ey: registries.entrySet()) {
-			LinkedHashSet<OrderNode> source = (LinkedHashSet<OrderNode>) order.get(ey.getKey());
-			
-			sort(ey.getValue(), source);
+	private void attachDetachedNode(Set<OrderNode> roots, OrderNode node) {
+		if(node == null) return;
+
+		if(node.getParent() != null) {
+			node.getParent().addChild(node);
+		}else {
+			roots.add(node);
 		}
 	}
 	
-	private <T> void sort(LinkedHashSet<T> registry, LinkedHashSet<OrderNode> nodes) {
+	private void sort() {
+		for(Entry<Class<?>, LinkedHashSet<?>> ey: registries.entrySet()) {
+			LinkedHashSet<OrderNode> orderNodes = orderOf(ey.getKey());
+			
+			sortRegistry(ey.getValue(), orderNodes);
+		}
+	}
+	
+	private <T> void sortRegistry(LinkedHashSet<T> registry, LinkedHashSet<OrderNode> nodes) {
 		LinkedHashSet<T> sortedRegistry = new LinkedHashSet<>();
 		
-		Set<OrderNode> visited = new HashSet<>();
+		Set<OrderNode> visitedNodes = new HashSet<>();
 		
 		for(OrderNode node: nodes) {
-			sort(registry, sortedRegistry, node, visited);
+			sortRegistry(registry, sortedRegistry, node, visitedNodes);
 		}
 		
 		registry.clear();
 		registry.addAll(sortedRegistry);
 	}
 	
-	private <T> void sort(LinkedHashSet<T> registry, LinkedHashSet<T> sortedRegistry, OrderNode node, Set<OrderNode> visited) {
-		sort(registry, sortedRegistry, node);
+	private <T> void sortRegistry(LinkedHashSet<T> registry, LinkedHashSet<T> sortedRegistry, OrderNode node, Set<OrderNode> visitedNodes) {
+		appendNode(registry, sortedRegistry, node);
 		
-		for(OrderNode inode: node.getChields()) {
-			if(visited.contains(inode)) {
-				throw new RuntimeException("Cicle: %s -> %s".formatted(node.getEntity(), inode.getEntity()));
+		for(OrderNode chield: node.getChildren()) {
+			if(visitedNodes.contains(chield)) {
+				throw new RuntimeException("Cicle: %s -> %s".formatted(node.getEntity(), chield.getEntity()));
 			}
 			
-			sort(registry, sortedRegistry, inode);
+			appendNode(registry, sortedRegistry, chield);
 			
-			visited.add(inode);
+			visitedNodes.add(chield);
 			
-			sort(registry, sortedRegistry, inode, visited);
+			sortRegistry(registry, sortedRegistry, chield, visitedNodes);
 		}
 	}
 	
-	private <T> void sort(LinkedHashSet<T> registry, LinkedHashSet<T> sortedRegistry, OrderNode node) {
-		for(T v: registry) {
-			if(node.getEntity().equals(v.getClass())) {
-				sortedRegistry.add(v);
+	private <T> void appendNode(LinkedHashSet<T> registry, LinkedHashSet<T> sortedRegistry, OrderNode node) {
+		for(T value: registry) {
+			if(node.getEntity().equals(value.getClass())) {
+				sortedRegistry.add(value);
 			}
 		}
+	}
+	
+	@SuppressWarnings("unchecked")
+	private <T> LinkedHashSet<T> registryOf(Class<T> type) {
+		return (LinkedHashSet<T>) registries.computeIfAbsent(type, t -> new LinkedHashSet<>());
+	}
+	
+	private LinkedHashSet<OrderNode> orderOf(Class<?> type) {
+		return (LinkedHashSet<OrderNode>) order.computeIfAbsent(type, t -> new LinkedHashSet<>());
 	}
 	
 	public static <C extends CloseableRegistry> void closeAllIfOpen(Collection<C> registries) {
@@ -294,29 +285,31 @@ public abstract class CloseableRegistry {
 	}
 	
 	@Getter
-	@ToString(exclude = "parent")
 	@EqualsAndHashCode(cacheStrategy = CacheStrategy.LAZY)
 	@RequiredArgsConstructor
 	private class OrderNode {
 		
 		@NonNull private Class<?> entity;
 		private OrderNode parent;
-		private LinkedHashSet<OrderNode> chields = new LinkedHashSet<>();
+		private LinkedHashSet<OrderNode> children = new LinkedHashSet<>();
 		
-		public void addChield(OrderNode chield) {
+		public void addChild(OrderNode chield) {
 			chield.parent = this;
-			chields.add(chield);
+			children.add(chield);
 		}
 		
-		public void addChields(Set<OrderNode> chields) {
-			chields.forEach(n -> {
-				n.parent = this;
-				this.chields.add(n);
-			});
+		public void addChildren(Set<OrderNode> chields) {
+			chields.forEach(this::addChild);
 		}
 		
-		public boolean removeChield(OrderNode chield) {
-			return chields.remove(chield);
+		public boolean removeChild(OrderNode chield) {
+			return children.remove(chield);
+		}
+		
+		private OrderNode root() {
+			OrderNode node = this;
+			for(; node.getParent() != null; node = node.getParent());
+			return node;
 		}
 		
 	}
