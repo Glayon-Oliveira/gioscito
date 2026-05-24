@@ -1,27 +1,23 @@
 package com.lmlasmo.gioscito.core.content.compiler.factory;
 
-import java.util.Collections;
-import java.util.LinkedHashSet;
 import java.util.ServiceLoader;
 import java.util.Set;
 
 import com.lmlasmo.gioscito.core.content.compiler.registration.FieldContentValidatorRegistration;
 import com.lmlasmo.gioscito.core.util.CloseableRegistry;
 
-import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @NoArgsConstructor(staticName = "open")
 public class FieldContentValidatorFactoryRegistry extends CloseableRegistry {
 	
-	private LinkedHashSet<PropertyContentValidatorFactory> originalProperties = new LinkedHashSet<>();
-	private LinkedHashSet<ConstraintContentValidatorFactory> originalConstraints = new LinkedHashSet<>();
+	public Set<PropertyContentValidatorFactory> getProperties() {
+		return super.get(PropertyContentValidatorFactory.class);
+	}
 	
-	@Getter
-	private Set<PropertyContentValidatorFactory> properties = Collections.unmodifiableSet(originalProperties);
-	
-	@Getter
-	private Set<ConstraintContentValidatorFactory> constraints = Collections.unmodifiableSet(originalConstraints);
+	public Set<ConstraintContentValidatorFactory> getConstraints() {
+		return super.get(ConstraintContentValidatorFactory.class);
+	}
 	
 	public FieldContentValidatorFactoryRegistry withDefault() {
 		ServiceLoader.load(FieldContentValidatorRegistration.class)
@@ -31,52 +27,52 @@ public class FieldContentValidatorFactoryRegistry extends CloseableRegistry {
 	}
 	
 	public FieldContentValidatorFactoryRegistry addProperty(PropertyContentValidatorFactory factory) {
-		super.add(factory, originalProperties);
+		super.add(factory, PropertyContentValidatorFactory.class);
 		return this;
 	}
 	
 	public FieldContentValidatorFactoryRegistry addPropertyBefore(PropertyContentValidatorFactory factory,
 			Class<PropertyContentValidatorFactory> target) {
 		
-		super.addBefore(factory, target, originalProperties);	
+		super.addBefore(factory, target, PropertyContentValidatorFactory.class);	
 		return this;
 	}
 	
 	public FieldContentValidatorFactoryRegistry addPropertyAfter(PropertyContentValidatorFactory factory,
 			Class<PropertyContentValidatorFactory> target) {
 		
-		super.addAfter(factory, target, originalProperties);
+		super.addAfter(factory, target, PropertyContentValidatorFactory.class);
 		return this;
 	}
 	
 	public FieldContentValidatorFactoryRegistry addConstraint(ConstraintContentValidatorFactory factory) {
 		if(isClosed()) throw new UnsupportedOperationException("This registry is closed");
 		
-		super.add(factory, originalConstraints);
+		super.add(factory, ConstraintContentValidatorFactory.class);
 		return this;
 	}
 	
 	public FieldContentValidatorFactoryRegistry addConstraintBefore(ConstraintContentValidatorFactory factory,
 			Class<ConstraintContentValidatorFactory> target) {
 		
-		super.addBefore(factory, target, originalConstraints);
+		super.addBefore(factory, target, ConstraintContentValidatorFactory.class);
 		return this;
 	}
 	
 	public FieldContentValidatorFactoryRegistry addConstraintAfter(ConstraintContentValidatorFactory factory,
 			Class<ConstraintContentValidatorFactory> target) {
 		
-		super.addAfter(factory, target, originalConstraints);
+		super.addAfter(factory, target, ConstraintContentValidatorFactory.class);
 		return this;
 	}
 	
 	public FieldContentValidatorFactoryRegistry removeProperty(Class<PropertyContentValidatorFactory> clazz) {
-		super.remove(clazz, originalProperties);
+		super.remove(clazz, PropertyContentValidatorFactory.class);
 		return this;
 	}
 	
 	public FieldContentValidatorFactoryRegistry removeConstraint(Class<ConstraintContentValidatorFactory> clazz) {
-		super.remove(clazz, originalConstraints);
+		super.remove(clazz, ConstraintContentValidatorFactory.class);
 		return this;
 	}
 

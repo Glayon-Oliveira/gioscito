@@ -1,23 +1,19 @@
 package com.lmlasmo.gioscito.core.scheme.compiler.postprocess;
 
-import java.util.Collections;
-import java.util.LinkedHashSet;
 import java.util.ServiceLoader;
 import java.util.Set;
 
 import com.lmlasmo.gioscito.core.scheme.compiler.registration.ComponentTransformerRegistration;
 import com.lmlasmo.gioscito.core.util.CloseableRegistry;
 
-import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @NoArgsConstructor(staticName = "open")
 public class ComponentTransformerRegistry extends CloseableRegistry {
 	
-	private LinkedHashSet<ComponentTransformer> originalTransformers = new LinkedHashSet<>();
-
-	@Getter
-	private Set<ComponentTransformer> transformers = Collections.unmodifiableSet(originalTransformers);
+	public Set<ComponentTransformer> getTransformers() {
+		return super.get(ComponentTransformer.class);
+	}
 	
 	public ComponentTransformerRegistry withDefault() {
 		ServiceLoader.load(ComponentTransformerRegistration.class)
@@ -27,22 +23,22 @@ public class ComponentTransformerRegistry extends CloseableRegistry {
 	}
 	
 	public ComponentTransformerRegistry add(ComponentTransformer transformer) {
-		super.add(transformer, this.originalTransformers);
+		super.add(transformer, ComponentTransformer.class);
 		return this;
 	}
 	
 	public ComponentTransformerRegistry addBefore(ComponentTransformer transformer, Class<? extends ComponentTransformer> target) {
-		super.addBefore(transformer, target, this.originalTransformers);		
+		super.addBefore(transformer, target, ComponentTransformer.class);		
         return this;
     }
 
     public ComponentTransformerRegistry addAfter(ComponentTransformer transformer, Class<? extends ComponentTransformer> target) {
-    	super.addAfter(transformer, target, this.originalTransformers);
+    	super.addAfter(transformer, target, ComponentTransformer.class);
         return this;
     }
     
     public ComponentTransformerRegistry remove(Class<ComponentTransformer> clazz) {
-    	super.remove(clazz, originalTransformers);
+    	super.remove(clazz, ComponentTransformer.class);
     	return this;
     }
 	
