@@ -18,11 +18,10 @@ import lombok.NoArgsConstructor;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 
-@Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public abstract class CloseableRegistry {
 
-	private boolean closed = false;
+	@Getter private boolean closed = false;
 	
 	private Map<Class<?>, LinkedHashSet<? extends Object>> registries = new HashMap<>();
 	private Map<Class<?>, LinkedHashSet<OrderNode>> order = new HashMap<>();
