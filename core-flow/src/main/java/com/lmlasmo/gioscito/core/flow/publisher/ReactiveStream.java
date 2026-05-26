@@ -77,9 +77,9 @@ public interface ReactiveStream<T> extends ReactivePublisher<T> {
 		
 		public <R> ReactiveStream<R> context(Function<ReactiveContext, ? extends ReactiveStream<R>> context);
 		
-		public <R> ReactiveStream<R> inputMetadata(Function<InputMetadata, ? extends ReactiveSingler<R>> metadata);
+		public <R> ReactiveStream<R> inputMetadata(Function<InputMetadata, ? extends ReactiveStream<R>> metadata);
 		
-		public <R> ReactiveStream<R> outputMetadata(Function<OutputMetadata, ? extends ReactiveSingler<R>> metadata);
+		public <R> ReactiveStream<R> outputMetadata(Function<OutputMetadata, ? extends ReactiveStream<R>> metadata);
 		
 	}
 	
