@@ -1,9 +1,7 @@
 package com.lmlasmo.gioscito.core.scheme.compiler.parser;
 
-import java.util.ServiceLoader;
 import java.util.Set;
 
-import com.lmlasmo.gioscito.core.scheme.compiler.registration.FieldParserRegistration;
 import com.lmlasmo.gioscito.core.util.CloseableRegistry;
 
 import lombok.NoArgsConstructor;
@@ -21,13 +19,6 @@ public final class FieldParserRegistry extends CloseableRegistry {
 	
 	public Set<FieldConstraintParser> getConstraints() {
 		return super.get(FieldConstraintParser.class);
-	}
-	
-	public FieldParserRegistry withDefault() {
-		ServiceLoader.load(FieldParserRegistration.class)
-		.forEach(r -> r.register(this));
-		
-		return this;
 	}
 	
 	public FieldParserRegistry addType(FieldTypeParser parser) {
