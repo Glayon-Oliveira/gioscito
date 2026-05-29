@@ -1,9 +1,7 @@
 package com.lmlasmo.gioscito.core.content.compiler.factory;
 
-import java.util.ServiceLoader;
 import java.util.Set;
 
-import com.lmlasmo.gioscito.core.content.compiler.registration.FieldContentValidatorRegistration;
 import com.lmlasmo.gioscito.core.util.CloseableRegistry;
 
 import lombok.NoArgsConstructor;
@@ -17,13 +15,6 @@ public class FieldContentValidatorFactoryRegistry extends CloseableRegistry {
 	
 	public Set<ConstraintContentValidatorFactory> getConstraints() {
 		return super.get(ConstraintContentValidatorFactory.class);
-	}
-	
-	public FieldContentValidatorFactoryRegistry withDefault() {
-		ServiceLoader.load(FieldContentValidatorRegistration.class)
-		.forEach(r -> r.register(this));
-		
-		return this;
 	}
 	
 	public FieldContentValidatorFactoryRegistry addProperty(PropertyContentValidatorFactory factory) {
