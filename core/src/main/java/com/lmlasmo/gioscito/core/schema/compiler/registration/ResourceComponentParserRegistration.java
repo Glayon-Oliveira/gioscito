@@ -1,9 +1,15 @@
 package com.lmlasmo.gioscito.core.schema.compiler.registration;
 
-import com.lmlasmo.gioscito.core.schema.compiler.parser.ResourceComponentParserRegistry;
+import java.util.Set;
 
-public interface ResourceComponentParserRegistration {
+import com.lmlasmo.gioscito.core.schema.compiler.parser.ResourceComponentParserRegistry;
+import com.lmlasmo.gioscito.core.util.Registration;
+
+public interface ResourceComponentParserRegistration extends Registration {
 	
-	public void register(ResourceComponentParserRegistry registry);
+	@Override
+	default Set<Class<?>> requires() {
+		return Set.of(ResourceComponentParserRegistry.class);
+	}
 	
 }

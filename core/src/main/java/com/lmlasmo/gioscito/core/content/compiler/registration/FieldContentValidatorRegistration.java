@@ -1,9 +1,15 @@
 package com.lmlasmo.gioscito.core.content.compiler.registration;
 
+import java.util.Set;
+
 import com.lmlasmo.gioscito.core.content.compiler.factory.FieldContentValidatorFactoryRegistry;
+import com.lmlasmo.gioscito.core.util.Registration;
 
-public interface FieldContentValidatorRegistration {
-
-	public void register(FieldContentValidatorFactoryRegistry registry);
+public interface FieldContentValidatorRegistration extends Registration {
 	
+	@Override
+	default Set<Class<?>> requires() {
+		return Set.of(FieldContentValidatorFactoryRegistry.class);
+	}
+
 }

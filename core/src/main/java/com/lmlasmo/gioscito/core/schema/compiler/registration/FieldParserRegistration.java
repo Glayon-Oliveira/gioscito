@@ -1,9 +1,15 @@
 package com.lmlasmo.gioscito.core.schema.compiler.registration;
 
-import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldParserRegistry;
+import java.util.Set;
 
-public interface FieldParserRegistration {
+import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldParserRegistry;
+import com.lmlasmo.gioscito.core.util.Registration;
+
+public interface FieldParserRegistration extends Registration {
 	
-	public void register(FieldParserRegistry registry);
+	@Override
+	default Set<Class<?>> requires() {
+		return Set.of(FieldParserRegistry.class);
+	}
 	
 }

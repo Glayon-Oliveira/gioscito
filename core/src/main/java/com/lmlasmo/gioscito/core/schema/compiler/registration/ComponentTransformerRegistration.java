@@ -1,9 +1,15 @@
 package com.lmlasmo.gioscito.core.schema.compiler.registration;
 
-import com.lmlasmo.gioscito.core.schema.compiler.postprocess.ComponentTransformerRegistry;
+import java.util.Set;
 
-public interface ComponentTransformerRegistration {
+import com.lmlasmo.gioscito.core.schema.compiler.postprocess.ComponentTransformerRegistry;
+import com.lmlasmo.gioscito.core.util.Registration;
+
+public interface ComponentTransformerRegistration extends Registration {
 	
-	public void register(ComponentTransformerRegistry registry);
+	@Override
+	default Set<Class<?>> requires() {
+		return Set.of(ComponentTransformerRegistry.class);
+	}
 	
 }
