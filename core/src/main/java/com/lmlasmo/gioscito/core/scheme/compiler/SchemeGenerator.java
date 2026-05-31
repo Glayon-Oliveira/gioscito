@@ -1,6 +1,7 @@
 package com.lmlasmo.gioscito.core.scheme.compiler;
 
 import java.io.File;
+import java.io.InputStream;
 import java.util.Map;
 
 import com.lmlasmo.gioscito.core.scheme.compiler.postprocess.SchemeProcessor;
@@ -19,6 +20,16 @@ public class SchemeGenerator {
 	public FullScheme generate(File file) {
 		Map<String, Object> roughScheme = loader.load(file);
 		
+		return generate(roughScheme);
+	}
+	
+	public FullScheme generate(InputStream stream) {
+		Map<String, Object> roughScheme = loader.load(stream);
+		
+		return generate(roughScheme);
+	}
+	
+	public FullScheme generate(Map<String, Object> roughScheme) {
 		FullScheme fullScheme = schemeAssembler.assemble(roughScheme);
 		fullScheme = processor.process(fullScheme);
 		
