@@ -1,0 +1,8 @@
+collections:
+  test:
+    array:
+      type: array:string
+      constraints:
+        length:
+          min: 0
+          max: 5

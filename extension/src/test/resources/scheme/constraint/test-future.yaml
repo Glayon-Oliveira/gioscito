@@ -1,0 +1,10 @@
+collections:
+  test:
+    date:
+      type: date
+      constraints:
+        future:
+    datetime:
+      type: datetime
+      constraints:
+        future:

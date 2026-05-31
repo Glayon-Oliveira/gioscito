@@ -1,0 +1,129 @@
+collections:
+  test:
+    string:
+      type: string
+      default: "Default value"
+    
+    string_with_scape:
+      type: string
+      default: "\"auto::uuid\""
+    
+    string_pre_validation:
+      type: string
+      default:
+        value: "Default value"
+        pre_validation: true
+    
+    string_with_scape_pre_validation:
+      type: string
+      default:
+        value: "\"auto::uuid\""
+        pre_validation: true
+    
+    string_post_validation:
+      type: string
+      default:
+        value: "Default value"
+        pre_validation: false
+    
+    string_with_scape_post_validation:
+      type: string
+      default:
+        value: "\"auto::uuid\""
+        pre_validation: false
+
+    uuid_str:
+      type: string
+      default: auto::uuid
+
+    uuid_str_pre_validation:
+      type: string
+      default: 
+        value: auto::uuid
+        pre_validation: true
+    
+    uuid_str_post_validation:
+      type: string
+      default: 
+        value: auto::uuid
+        pre_validation: false
+    
+    uuid:
+      type: uuid
+      default: auto::uuid
+      
+    uuid_pre_validation:
+      type: uuid
+      default: 
+        value: auto::uuid
+        pre_validation: true
+
+    uuid_post_validation:
+      type: uuid
+      default: 
+        value: auto::uuid
+        pre_validation: false
+
+    integer:
+      type: integer
+      default: auto::random_integer
+    
+    integer_pre_validation:
+      type: integer
+      default: 
+        value: auto::random_integer
+        pre_validation: true
+    
+    integer_post_validation:
+      type: integer
+      default: 
+        value: auto::random_integer
+        pre_validation: false
+
+    date:
+      type: date
+      default: auto::now
+    
+    date_pre_validation:
+      type: date
+      default:
+        value: auto::now
+        pre_validation: true
+    
+    date_post_validation:
+      type: date
+      default:
+        value: auto::now
+        pre_validation: false
+
+    time:
+      type: time
+      default: auto::now
+    
+    time_pre_validation:
+      type: time
+      default: 
+        value: auto::now
+        pre_validation: true
+    
+    time_post_validation:
+      type: time
+      default: 
+        value: auto::now
+        pre_validation: false
+
+    date_time:
+      type: datetime
+      default: auto::now    
+    
+    date_time_pre_validation:
+      type: datetime
+      default:
+        value: auto::now
+        pre_validation: true
+    
+    date_time_post_validation:
+      type: datetime
+      default:
+        value: auto::now
+        pre_validation: false

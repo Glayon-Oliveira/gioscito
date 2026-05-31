@@ -1,0 +1,55 @@
+collections:
+  test:
+    string:
+      type: string
+      constraints:
+        not_null:
+    integer:
+      type: integer
+      constraints:
+        not_null:
+    decimal:
+      type: decimal
+      constraints:
+        not_null:
+    boolean:
+      type: boolean
+      constraints:
+        not_null:
+    date:
+      type: date
+      constraints:
+        not_null:
+    time:
+      type: time
+      constraints:
+        not_null:
+    datetime:
+      type: datetime
+      constraints:
+        not_null:
+    enum:
+      type: enum:"VAL1"
+      constraints:
+        not_null:
+    uuid:
+      type: uuid
+      constraints:
+        not_null:
+    url:
+      type: url
+      constraints:
+        not_null:
+    array:
+      type: array:string
+      constraints:
+        not_null:
+
+    struct:
+      type: struct:test
+      constraints:
+        not_null:
+
+structs:
+  test:
+    title: string
