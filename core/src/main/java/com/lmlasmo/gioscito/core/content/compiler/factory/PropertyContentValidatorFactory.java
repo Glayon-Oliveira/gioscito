@@ -4,7 +4,8 @@ import com.lmlasmo.gioscito.core.content.model.FieldPropertyContentValidator;
 import com.lmlasmo.gioscito.core.scheme.model.FieldProperty;
 import com.lmlasmo.gioscito.core.scheme.model.FieldScheme;
 
-public interface PropertyContentValidatorFactory extends FieldContentFactory<FieldPropertyContentValidator> {
+public interface PropertyContentValidatorFactory extends FieldContentFactory<FieldPropertyContentValidator>,
+	ContentInnerSupport {
 	
 	public boolean supports(FieldProperty property);
 	

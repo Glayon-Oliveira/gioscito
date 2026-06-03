@@ -12,6 +12,7 @@ import com.lmlasmo.gioscito.core.scheme.model.FieldType;
 import com.lmlasmo.gioscito.core.scheme.model.impl.ArrayType;
 
 import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -41,21 +42,31 @@ public final class ArrayContentInnerTransformerFactory {
 	}
 
 	@RequiredArgsConstructor
+	@AllArgsConstructor
 	public static class ArrayContentInnerTransformer implements FieldPropertyContentTransformer {
 		
 		@NonNull private String fieldName;
 		@NonNull private FieldPropertyContentTransformer transformer;
+		private FieldPropertyContentTransformer selfTransformer;
 
 		@Override
 		public Object transform(Object value) {
 			List<Object> arrayValues = new ArrayList<>();
 			
+			if(selfTransformer != null) {
+				value = selfTransformer.transform(value);
+			}
+			
 			if(value instanceof Collection<?> array) {
-				for(Object item: array) {
-					try {
-						arrayValues.add(transformer.transform(item));
-					}catch(Exception e) {
-						throw new CollectionContentTransformerException("Failure in transforming the values of the '" + fieldName + "' field", e);
+				Object self = array;
+				
+				if(self instanceof Collection<?> selfArray) {
+					for(Object item: selfArray) {
+						try {
+							arrayValues.add(transformer.transform(item));
+						}catch(Exception e) {
+							throw new CollectionContentTransformerException("Failure in transforming the values of the '" + fieldName + "' field", e);
+						}
 					}
 				}
 			}

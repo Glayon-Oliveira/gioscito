@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import com.lmlasmo.gioscito.core.content.compiler.factory.ContentInnerSupport.ContentInnerOption;
 import com.lmlasmo.gioscito.core.flow.data.validation.DataValidationResult;
 import com.lmlasmo.gioscito.core.flow.data.validation.FieldDataValidationError;
 import com.lmlasmo.gioscito.core.flow.data.validation.FieldDataValidator;
@@ -16,6 +17,7 @@ import com.lmlasmo.gioscito.core.scheme.model.FieldType;
 import com.lmlasmo.gioscito.core.scheme.model.impl.ArrayType;
 
 import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +29,12 @@ public final class ArrayDataInnerValidatorFactory {
 		if(field.getType() instanceof ArrayType arrayType) {
 			FieldType subType = arrayType.getSubType();
 			
+			FieldDataValidator selfValidator = null;
+			
+			if(factory.containsOption(ContentInnerOption.ON_ARRAY) && factory.supports(field)) {
+				selfValidator = factory.create(field);
+			}
+			
 			FieldScheme innerField = new FieldScheme(
 					field.getName(),
 					subType,
@@ -35,27 +43,41 @@ public final class ArrayDataInnerValidatorFactory {
 			
 			FieldDataValidator validator = FieldDataInnerValidatorFactory.create(innerField, factory);
 			
-			if(validator == null) return null;
+			if(validator == null && selfValidator == null) {
+				return null;
+			}else if(validator == null) {
+				return selfValidator;
+			}
 			
-			return new ArrayDataInnerValidator(field.getName(), validator);
+			return new ArrayDataInnerValidator(field.getName(), validator, selfValidator);
 		}
 		
 		throw new IllegalArgumentException("The field must be array type");
 	}
 	
 	@RequiredArgsConstructor
+	@AllArgsConstructor
 	public static class ArrayDataInnerValidator implements FieldDataValidator {
 
 		@NonNull private String fieldName;
 		@NonNull private FieldDataValidator validator;
+		private FieldDataValidator selfValidator;
 		
 		@Override
 		public ReactiveSingler<DataValidationResult> validate(ReactiveSingler<Object> singler) {
 			SinglerContextBuilder builder = singler.getBuilder();
 			
 			return singler.flatMap(m -> {
+				ReactiveSingler<DataValidationResult> result = builder.build(DataValidationResult.ok());
+				
+				if(selfValidator != null) {
+					result = result.flatMap(r -> {
+						return selfValidator.validate(builder.build(m))
+								.map(r::merge);
+					});
+				}
+				
 				if(m instanceof Collection<?> arrayValues) {
-					ReactiveSingler<DataValidationResult> result = builder.build(DataValidationResult.ok());
 					AtomicInteger index = new AtomicInteger();
 					
 					for(Object item: arrayValues) {
@@ -70,9 +92,11 @@ public final class ArrayDataInnerValidatorFactory {
 					}
 					
 					return result;
+				}else if(m != null) {
+					return builder.error(() -> new RuntimeException("The array value was expected"));
 				}
 				
-				return builder.error(() -> new RuntimeException("The array value was expected"));
+				return result;
 			});
 		}
 		

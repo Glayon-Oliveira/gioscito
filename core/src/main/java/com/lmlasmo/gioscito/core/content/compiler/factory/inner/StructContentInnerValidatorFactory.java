@@ -9,6 +9,7 @@ import java.util.function.Function;
 
 import com.lmlasmo.gioscito.core.content.Content;
 import com.lmlasmo.gioscito.core.content.compiler.factory.ConstraintContentValidatorFactory;
+import com.lmlasmo.gioscito.core.content.compiler.factory.ContentInnerSupport.ContentInnerOption;
 import com.lmlasmo.gioscito.core.content.compiler.factory.PropertyContentValidatorFactory;
 import com.lmlasmo.gioscito.core.content.model.FieldConstraintContentValidator;
 import com.lmlasmo.gioscito.core.content.model.FieldPropertyContentValidator;
@@ -19,6 +20,7 @@ import com.lmlasmo.gioscito.core.scheme.model.StructScheme;
 import com.lmlasmo.gioscito.core.scheme.model.impl.StructType;
 
 import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -29,6 +31,12 @@ public final class StructContentInnerValidatorFactory {
 	public static FieldPropertyContentValidator create(FieldScheme field, PropertyContentValidatorFactory factory) {
 		if(field.getType() instanceof StructType structType) {
 			StructScheme structScheme = structType.getStructScheme();
+			
+			FieldPropertyContentValidator selfValidator = null;
+			
+			if(factory.containsOption(ContentInnerOption.ON_STRUCT) && factory.supports(field)) {
+				selfValidator = factory.create(field);
+			}
 			
 			Set<FieldScheme> innerFields = new HashSet<>();
 			Map<String, FieldPropertyContentValidator> innerValidators = new HashMap<>();
@@ -42,7 +50,7 @@ public final class StructContentInnerValidatorFactory {
 				innerValidators.put(f.getName(), validator);
 			}
 			
-			return new StructContentInnerPropertyValidator(field.getName(), innerValidators);
+			return new StructContentInnerPropertyValidator(field.getName(), innerValidators, selfValidator);
 		}
 		
 		throw new IllegalArgumentException("The field must be struct type");
@@ -51,6 +59,12 @@ public final class StructContentInnerValidatorFactory {
 	public static FieldConstraintContentValidator create(FieldScheme field, ConstraintContentValidatorFactory factory) {
 		if(field.getType() instanceof StructType structType) {
 			StructScheme structScheme = structType.getStructScheme();
+			
+			FieldConstraintContentValidator selfValidator = null;
+			
+			if(factory.containsOption(ContentInnerOption.ON_STRUCT) && factory.supports(field)) {
+				selfValidator = factory.create(field);
+			}
 			
 			Set<FieldScheme> innerFields = new HashSet<>();
 			Map<String, FieldConstraintContentValidator> innerValidators = new HashMap<>();
@@ -64,33 +78,41 @@ public final class StructContentInnerValidatorFactory {
 				innerValidators.put(f.getName(), validator);
 			}
 			
-			return new StructContentInnerConstraintValidator(field.getName(), innerValidators);
+			return new StructContentInnerConstraintValidator(field.getName(), innerValidators, selfValidator);
 		}
 		
 		throw new IllegalArgumentException("The field must has struct type");
 	}
 	
 	@RequiredArgsConstructor
+	@AllArgsConstructor
 	public static class StructContentInnerPropertyValidator implements FieldPropertyContentValidator {
 		
 		@NonNull private String fieldName;
-		@NonNull private Map<String, FieldPropertyContentValidator> validators;
+		@NonNull private Map<String, FieldPropertyContentValidator> innerValidators;
+		private FieldPropertyContentValidator selfValidator;
 
 		@SuppressWarnings("unchecked")
 		@Override
 		public FieldValidationResult validate(Object value) {
-			if(value instanceof Content content) {
-				return validate(content.toMap());
-			}else if(value instanceof Map<?,?> map) {
-				return validate((Map<String, Object>) map);
+			FieldValidationResult result = FieldValidationResult.ok();
+			
+			if(selfValidator != null) {
+				result = result.merge(selfValidator.validate(value));
 			}
 			
-			return FieldValidationResult.ok();
+			if(value instanceof Content content) {
+				result = result.merge(validate(content.toMap()));
+			}else if(value instanceof Map<?,?> map) {
+				result = result.merge(validate((Map<String, Object>) map));
+			}
+			
+			return result;
 		}
 		
 		public FieldValidationResult validate(Map<String, Object> value) {
 			Function<Entry<String, Object>, FieldValidationResult> validateFunc = (ey) -> {
-				FieldPropertyContentValidator validator = validators.get(ey.getKey());
+				FieldPropertyContentValidator validator = innerValidators.get(ey.getKey());
 				
 				if(validator == null) return null;
 				
@@ -103,21 +125,29 @@ public final class StructContentInnerValidatorFactory {
 	}
 	
 	@RequiredArgsConstructor
+	@AllArgsConstructor
 	public static class StructContentInnerConstraintValidator implements FieldConstraintContentValidator {
 		
 		@NonNull private String fieldName;
 		@NonNull private Map<String, FieldConstraintContentValidator> validators;
+		private FieldConstraintContentValidator selfValidator;
 
 		@SuppressWarnings("unchecked")
 		@Override
 		public FieldValidationResult validate(Object value) {
-			if(value instanceof Content content) {
-				return validate(content.toMap());
-			}else if(value instanceof Map<?,?> map) {
-				return validate((Map<String, Object>) map);
+			FieldValidationResult result = FieldValidationResult.ok();
+			
+			if(selfValidator != null) {
+				result = result.merge(selfValidator.validate(value));
 			}
 			
-			return FieldValidationResult.ok();
+			if(value instanceof Content content) {
+				result = result.merge(validate(content.toMap()));
+			}else if(value instanceof Map<?,?> map) {
+				result = result.merge(validate((Map<String, Object>) map));
+			}
+			
+			return result;
 		}
 		
 		public FieldValidationResult validate(Map<String, Object> value) {
