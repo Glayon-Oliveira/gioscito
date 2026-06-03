@@ -1,0 +1,10 @@
+collections:
+  teste:
+    title: time
+    values: array:time
+    structTest: struct:teste
+
+structs:
+  teste:
+    title: time
+    values: array:time

@@ -1,0 +1,6 @@
+collections:
+  test:
+    string:
+      type: string
+      constraints:
+        not_blank:

@@ -1,0 +1,10 @@
+collections:
+  teste:
+    title: email
+    values: array:email
+    structTest: struct:teste
+
+structs:
+  teste:
+    title: email
+    values: array:email

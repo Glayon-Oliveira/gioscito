@@ -1,0 +1,19 @@
+collections:
+  teste:
+    title: datetime
+    values: array:datetime
+    structTest: struct:teste
+
+  local:
+    title: datetime:local
+
+  offset:
+    title: datetime:offset
+
+  timestamp:
+    title: datetime:timestamp
+
+structs:
+  teste:
+    title: datetime
+    values: array:datetime

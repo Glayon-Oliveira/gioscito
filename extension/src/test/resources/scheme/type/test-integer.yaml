@@ -1,0 +1,10 @@
+collections:
+  teste:
+    title: integer
+    values: array:integer
+    structTest: struct:teste
+
+structs:
+  teste:
+    title: integer
+    values: array:integer

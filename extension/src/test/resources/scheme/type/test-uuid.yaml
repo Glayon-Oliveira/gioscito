@@ -1,0 +1,11 @@
+collections:
+  teste:
+    title: uuid
+    values: array:uuid
+    teste: struct:teste
+
+structs:
+  teste:
+    title: uuid
+    values: array:uuid
+    
