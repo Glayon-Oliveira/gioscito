@@ -1,0 +1,11 @@
+collections:
+  teste:
+    title: enum:"VAL1";"VAL2"
+    values: array:enum:"VAL1";"VAL2"
+    teste: struct:teste
+
+structs:
+  teste:
+    title: enum:"VAL1";"VAL2"
+    values: array:enum:"VAL1";"VAL2"
+    

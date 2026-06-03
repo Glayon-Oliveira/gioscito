@@ -1,0 +1,14 @@
+collections:
+  test:
+    integer:
+      type: integer
+      constraints:
+        min: 0
+    decimal:
+      type: decimal
+      constraints:
+        min: 0
+    decimais: 
+      type: array:decimal
+      constraints:
+        min: 0

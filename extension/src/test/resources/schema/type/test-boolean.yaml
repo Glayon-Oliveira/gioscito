@@ -1,0 +1,11 @@
+collections:
+  teste:
+    title: boolean
+    values: array:boolean
+    teste: struct:teste
+
+structs:
+  teste:
+    title: boolean
+    values: array:boolean
+    

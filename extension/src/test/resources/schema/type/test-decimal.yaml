@@ -1,0 +1,19 @@
+collections:
+  teste:
+    title: decimal
+    values: array:decimal
+    structTest: struct:teste
+  
+  testPrecisionScale:
+    title: decimal:10;2
+    values: array:decimal:10;2
+    structTest: struct:testPrecisionScale
+
+structs:
+  teste:
+    title: decimal
+    values: array:decimal
+  
+  testPrecisionScale:
+    title: decimal:10;2
+    values: array:decimal:10;2
