@@ -4,7 +4,8 @@ import com.lmlasmo.gioscito.core.content.model.FieldPropertyContentTransformer;
 import com.lmlasmo.gioscito.core.schema.model.FieldProperty;
 import com.lmlasmo.gioscito.core.schema.model.FieldSchema;
 
-public interface PropertyContentTransformerFactory extends FieldContentFactory<FieldPropertyContentTransformer> {
+public interface PropertyContentTransformerFactory extends FieldContentFactory<FieldPropertyContentTransformer>,
+	NestedContentSupport {
 
 	public boolean supports(FieldProperty property);
 	

@@ -11,6 +11,7 @@ import com.lmlasmo.gioscito.core.content.compiler.factory.PropertyContentValidat
 import com.lmlasmo.gioscito.core.content.compiler.factory.StructContentParserFactory;
 import com.lmlasmo.gioscito.core.content.compiler.factory.StructContentTransformerFactory;
 import com.lmlasmo.gioscito.core.content.compiler.factory.StructContentValidatorFactory;
+import com.lmlasmo.gioscito.core.content.compiler.factory.NestedContentSupport.NestedContentOption;
 import com.lmlasmo.gioscito.core.content.model.FieldConstraintContentValidator;
 import com.lmlasmo.gioscito.core.content.model.FieldContentParser;
 import com.lmlasmo.gioscito.core.content.model.FieldPropertyContentTransformer;
@@ -46,7 +47,9 @@ public final class FieldContentDispatcher {
 			return factory.create(field);
 		}
 		
-		return (factory.supports(field)) ? factory.create(field) : null;
+		return (factory.supports(field) && factory.containsOption(NestedContentOption.ON_NESTED)) 
+				? factory.create(field)
+				: null;
 	}
 	
 	public static FieldConstraintContentValidator dispatch(FieldSchema field, ConstraintContentValidatorFactory factory) {
@@ -56,7 +59,9 @@ public final class FieldContentDispatcher {
 			return ArrayContentValidatorFactory.create(field, factory);
 		}
 		
-		return (factory.supports(field)) ? factory.create(field) : null;
+		return (factory.supports(field) && factory.containsOption(NestedContentOption.ON_NESTED))
+				? factory.create(field)
+				: null;
 	}
 	
 	public static FieldPropertyContentTransformer dispatch(FieldSchema field, PropertyContentTransformerFactory factory) {
@@ -66,7 +71,9 @@ public final class FieldContentDispatcher {
 			return ArrayContentTransformerFactory.create(field, factory);
 		}
 		
-		return (factory.supports(field)) ? factory.create(field) : null;
+		return (factory.supports(field) && factory.containsOption(NestedContentOption.ON_NESTED))
+				? factory.create(field)
+				: null;
 	} 
 	
 }

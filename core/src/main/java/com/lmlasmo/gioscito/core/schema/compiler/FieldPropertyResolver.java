@@ -11,6 +11,7 @@ import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldPropertyParser;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldPropertyParserResult;
 import com.lmlasmo.gioscito.core.schema.model.FieldProperty;
 import com.lmlasmo.gioscito.core.schema.model.FieldType;
+import com.lmlasmo.gioscito.core.schema.ArrayType;
 
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -26,9 +27,7 @@ public class FieldPropertyResolver {
 		List<FieldPropertyParser> parsers = new ArrayList<>();
 		
 		for(FieldPropertyParser element: registry.getProperties()) {
-			if(element.matcher(key) && element.supports(type)) {
-				parsers.add(element);
-			}
+			tryAddParser(key, type, element, parsers);
 		}
 		
 		if(parsers.size() > 1) {
@@ -53,6 +52,22 @@ public class FieldPropertyResolver {
 		}
 		
 		return parsers.get(0).parse(value);
+	}
+	
+	private void tryAddParser(String key, FieldType type, FieldPropertyParser parser, List<FieldPropertyParser> parsers) {
+		if(parser.matcher(key)) {
+			if(type instanceof ArrayType arrayType) {
+				if(!parser.rejectedTypes().contains(ArrayType.class)) {
+					tryAddParser(key, arrayType.getSubType(), parser, parsers);
+				}
+				
+				if(!parsers.contains(parser) && parser.supports(arrayType)) {
+					parsers.add(parser);
+				}
+			}else if(parser.supports(type)) {
+				parsers.add(parser);
+			}
+		}
 	}
 	
 }

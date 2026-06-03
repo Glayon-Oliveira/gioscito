@@ -1,5 +1,6 @@
 package com.lmlasmo.gioscito.core.flow.data.validation;
 
+import com.lmlasmo.gioscito.core.content.compiler.factory.NestedContentSupport.NestedContentOption;
 import com.lmlasmo.gioscito.core.schema.ArrayType;
 import com.lmlasmo.gioscito.core.schema.StructType;
 import com.lmlasmo.gioscito.core.schema.model.FieldSchema;
@@ -17,7 +18,9 @@ public final class FieldDataValidatorDispatcher {
 			return ArrayDataValidatorFactory.create(field, factory);
 		}
 		
-		return (factory.supports(field)) ? factory.create(field) : null;
+		return (factory.supports(field) && factory.containsOption(NestedContentOption.ON_NESTED))
+				? factory.create(field)
+				: null;
 	}
 	
 }

@@ -17,6 +17,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import lombok.ToString;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ArrayContentParserFactory {
@@ -42,6 +43,7 @@ public final class ArrayContentParserFactory {
 		throw new IllegalArgumentException("The field must has array type");
 	}
 	
+	@ToString
 	@RequiredArgsConstructor
 	public static class ArrayContentParser implements FieldContentParser {
 		

@@ -11,6 +11,7 @@ import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldConstraintParserRes
 import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldParserRegistry;
 import com.lmlasmo.gioscito.core.schema.model.FieldConstraint;
 import com.lmlasmo.gioscito.core.schema.model.FieldType;
+import com.lmlasmo.gioscito.core.schema.ArrayType;
 
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -25,9 +26,7 @@ public class FieldConstraintResolver {
 		List<FieldConstraintParser> parsers = new ArrayList<>();
 		
 		for(FieldConstraintParser element: registry.getConstraints()) {
-			if(element.matcher(key) && element.supports(type)) {
-				parsers.add(element);
-			}
+			tryAddParser(key, type, element, parsers);
 		}
 		
 		if(parsers.size() > 1) {
@@ -52,6 +51,22 @@ public class FieldConstraintResolver {
 		}
 			
 		return parsers.get(0).parse(value);
+	}
+	
+	private void tryAddParser(String key, FieldType type, FieldConstraintParser parser, List<FieldConstraintParser> parsers) {
+		if(parser.matcher(key)) {
+			if(type instanceof ArrayType arrayType) {
+				if(!parser.rejectedTypes().contains(ArrayType.class)) {
+					tryAddParser(key, arrayType.getSubType(), parser, parsers);
+				}
+				
+				if(!parsers.contains(parser) && parser.supports(arrayType)) {
+					parsers.add(parser);
+				}
+			}else if(parser.supports(type)) {
+				parsers.add(parser);
+			}
+		}
 	}
 	
 }

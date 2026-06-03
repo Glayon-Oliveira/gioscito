@@ -9,15 +9,18 @@ import java.util.Set;
 import com.lmlasmo.gioscito.core.content.CollectionContentTransformerException;
 import com.lmlasmo.gioscito.core.content.Content;
 import com.lmlasmo.gioscito.core.content.compiler.FieldContentDispatcher;
+import com.lmlasmo.gioscito.core.content.compiler.factory.NestedContentSupport.NestedContentOption;
 import com.lmlasmo.gioscito.core.content.model.FieldPropertyContentTransformer;
 import com.lmlasmo.gioscito.core.schema.StructType;
 import com.lmlasmo.gioscito.core.schema.model.FieldSchema;
 import com.lmlasmo.gioscito.core.schema.model.StructSchema;
 
 import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import lombok.ToString;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class StructContentTransformerFactory {
@@ -25,6 +28,12 @@ public class StructContentTransformerFactory {
 	public static FieldPropertyContentTransformer create(FieldSchema field, PropertyContentTransformerFactory factory) {
 		if(field.getType() instanceof StructType structType) {
 			StructSchema structSchema = structType.getStructSchema();
+			
+			FieldPropertyContentTransformer selfTransformer = null;
+			
+			if(factory.containsOption(NestedContentOption.ON_STRUCT) && factory.supports(field)) {
+				selfTransformer = factory.create(field);
+			}
 			
 			Set<FieldSchema> nestedFields = new HashSet<>();
 			Map<String, FieldPropertyContentTransformer> transformers = new HashMap<>();
@@ -38,27 +47,34 @@ public class StructContentTransformerFactory {
 				transformers.put(f.getName(), transformer);
 			}
 			
-			return new StructContentTransformer(field.getName(), transformers);
+			return new StructContentTransformer(field.getName(), transformers, selfTransformer);
 		}
 		
 		throw new IllegalArgumentException("The field must be struct type");
 	}
 
+	@ToString
 	@RequiredArgsConstructor
+	@AllArgsConstructor
 	public static class StructContentTransformer implements FieldPropertyContentTransformer {
 		
 		@NonNull private String fieldName;
 		@NonNull private Map<String, FieldPropertyContentTransformer> transformers;
+		private FieldPropertyContentTransformer selfTransformer;
 
 		@SuppressWarnings("unchecked")
 		@Override
 		public Object transform(Object value) {
 			Object transformed = value;
 			
-			if(value instanceof Content content) {
-				return transform(content.toMap());
-			}else if(value instanceof Map<?,?> map) {
-				return transform((Map<String, Object>) map);
+			if(selfTransformer != null) {
+				transformed = selfTransformer.transform(transformed);
+			}
+			
+			if(transformed instanceof Content content) {
+				transformed = transform(content.toMap());
+			}else if(transformed instanceof Map<?,?> map) {
+				transformed = transform((Map<String, Object>) map);
 			}
 			
 			return transformed;

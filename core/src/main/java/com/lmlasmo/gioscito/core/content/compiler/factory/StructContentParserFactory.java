@@ -20,6 +20,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import lombok.ToString;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class StructContentParserFactory {
@@ -44,6 +45,7 @@ public final class StructContentParserFactory {
 		throw new IllegalArgumentException("The field must be struct type");
 	}
 
+	@ToString
 	@RequiredArgsConstructor
 	public static class StructContentParser implements FieldContentParser {
 		
