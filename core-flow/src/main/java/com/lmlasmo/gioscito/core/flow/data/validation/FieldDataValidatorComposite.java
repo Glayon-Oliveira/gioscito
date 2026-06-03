@@ -24,8 +24,7 @@ public class FieldDataValidatorComposite {
 			for(FieldDataValidator validator: validators) {
 				result = result.flatMap(res -> {
 					return validator.validate(ctxBuilder.build(v))							
-							.map(res::merge)
-							.operation(e -> System.out.println(e.getErrors()));
+							.map(res::merge);
 				})
 				.flatMap(res -> {
 					if(!res.successful()) {

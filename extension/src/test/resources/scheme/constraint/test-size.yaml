@@ -1,0 +1,8 @@
+collections:
+  test:
+    string:
+      type: string
+      constraints:
+        size:
+          max: 255
+          min: 8

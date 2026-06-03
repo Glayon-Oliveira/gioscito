@@ -1,0 +1,10 @@
+collections:
+  test:
+    date:
+      type: date
+      constraints:
+        past:
+    datetime:
+      type: datetime
+      constraints:
+        past:

@@ -1,0 +1,10 @@
+collections:
+  test:
+    integer:
+      type: integer
+      constraints:
+        max: 100
+    decimal:
+      type: decimal
+      constraints:
+        max: 100

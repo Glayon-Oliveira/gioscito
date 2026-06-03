@@ -1,0 +1,11 @@
+collections:
+  article:
+    name: string
+    age: integer
+    amantes: array:string
+    car: struct:card
+
+structs:
+  car:
+    name: string
+
