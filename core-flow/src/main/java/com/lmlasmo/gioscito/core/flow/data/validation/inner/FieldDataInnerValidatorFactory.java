@@ -1,5 +1,6 @@
 package com.lmlasmo.gioscito.core.flow.data.validation.inner;
 
+import com.lmlasmo.gioscito.core.content.compiler.factory.ContentInnerSupport.ContentInnerOption;
 import com.lmlasmo.gioscito.core.flow.data.validation.FieldDataValidator;
 import com.lmlasmo.gioscito.core.flow.data.validation.FieldDataValidatorFactory;
 import com.lmlasmo.gioscito.core.scheme.model.FieldScheme;
@@ -19,7 +20,9 @@ public final class FieldDataInnerValidatorFactory {
 			return ArrayDataInnerValidatorFactory.create(field, factory);
 		}
 		
-		return (factory.supports(field)) ? factory.create(field) : null;
+		return (factory.supports(field) && factory.containsOption(ContentInnerOption.ON_INNER))
+				? factory.create(field)
+				: null;
 	}
 	
 }

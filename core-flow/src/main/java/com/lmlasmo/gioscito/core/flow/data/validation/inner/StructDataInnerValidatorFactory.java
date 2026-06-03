@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 
 import com.lmlasmo.gioscito.core.content.Content;
+import com.lmlasmo.gioscito.core.content.compiler.factory.ContentInnerSupport.ContentInnerOption;
 import com.lmlasmo.gioscito.core.flow.data.validation.DataValidationResult;
 import com.lmlasmo.gioscito.core.flow.data.validation.FieldDataValidationError;
 import com.lmlasmo.gioscito.core.flow.data.validation.FieldDataValidator;
@@ -18,6 +19,7 @@ import com.lmlasmo.gioscito.core.scheme.model.StructScheme;
 import com.lmlasmo.gioscito.core.scheme.model.impl.StructType;
 
 import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -29,6 +31,12 @@ public final class StructDataInnerValidatorFactory {
 		if(field.getType() instanceof StructType structType) {
 			StructScheme structScheme = structType.getStructScheme();
 			
+			FieldDataValidator selfValidator = null;
+			
+			if(factory.containsOption(ContentInnerOption.ON_STRUCT) && factory.supports(field)) {
+				selfValidator = factory.create(field);
+			}
+			
 			Map<String, FieldDataValidator> innerValidators = new HashMap<>();
 			
 			for(FieldScheme f: structScheme.getFields()) {
@@ -39,17 +47,19 @@ public final class StructDataInnerValidatorFactory {
 				innerValidators.put(f.getName(), validator);
 			}
 			
-			return new StructDataInnerValidator(field.getName(), innerValidators);
+			return new StructDataInnerValidator(field.getName(), innerValidators, selfValidator);
 		}
 		
 		throw new IllegalArgumentException("The field must be struct type");
 	}
 	
 	@RequiredArgsConstructor
+	@AllArgsConstructor
 	public static class StructDataInnerValidator implements FieldDataValidator {
 
 		@NonNull private String fieldName;
 		@NonNull private Map<String, FieldDataValidator> validators;
+		private FieldDataValidator selfValidator;
 		
 		@SuppressWarnings("unchecked")
 		@Override
@@ -57,13 +67,29 @@ public final class StructDataInnerValidatorFactory {
 			SinglerContextBuilder builder = singler.getBuilder();
 			
 			return singler.flatMap(m -> {
-				if(m instanceof Content content) {
-					return validate(content.toMap(), builder);
-				}else if(m instanceof Map<?,?> map) {
-					return validate((Map<String, Object>) map, builder);
+				ReactiveSingler<DataValidationResult> result = builder.build(DataValidationResult.ok());
+				
+				if(selfValidator != null) {
+					result = result.flatMap(r -> {
+						return selfValidator.validate(builder.build(m))
+								.map(r::merge);
+					});
 				}
 				
-				return builder.build(DataValidationResult.ok());
+				Map<String, Object> mapContent = (m instanceof Content content) 
+						? content.toMap() 
+						: (m instanceof Map<?,?> map) 
+							? (Map<String, Object>) map
+							: null;
+				
+				if(mapContent != null) {
+					result = result.flatMap(r -> {
+						 return validate(mapContent, builder)
+								 .map(r::merge);
+					});
+				}
+				
+				return result;
 			});
 		}
 		
