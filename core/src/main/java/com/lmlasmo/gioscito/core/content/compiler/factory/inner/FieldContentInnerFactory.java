@@ -3,6 +3,7 @@ package com.lmlasmo.gioscito.core.content.compiler.factory.inner;
 import com.lmlasmo.gioscito.core.content.compiler.factory.ConstraintContentValidatorFactory;
 import com.lmlasmo.gioscito.core.content.compiler.factory.PropertyContentTransformerFactory;
 import com.lmlasmo.gioscito.core.content.compiler.factory.PropertyContentValidatorFactory;
+import com.lmlasmo.gioscito.core.content.compiler.factory.ContentInnerSupport.ContentInnerOption;
 import com.lmlasmo.gioscito.core.content.model.FieldConstraintContentValidator;
 import com.lmlasmo.gioscito.core.content.model.FieldPropertyContentTransformer;
 import com.lmlasmo.gioscito.core.content.model.FieldPropertyContentValidator;
@@ -23,11 +24,9 @@ public final class FieldContentInnerFactory {
 			return ArrayContentInnerValidatorFactory.create(field, factory);
 		}
 		
-		if(factory.supports(field)) {
-			return factory.create(field);
-		}
-		
-		return (factory.supports(field)) ? factory.create(field) : null;
+		return (factory.supports(field) && factory.containsOption(ContentInnerOption.ON_INNER)) 
+				? factory.create(field)
+				: null;
 	}
 	
 	public static FieldConstraintContentValidator create(FieldScheme field, ConstraintContentValidatorFactory factory) {
@@ -37,7 +36,9 @@ public final class FieldContentInnerFactory {
 			return ArrayContentInnerValidatorFactory.create(field, factory);
 		}
 		
-		return (factory.supports(field)) ? factory.create(field) : null;
+		return (factory.supports(field) && factory.containsOption(ContentInnerOption.ON_INNER))
+				? factory.create(field)
+				: null;
 	}
 	
 	public static FieldPropertyContentTransformer create(FieldScheme field, PropertyContentTransformerFactory factory) {
@@ -47,7 +48,9 @@ public final class FieldContentInnerFactory {
 			return ArrayContentInnerTransformerFactory.create(field, factory);
 		}
 		
-		return (factory.supports(field)) ? factory.create(field) : null;
+		return (factory.supports(field) && factory.containsOption(ContentInnerOption.ON_INNER))
+				? factory.create(field)
+				: null;
 	} 
 	
 }
