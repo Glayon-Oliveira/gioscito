@@ -26,6 +26,8 @@ import com.lmlasmo.gioscito.schema.type.TimeTypeSupport;
 import com.lmlasmo.gioscito.schema.type.TimeZoneTypeSupport;
 import com.lmlasmo.gioscito.schema.type.URLTypeSupport;
 import com.lmlasmo.gioscito.schema.type.UUIDTypeSupport;
+import com.lmlasmo.gioscito.schema.type.support.StructReferenceSchemaTransformer;
+import com.lmlasmo.gioscito.schema.type.support.StructReferenceSchemaValidator;
 
 @AutoService({
 	FieldParserRegistration.class,
@@ -58,52 +60,52 @@ public class BasicFieldTypesModule extends AbstractRegistration implements Field
 	protected void register(FieldParserRegistry registry) {
 		if(registry == null) return;
 		
-		registry.addType(new StringTypeSupport.TypeParser())
-		.addType(new IntegerTypeSupport.TypeParser())
-		.addType(new DecimalTypeSupport.TypeParser())
-		.addType(new BooleanTypeSupport.TypeParser())
-		.addType(new EnumTypeSupport.TypeParser())
-		.addType(new EnumTypeSupport.TypeParser())
-		.addType(new DateTypeSupport.TypeParser())
-		.addType(new TimeTypeSupport.TypeParser())
-		.addType(new DateTimeTypeSupport.TypeParser())
-		.addType(new TimeZoneTypeSupport.TypeParser())
-		.addType(new EmailTypeSupport.TypeParser())
-		.addType(new URLTypeSupport.TypeParser())
-		.addType(new UUIDTypeSupport.TypeParser())
-		.addType(new StructReferenceTypeSupport.TypeParser())
-		.addType(new ArrayTypeSupport.TypeParser(registry));
+		registry.addType(StringTypeSupport.typeParser())
+		.addType(IntegerTypeSupport.typeParser())
+		.addType(DecimalTypeSupport.typeParser())
+		.addType(BooleanTypeSupport.typeParser())
+		.addType(EnumTypeSupport.typeParser())
+		.addType(EnumTypeSupport.typeParser())
+		.addType(DateTypeSupport.typeParser())
+		.addType(TimeTypeSupport.typeParser())
+		.addType(DateTimeTypeSupport.typeParser())
+		.addType(TimeZoneTypeSupport.typeParser())
+		.addType(EmailTypeSupport.typeParser())
+		.addType(URLTypeSupport.typeParser())
+		.addType(UUIDTypeSupport.typeParser())
+		.addType(StructReferenceTypeSupport.typeParser())
+		.addType(ArrayTypeSupport.typeParser(registry));
 	}
 
 	protected void register(ComponentValidatorRegistry registry) {
 		if(registry == null) return;
 		
-		registry.add(new StructReferenceTypeSupport.SchemaValidator())
-		.addAfter(new ArrayTypeSupport.SchemaValidator(registry), StructReferenceTypeSupport.SchemaValidator.class);
+		registry.add(StructReferenceTypeSupport.schemaValidator())
+		.addAfter(ArrayTypeSupport.schemaValidator(registry), StructReferenceSchemaValidator.class);
 	}
 
 	protected void register(ComponentTransformerRegistry registry) {
 		if(registry == null) return;
 		
-		registry.add(new StructReferenceTypeSupport.SchemaTransformer(registry))
-		.addAfter(new ArrayTypeSupport.SchemaTransformer(registry), StructReferenceTypeSupport.SchemaTransformer.class);
+		registry.add(StructReferenceTypeSupport.schemaTransformer(registry))
+		.addAfter(ArrayTypeSupport.schemaTransformer(registry), StructReferenceSchemaTransformer.class);
 	}
 
 	protected void register(FieldContentParserFactoryRegistry registry) {
 		if(registry == null) return;
 		
-		registry.add(new StringTypeSupport.ParserFactory())
-		.add(new IntegerTypeSupport.ParserFactory())
-		.add(new DecimalTypeSupport.ParserFactory())
-		.add(new BooleanTypeSupport.ParserFactory())
-		.add(new EnumTypeSupport.ParserFactory())
-		.add(new DateTypeSupport.ParserFactory())
-		.add(new TimeTypeSupport.ParserFactory())
-		.add(new DateTimeTypeSupport.ParserFactory())
-		.add(new TimeZoneTypeSupport.ContentParser())
-		.add(new EmailTypeSupport.ParserFactory())
-		.add(new URLTypeSupport.ParserFactory())
-		.add(new UUIDTypeSupport.ParserFactory());
+		registry.add(StringTypeSupport.contentParserFactory())
+		.add(IntegerTypeSupport.contentParserFactory())
+		.add(DecimalTypeSupport.contentParserFactory())
+		.add(BooleanTypeSupport.contentParserFactory())
+		.add(EnumTypeSupport.contentParserFactory())
+		.add(DateTypeSupport.contentParserFactory())
+		.add(TimeTypeSupport.contentParserFactory())
+		.add(DateTimeTypeSupport.contentParserFactory())
+		.add(TimeZoneTypeSupport.contentParserFactory())
+		.add(EmailTypeSupport.contentParserFactory())
+		.add(URLTypeSupport.contentParserFactory())
+		.add(UUIDTypeSupport.contentParserFactory());
 	}
 
 }

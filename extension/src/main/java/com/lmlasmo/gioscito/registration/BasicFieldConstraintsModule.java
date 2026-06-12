@@ -46,31 +46,31 @@ public class BasicFieldConstraintsModule extends AbstractRegistration implements
 	}
 
 	protected void register(FieldParserRegistry registry) {
-		registry.addConstraint(new MinConstraintSupport.ConstraintParser())
-		.addConstraint(new MaxConstraintSupport.ConstraintParser())
-		.addConstraint(new NotNullConstraintSupport.ConstraintParser())
-		.addConstraint(new NotBlankConstraintSupport.ConstraintParser())
-		.addConstraint(new SizeConstraintSupport.ConstraintParser())
-		.addConstraint(new FutureConstraintSupport.ConstraintParser())
-		.addConstraint(new PastConstraintSupport.ConstraintParser())
-		.addConstraint(new RegexConstraintSupport.ConstraintParser())
-		.addConstraint(new LengthConstraintSupport.ConstraintParser());
+		registry.addConstraint(MinConstraintSupport.constraintParser())
+		.addConstraint(MaxConstraintSupport.constraintParser())
+		.addConstraint(NotNullConstraintSupport.constraintParser())
+		.addConstraint(NotBlankConstraintSupport.constraintParser())
+		.addConstraint(SizeConstraintSupport.constraintParser())
+		.addConstraint(FutureConstraintSupport.constraintParser())
+		.addConstraint(PastConstraintSupport.constraintParser())
+		.addConstraint(RegexConstraintSupport.constraintParser())
+		.addConstraint(LengthConstraintSupport.constraintParser());
 	}
 	
 	protected void register(ComponentValidatorRegistry registry) {
-		registry.add(new MinConstraintSupport.SchemaValidator());
+		registry.add(MinConstraintSupport.schemaValidator());
 	}
 
 	protected void register(FieldContentValidatorFactoryRegistry registry) {
-		registry.addConstraint(new MinConstraintSupport.ValidatorFactory())
-		.addConstraint(new MaxConstraintSupport.ValidatorFactory())
-		.addConstraint(new NotNullConstraintSupport.ValidatorFactory())
-		.addConstraint(new NotBlankConstraintSupport.ValidatorFactory())
-		.addConstraint(new SizeConstraintSupport.ValidatorFactory())
-		.addConstraint(new FutureConstraintSupport.ValidatorFactory())
-		.addConstraint(new PastConstraintSupport.ValidatorFactory())
-		.addConstraint(new RegexConstraintSupport.ValidatorFactory())
-		.addConstraint(new LengthConstraintSupport.ValidatorFactory());
+		registry.addConstraint(MinConstraintSupport.contentValidatorFactory())
+		.addConstraint(MaxConstraintSupport.contentValidatorFactory())
+		.addConstraint(NotNullConstraintSupport.contentValidatorFactory())
+		.addConstraint(NotBlankConstraintSupport.contentValidatorFactory())
+		.addConstraint(SizeConstraintSupport.contentValidatorFactory())
+		.addConstraint(FutureConstraintSupport.contentValidatorFactory())
+		.addConstraint(PastConstraintSupport.contentValidatorFactory())
+		.addConstraint(RegexConstraintSupport.contentValidatorFactory())
+		.addConstraint(LengthConstraintSupport.contentValidatorFactory());
 	}
 
 }

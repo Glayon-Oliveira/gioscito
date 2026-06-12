@@ -49,7 +49,7 @@ public class BasicFieldPropertiesModule extends AbstractRegistration implements 
 	}
 	
 	protected void register(FieldParserRegistry registry) {
-		registry.addProperty(new DinstintPropertySupport.PropertyParser());
+		registry.addProperty(DinstintPropertySupport.propertyParser());
 	}
 	
 	protected void register(ComponentValidatorRegistry registry) {}
@@ -59,7 +59,7 @@ public class BasicFieldPropertiesModule extends AbstractRegistration implements 
 	protected void register(FieldContentValidatorFactoryRegistry registry) {}
 
 	protected void register(FieldContentTransformerFactoryRegistry registry) {
-		registry.addProperty(new DinstintPropertySupport.TransformerFactory());
+		registry.addProperty(DinstintPropertySupport.contentTransformerFactory());
 	}
 
 }
