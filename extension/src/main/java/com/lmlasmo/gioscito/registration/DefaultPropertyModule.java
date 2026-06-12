@@ -13,14 +13,14 @@ import com.lmlasmo.gioscito.core.scheme.compiler.postprocess.ComponentValidatorR
 import com.lmlasmo.gioscito.core.scheme.compiler.registration.ComponentValidatorRegistration;
 import com.lmlasmo.gioscito.core.scheme.compiler.registration.FieldParserRegistration;
 import com.lmlasmo.gioscito.core.util.AbstractRegistration;
-import com.lmlasmo.gioscito.scheme.property.defaultproperty.DefaultContentTransformerFactory;
-import com.lmlasmo.gioscito.scheme.property.defaultproperty.DefaultPropertyOptionParserRegistry;
-import com.lmlasmo.gioscito.scheme.property.defaultproperty.DefaultPropertyOptionValidatorRegistry;
-import com.lmlasmo.gioscito.scheme.property.defaultproperty.DefaultPropertyParser;
-import com.lmlasmo.gioscito.scheme.property.defaultproperty.DefaultPropertyValidator;
-import com.lmlasmo.gioscito.scheme.property.defaultproperty.options.NowOptionSupport;
-import com.lmlasmo.gioscito.scheme.property.defaultproperty.options.RandomIntegerOptionSupport;
-import com.lmlasmo.gioscito.scheme.property.defaultproperty.options.UUIDOptionSupport;
+import com.lmlasmo.gioscito.scheme.property.defaultoption.DefaultPropertyOptionParserRegistry;
+import com.lmlasmo.gioscito.scheme.property.defaultoption.DefaultPropertyOptionValidatorRegistry;
+import com.lmlasmo.gioscito.scheme.property.defaultoption.impl.NowOption;
+import com.lmlasmo.gioscito.scheme.property.defaultoption.impl.RandomIntegerOption;
+import com.lmlasmo.gioscito.scheme.property.defaultoption.impl.UUIDOption;
+import com.lmlasmo.gioscito.scheme.property.support.DefaultContentTransformerFactory;
+import com.lmlasmo.gioscito.scheme.property.support.DefaultPropertyParser;
+import com.lmlasmo.gioscito.scheme.property.support.DefaultSchemeValidator;
 
 public class DefaultPropertyModule extends AbstractRegistration implements FieldParserRegistration, ComponentValidatorRegistration,
 	FieldContentTransformerRegistration, FieldContentParserRegistration, FieldContentValidatorRegistration {
@@ -65,21 +65,21 @@ public class DefaultPropertyModule extends AbstractRegistration implements Field
 	}
 	
 	protected void register(DefaultPropertyOptionParserRegistry registry) {
-		registry.add(new NowOptionSupport.OptionParser())
-		.add(new UUIDOptionSupport.OptionParser())
-		.add(new RandomIntegerOptionSupport.OptionParser());
+		registry.add(NowOption.optionParser())
+		.add(UUIDOption.optionParser())
+		.add(RandomIntegerOption.optionParser());
 	}
 	
 	protected void register(DefaultPropertyOptionValidatorRegistry registry) {
 		if(registry == null) return;
 		
-		registry.add(new NowOptionSupport.OptionValidator())
-		.add(new UUIDOptionSupport.OptionValidator())
-		.add(new RandomIntegerOptionSupport.OptionValidator());
+		registry.add(NowOption.optionValidator())
+		.add(UUIDOption.optionValidator())
+		.add(RandomIntegerOption.optionValidator());
 	}
 
 	protected void register(ComponentValidatorRegistry registry) {
-		DefaultPropertyValidator validator = new DefaultPropertyValidator(
+		DefaultSchemeValidator validator = new DefaultSchemeValidator(
 				get(FieldContentParserFactoryRegistry.class),
 				get(FieldContentValidatorFactoryRegistry.class),
 				get(DefaultPropertyOptionValidatorRegistry.class)
