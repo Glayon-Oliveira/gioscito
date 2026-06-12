@@ -1,0 +1,40 @@
+package com.lmlasmo.gioscito.scheme.property.defaultoption.impl;
+
+import java.util.UUID;
+import java.util.function.UnaryOperator;
+
+import com.lmlasmo.gioscito.core.scheme.model.FieldScheme;
+import com.lmlasmo.gioscito.core.scheme.model.FieldType;
+import com.lmlasmo.gioscito.scheme.property.defaultoption.DefaultPropertyOption;
+import com.lmlasmo.gioscito.scheme.type.StringType;
+
+import lombok.Getter;
+
+@Getter
+public class UUIDOption implements DefaultPropertyOption {
+
+	private final String name = UUIDOptionParser.NAME;
+
+	@Override
+	public UnaryOperator<Object> resolveDefault(FieldScheme field) {
+		FieldType type = field.getType();
+		
+		return value -> {
+			if(value != null) return value;
+			
+			UUID uuidValue = UUID.randomUUID();
+			
+			return (type instanceof StringType) ? uuidValue.toString() : uuidValue; 
+		};
+	}
+	
+	
+	public static UUIDOptionParser optionParser() {
+		return new UUIDOptionParser();
+	}
+	
+	public static UUIDOptionValidator optionValidator() {
+		return new UUIDOptionValidator();
+	}
+	
+}
