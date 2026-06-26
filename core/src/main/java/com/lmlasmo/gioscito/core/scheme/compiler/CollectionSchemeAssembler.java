@@ -3,11 +3,15 @@ package com.lmlasmo.gioscito.core.scheme.compiler;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import com.lmlasmo.gioscito.core.scheme.compiler.parser.CollectionSchemeParserResult;
 import com.lmlasmo.gioscito.core.scheme.compiler.parser.ComponentParserError;
 import com.lmlasmo.gioscito.core.scheme.compiler.parser.FieldSchemeParserResult;
 import com.lmlasmo.gioscito.core.scheme.compiler.parser.FieldTypeParserResult;
+import com.lmlasmo.gioscito.core.system.CollectionReservedFieldNames;
+import com.lmlasmo.gioscito.core.system.SystemField;
 
 import lombok.AllArgsConstructor;
 import lombok.NonNull;
@@ -31,7 +35,7 @@ public class CollectionSchemeAssembler {
 			collectionMap.forEach((k,v) -> {
 				FieldSchemeParserResult field = null;
 				
-				if(reservedFieldNames != null && reservedFieldNames.contains(k)) {
+				if(reservedFieldNames().contains(k)) {
 					field = new FieldSchemeParserResult(
 							name,
 							new FieldTypeParserResult<>(new ComponentParserError(name, "The field name %s is reserved".formatted(k))),
@@ -48,6 +52,18 @@ public class CollectionSchemeAssembler {
 		}
 		
 		return new CollectionSchemeParserResult(name, fields);
+	}
+	
+	public Set<String> reservedFieldNames() {
+		return Stream.concat(
+				(this.reservedFieldNames != null)
+					? this.reservedFieldNames.stream()
+					: Stream.empty(),
+					new CollectionReservedFieldNames()
+					.stream()
+					.map(SystemField::getName)
+				)
+				.collect(Collectors.toSet());
 	}
 	
 }
