@@ -2,6 +2,7 @@ package com.lmlasmo.gioscito.core.flow;
 
 import com.lmlasmo.gioscito.core.content.Content;
 import com.lmlasmo.gioscito.core.flow.crud.CRUDOperationType;
+import com.lmlasmo.gioscito.core.flow.crud.UpdateContent;
 import com.lmlasmo.gioscito.core.flow.crud.content.UnknownFieldVerifier;
 import com.lmlasmo.gioscito.core.flow.data.PsQuery;
 import com.lmlasmo.gioscito.core.flow.data.PsQueryProducer;
@@ -35,7 +36,7 @@ public class CollectionOperationExecutor {
 				.as(operationHandler::create);
 	}
 	
-	public ReactiveSingler<Long> update(ReactiveSingler<Content> update) {
+	public <T> ReactiveSingler<Long> update(ReactiveSingler<UpdateContent<T>> update) {
 		return update
 				.as(this::setQuery)
 				.contextWriter(ctx -> {
@@ -43,12 +44,12 @@ public class CollectionOperationExecutor {
 					ctx.put("collectionName", collectionName);
 				})
 				.as(filterChain::doFilter)
-				.operation(c -> unknownFieldVefirier.verify(UnknownFieldVerifier.extractInnerKeysFromContent(c)))
+				.operation(uc -> unknownFieldVefirier.verify(uc.extractKeys(false)))
 				.as(this::verifyQueryFields)
 				.as(operationHandler::update);
 	}
 	
-	public ReactiveSingler<Content> updateById(String id, ReactiveSingler<Content> update) {
+	public <T> ReactiveSingler<Content> updateById(String id, ReactiveSingler<UpdateContent<T>> update) {
 		return update
 				.contextWriter(ctx -> {
 					ctx.put("crudOperation", CRUDOperationType.UPDATE);
@@ -56,7 +57,7 @@ public class CollectionOperationExecutor {
 					ctx.put("collectionName", collectionName);
 				})
 				.as(filterChain::doFilter)
-				.operation(c -> unknownFieldVefirier.verify(UnknownFieldVerifier.extractInnerKeysFromContent(c)))
+				.operation(uc -> unknownFieldVefirier.verify(uc.extractKeys(false)))
 				.as(operationHandler::updateById);
 	}
 	

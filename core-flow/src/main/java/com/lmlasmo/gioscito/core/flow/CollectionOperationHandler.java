@@ -4,6 +4,7 @@ import com.lmlasmo.gioscito.core.content.Content;
 import com.lmlasmo.gioscito.core.flow.crud.CreateHandler;
 import com.lmlasmo.gioscito.core.flow.crud.DeleteHandler;
 import com.lmlasmo.gioscito.core.flow.crud.FindHandler;
+import com.lmlasmo.gioscito.core.flow.crud.UpdateContent;
 import com.lmlasmo.gioscito.core.flow.crud.UpdateHandler;
 import com.lmlasmo.gioscito.core.flow.publisher.ReactiveSingler;
 import com.lmlasmo.gioscito.core.flow.publisher.ReactiveStream;
@@ -23,11 +24,11 @@ public class CollectionOperationHandler {
 		return content.as(create::handle);
 	}
 	
-	public ReactiveSingler<Long> update(ReactiveSingler<Content> content) {
+	public <T> ReactiveSingler<Long> update(ReactiveSingler<UpdateContent<T>> content) {
 		return content.as(update::update);
 	}
 	
-	public ReactiveSingler<Content> updateById(ReactiveSingler<Content> content) {
+	public <T> ReactiveSingler<Content> updateById(ReactiveSingler<UpdateContent<T>> content) {
 		return content.as(update::updateById);
 	}
 	
