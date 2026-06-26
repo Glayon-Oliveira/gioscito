@@ -8,9 +8,9 @@ import com.lmlasmo.gioscito.core.flow.crud.content.PreContentProcessing;
 import com.lmlasmo.gioscito.core.flow.crud.hook.OnUpdate;
 import com.lmlasmo.gioscito.core.flow.crud.inteceptor.InputInteceptor;
 import com.lmlasmo.gioscito.core.flow.crud.inteceptor.OutputInteceptor;
+import com.lmlasmo.gioscito.core.flow.crud.update.UpdateContent;
 import com.lmlasmo.gioscito.core.flow.data.CRUDRepository;
 import com.lmlasmo.gioscito.core.flow.data.PsQuery;
-import com.lmlasmo.gioscito.core.flow.data.PsUpdate;
 import com.lmlasmo.gioscito.core.flow.data.validation.CollectionDataValidator;
 import com.lmlasmo.gioscito.core.flow.publisher.ReactiveSingler;
 import com.lmlasmo.gioscito.core.flow.publisher.ReactiveSingler.SinglerContextBuilder;
@@ -32,18 +32,20 @@ public class UpdateHandler {
 	@NonNull private CollectionDataValidator dataValidator;
 	@NonNull private CRUDRepository repository;	
 	
-	public ReactiveSingler<Long> update(ReactiveSingler<Content> content) {
+	public <T> ReactiveSingler<Long> update(ReactiveSingler<UpdateContent> content) {
 		SinglerContextBuilder builder = content.getBuilder();
 		
-		return content.flatMap(c -> {
+		return content.flatMap(uc -> {
 			return builder.context(ctx -> {
 				PsQuery query = (PsQuery) ctx.get("query");
 				
-				return inputIntecept(builder.build(c), true)
-						.map(c2 -> contentProcessing.process(c2))
-						.as(dataValidator::validate)
+				return inputIntecept(builder.build(uc), true)
+						.flatMap(uc2 -> {
+							return builder.build(contentProcessing.process(uc2.toContent()))
+									.as(dataValidator::validate)
+									.map(uc2::remount);
+						})
 						.as(as -> inputIntecept(as, false))
-						.map(this::toPsUpdate)
 						.flatMap(u -> repository.update(collectionName, query, u))
 						.as(this::onUpdate)
 						.as(this::outputIntecept);
@@ -51,18 +53,20 @@ public class UpdateHandler {
 		});
 	}
 	
-	public ReactiveSingler<Content> updateById(ReactiveSingler<Content> content) {
+	public <T> ReactiveSingler<Content> updateById(ReactiveSingler<UpdateContent> content) {
 		SinglerContextBuilder builder = content.getBuilder();
 		
-		return content.flatMap(c -> {
+		return content.flatMap(uc -> {
 			return builder.context(ctx -> {
 				String id = ctx.get("id").toString();
 				
-				return inputIntecept(builder.build(c), true)
-						.map(c2 -> contentProcessing.process(c2))
-						.as(dataValidator::validate)
+				return inputIntecept(builder.build(uc), true)
+						.flatMap(uc2 -> {
+							return builder.build(contentProcessing.process(uc2.toContent()))
+									.as(dataValidator::validate)
+									.map(uc2::remount);
+						})						
 						.as(as -> inputIntecept(as, false))
-						.map(this::toPsUpdate)
 						.flatMap(u -> repository.updateById(collectionName, id, u))
 						.as(this::onUpdate)
 						.as(this::outputIntecept);
@@ -70,12 +74,8 @@ public class UpdateHandler {
 		});
 	}
 	
-	private PsUpdate toPsUpdate(Content content) {
-		return new PsUpdate().setAll(content.toMap());
-	}
-	
-	private ReactiveSingler<Content> inputIntecept(ReactiveSingler<Content> content, boolean preProcessing) {
-		ReactiveSingler<Content> inteceptedContent = content;
+	private <T> ReactiveSingler<UpdateContent> inputIntecept(ReactiveSingler<UpdateContent> content, boolean preProcessing) {
+		ReactiveSingler<UpdateContent> inteceptedContent = content;
 		
 		for(InputInteceptor inteceptor: inputInteceptors) {
 			if(preProcessing != inteceptor.getClass().isAnnotationPresent(PreContentProcessing.class)) {
