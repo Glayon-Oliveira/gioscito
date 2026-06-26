@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import com.lmlasmo.gioscito.core.content.Content;
 import com.lmlasmo.gioscito.core.schema.model.CollectionSchema;
@@ -14,6 +15,7 @@ import com.lmlasmo.gioscito.core.schema.model.FieldType;
 import com.lmlasmo.gioscito.core.schema.model.StructSchema;
 import com.lmlasmo.gioscito.core.schema.ArrayType;
 import com.lmlasmo.gioscito.core.schema.StructType;
+import com.lmlasmo.gioscito.core.system.CollectionReservedFieldNames;
 import com.lmlasmo.gioscito.core.system.SystemField;
 
 import lombok.Getter;
@@ -28,7 +30,10 @@ public class UnknownFieldVerifier {
 	public UnknownFieldVerifier(@NonNull CollectionSchema collection, @NonNull Set<SystemField> systemFields) {
 		this.fieldKeys = extractPaths(collection.getFields());
 		
-		this.systemFieldKeys = systemFields.stream()
+		this.systemFieldKeys = Stream.concat(
+				new CollectionReservedFieldNames().stream(),
+				systemFields.stream()
+				)
 				.map(SystemField::getName)
 				.collect(Collectors.toSet());
 	}
