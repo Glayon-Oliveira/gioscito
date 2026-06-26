@@ -3,6 +3,8 @@ package com.lmlasmo.gioscito.core.flow;
 import com.lmlasmo.gioscito.core.content.Content;
 import com.lmlasmo.gioscito.core.flow.crud.CRUDOperationType;
 import com.lmlasmo.gioscito.core.flow.crud.content.UnknownFieldVerifier;
+import com.lmlasmo.gioscito.core.flow.crud.update.SetterUpdateContent.KeyOptions;
+import com.lmlasmo.gioscito.core.flow.crud.update.UpdateContent;
 import com.lmlasmo.gioscito.core.flow.data.PsQuery;
 import com.lmlasmo.gioscito.core.flow.data.PsQueryProducer;
 import com.lmlasmo.gioscito.core.flow.data.PsQueryUnknownFieldVerifier;
@@ -35,7 +37,11 @@ public class CollectionOperationExecutor {
 				.as(operationHandler::create);
 	}
 	
-	public ReactiveSingler<Long> update(ReactiveSingler<Content> update) {
+	public <T> ReactiveSingler<Long> update(ReactiveSingler<UpdateContent> update) {
+		KeyOptions options = KeyOptions.options()
+				.allowNestedArrayFields()
+				.allowNestedSuperFields();
+		
 		return update
 				.as(this::setQuery)
 				.contextWriter(ctx -> {
@@ -43,12 +49,16 @@ public class CollectionOperationExecutor {
 					ctx.put("collectionName", collectionName);
 				})
 				.as(filterChain::doFilter)
-				.operation(c -> unknownFieldVefirier.verify(UnknownFieldVerifier.extractPaths(c)))
+				.operation(uc -> unknownFieldVefirier.verify(uc.pathSet(options)))
 				.as(this::verifyQueryFields)
 				.as(operationHandler::update);
 	}
 	
-	public ReactiveSingler<Content> updateById(String id, ReactiveSingler<Content> update) {
+	public <T> ReactiveSingler<Content> updateById(String id, ReactiveSingler<UpdateContent> update) {
+		KeyOptions options = KeyOptions.options()
+				.allowNestedArrayFields()
+				.allowNestedSuperFields();
+		
 		return update
 				.contextWriter(ctx -> {
 					ctx.put("crudOperation", CRUDOperationType.UPDATE);
@@ -56,7 +66,7 @@ public class CollectionOperationExecutor {
 					ctx.put("collectionName", collectionName);
 				})
 				.as(filterChain::doFilter)
-				.operation(c -> unknownFieldVefirier.verify(UnknownFieldVerifier.extractPaths(c)))
+				.operation(uc -> unknownFieldVefirier.verify(uc.pathSet(options)))
 				.as(operationHandler::updateById);
 	}
 	

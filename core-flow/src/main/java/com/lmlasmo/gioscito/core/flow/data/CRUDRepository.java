@@ -1,6 +1,7 @@
 package com.lmlasmo.gioscito.core.flow.data;
 
 import com.lmlasmo.gioscito.core.content.Content;
+import com.lmlasmo.gioscito.core.flow.crud.update.UpdateContent;
 import com.lmlasmo.gioscito.core.flow.publisher.ReactiveSingler;
 import com.lmlasmo.gioscito.core.flow.publisher.ReactiveStream;
 
@@ -8,9 +9,9 @@ public interface CRUDRepository {
 	
 	ReactiveSingler<Content> save(String collectionName, Content content);
 	
-	ReactiveSingler<Content> updateById(String collectionName, String id, PsUpdate psUpdate);
+	<T> ReactiveSingler<Content> updateById(String collectionName, String id, UpdateContent update);
 	
-	ReactiveSingler<Long> update(String collectionName, PsQuery psQuery, PsUpdate psUpdate);
+	<T> ReactiveSingler<Long> update(String collectionName, PsQuery psQuery, UpdateContent update);
 	
 	ReactiveSingler<Long> delete(String collectionName, PsQuery psQuery);
 	
