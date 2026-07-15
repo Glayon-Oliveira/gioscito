@@ -23,7 +23,6 @@ class ContentTest {
 	@Test
 	void input() throws IOException {
 		Map<String, Object> user = Map.of(
-			    "id", UUID.randomUUID(),
 			    "username", "joao123",
 			    "age", 25,
 			    "balance", new BigDecimal("1500.50"),
@@ -36,7 +35,6 @@ class ContentTest {
 			);
 
 			Map<String, Object> post = Map.of(
-			    "id", UUID.randomUUID(),
 			    "title", "Meu primeiro post",
 
 			    "comments", List.of(

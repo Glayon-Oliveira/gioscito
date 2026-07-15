@@ -9,7 +9,7 @@ import lombok.RequiredArgsConstructor;
 
 @Getter
 @RequiredArgsConstructor
-public class StructType implements FieldType {
+public final class StructType implements FieldType {
 
 	private final String name = "struct";
 	@NonNull private StructScheme structScheme;

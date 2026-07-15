@@ -1,9 +1,5 @@
 collections:
   users:
-    id:
-      type: uuid
-      constraints:
-        not_null:
     username:
       type: string
       constraints:
@@ -27,8 +23,6 @@ collections:
       type: struct:profile
 
   posts:
-    id:
-      type: uuid
     title:
       type: string
       constraints:
