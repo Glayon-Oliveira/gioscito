@@ -12,7 +12,6 @@ import com.lmlasmo.gioscito.core.schema.compiler.registration.ComponentTransform
 import com.lmlasmo.gioscito.core.schema.compiler.registration.ComponentValidatorRegistration;
 import com.lmlasmo.gioscito.core.schema.compiler.registration.FieldParserRegistration;
 import com.lmlasmo.gioscito.core.util.AbstractRegistration;
-import com.lmlasmo.gioscito.schema.type.ArrayTypeSupport;
 import com.lmlasmo.gioscito.schema.type.BooleanTypeSupport;
 import com.lmlasmo.gioscito.schema.type.DateTimeTypeSupport;
 import com.lmlasmo.gioscito.schema.type.DateTypeSupport;
@@ -21,13 +20,10 @@ import com.lmlasmo.gioscito.schema.type.EmailTypeSupport;
 import com.lmlasmo.gioscito.schema.type.EnumTypeSupport;
 import com.lmlasmo.gioscito.schema.type.IntegerTypeSupport;
 import com.lmlasmo.gioscito.schema.type.StringTypeSupport;
-import com.lmlasmo.gioscito.schema.type.StructReferenceTypeSupport;
 import com.lmlasmo.gioscito.schema.type.TimeTypeSupport;
 import com.lmlasmo.gioscito.schema.type.TimeZoneTypeSupport;
 import com.lmlasmo.gioscito.schema.type.URLTypeSupport;
 import com.lmlasmo.gioscito.schema.type.UUIDTypeSupport;
-import com.lmlasmo.gioscito.schema.type.support.StructReferenceSchemaTransformer;
-import com.lmlasmo.gioscito.schema.type.support.StructReferenceSchemaValidator;
 
 @AutoService({
 	FieldParserRegistration.class,
@@ -72,23 +68,15 @@ public class BasicFieldTypesModule extends AbstractRegistration implements Field
 		.addType(TimeZoneTypeSupport.typeParser())
 		.addType(EmailTypeSupport.typeParser())
 		.addType(URLTypeSupport.typeParser())
-		.addType(UUIDTypeSupport.typeParser())
-		.addType(StructReferenceTypeSupport.typeParser())
-		.addType(ArrayTypeSupport.typeParser(registry));
+		.addType(UUIDTypeSupport.typeParser());
 	}
 
 	protected void register(ComponentValidatorRegistry registry) {
 		if(registry == null) return;
-		
-		registry.add(StructReferenceTypeSupport.schemaValidator())
-		.addAfter(ArrayTypeSupport.schemaValidator(registry), StructReferenceSchemaValidator.class);
 	}
 
 	protected void register(ComponentTransformerRegistry registry) {
 		if(registry == null) return;
-		
-		registry.add(StructReferenceTypeSupport.schemaTransformer(registry))
-		.addAfter(ArrayTypeSupport.schemaTransformer(registry), StructReferenceSchemaTransformer.class);
 	}
 
 	protected void register(FieldContentParserFactoryRegistry registry) {

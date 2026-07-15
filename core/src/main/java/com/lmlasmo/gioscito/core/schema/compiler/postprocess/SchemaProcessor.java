@@ -15,11 +15,18 @@ public class SchemaProcessor {
 	@NonNull private ComponentTransformerRegistry transformerRegistry;
 	
 	public FullSchema process(@NonNull FullSchema schema) {
-		FullSchema transformed = transform(schema, true, transformerRegistry.getTransformers());
+		FullSchema transformed = transformStructReferences(schema);
+		transformed = transform(transformed, true, transformerRegistry.getTransformers());
 		
-		validate(schema);
+		validate(transformed);
 		
 		return transform(transformed, false, transformerRegistry.getTransformers());	
+	}
+	
+	private FullSchema transformStructReferences(FullSchema schema) {
+		StructReferenceTransformer transformer = new StructReferenceTransformer();
+		
+		return transformer.transform(schema);
 	}
 	
 	private FullSchema transform(FullSchema schema, boolean preValidator, Set<ComponentTransformer> transformers) {

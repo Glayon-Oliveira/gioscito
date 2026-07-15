@@ -1,22 +1,17 @@
-package com.lmlasmo.gioscito.schema.type.support;
+package com.lmlasmo.gioscito.core.schema.compiler.parser;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import com.lmlasmo.gioscito.core.schema.compiler.FieldTypeResolver;
-import com.lmlasmo.gioscito.core.schema.compiler.parser.ComponentParserError;
-import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldParserRegistry;
-import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldTypeParser;
-import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldTypeParserResult;
 import com.lmlasmo.gioscito.core.schema.model.FieldType;
 import com.lmlasmo.gioscito.core.schema.ArrayType;
-import com.lmlasmo.gioscito.schema.util.ResultErrorHelper;
 
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
-public class ArrayTypeParser implements FieldTypeParser {
+public final class ArrayTypeParser implements ComponentParser<FieldTypeParserResult<ArrayType>> {
 
 	private static final String REGEX = "^array:(.+)$";
 	private static final Pattern PATTERN = Pattern.compile(REGEX);
@@ -29,8 +24,8 @@ public class ArrayTypeParser implements FieldTypeParser {
 	}
 	
 	@Override
-	public FieldTypeParserResult<? extends FieldType> parse(Object value) {
-		Matcher matcher = PATTERN.matcher(value.toString());
+	public FieldTypeParserResult<ArrayType> parse(Object value) {
+		Matcher matcher = PATTERN.matcher(value.toString().trim());
 		
 		String strSubType = (matcher.matches())
 				? matcher.group(1)
@@ -54,12 +49,14 @@ public class ArrayTypeParser implements FieldTypeParser {
 		return new FieldTypeParserResult<>(new ArrayType(parserResult.getValue()));
 	}
 	
-	private FieldTypeParserResult<? extends FieldType> mountError(String message) {
-		return ResultErrorHelper.mountTypeError("Array", message);
+	private FieldTypeParserResult<ArrayType> mountError(String message) {
+		ComponentParserError error = new ComponentParserError("Array", message);
+		return new FieldTypeParserResult<>(error);
 	}
 	
-	private FieldTypeParserResult<? extends FieldType> mountError(String message, ComponentParserError subError) {
-		return ResultErrorHelper.mountTypeError("Array", message, subError);
+	private FieldTypeParserResult<ArrayType> mountError(String message, ComponentParserError subError) {
+		ComponentParserError error = new ComponentParserError("Array", message, subError);
+		return new FieldTypeParserResult<>(error);
 	}
 
 }

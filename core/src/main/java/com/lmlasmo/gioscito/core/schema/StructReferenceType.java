@@ -1,4 +1,4 @@
-package com.lmlasmo.gioscito.schema.type;
+package com.lmlasmo.gioscito.core.schema;
 
 import com.lmlasmo.gioscito.core.schema.model.FieldType;
 
@@ -8,7 +8,7 @@ import lombok.RequiredArgsConstructor;
 
 @Getter
 @RequiredArgsConstructor
-public class StructReferenceType implements FieldType {
+public final class StructReferenceType implements FieldType {
 
 	private final String name = "struct-reference";
 	@NonNull private final String structName;

@@ -10,12 +10,12 @@ import com.lmlasmo.gioscito.core.schema.model.FieldProperty;
 import com.lmlasmo.gioscito.core.schema.model.FieldSchema;
 import com.lmlasmo.gioscito.core.schema.model.FieldType;
 import com.lmlasmo.gioscito.core.schema.ArrayType;
+import com.lmlasmo.gioscito.core.schema.StructReferenceType;
 import com.lmlasmo.gioscito.core.schema.StructType;
 import com.lmlasmo.gioscito.schema.property.DefaultProperty;
 import com.lmlasmo.gioscito.schema.property.defaultoption.DefaultPropertyOption;
 import com.lmlasmo.gioscito.schema.property.defaultoption.DefaultPropertyOptionParser;
 import com.lmlasmo.gioscito.schema.property.defaultoption.DefaultPropertyOptionParserRegistry;
-import com.lmlasmo.gioscito.schema.type.StructReferenceType;
 import com.lmlasmo.gioscito.schema.util.ResultErrorHelper;
 
 import lombok.Getter;
