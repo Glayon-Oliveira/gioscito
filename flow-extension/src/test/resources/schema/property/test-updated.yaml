@@ -1,0 +1,35 @@
+collections:
+  lock_updated_with_simple_field:
+    normal_field: string
+    
+    simple_field:
+      type: string
+      updated: false
+  
+  lock_updated_with_struct_field:
+    normal_field: string
+    
+    struct_field:
+      type: struct:simple_struct
+      updated: false
+  
+  lock_updated_in_struct_field:
+    struct_field: struct:lock_updated_with_simple_field
+  
+  lock_updated_with_array_field:
+    normal_field: string
+    
+    array_field:
+      type: array:struct:simple_struct
+      updated: false
+
+structs:
+  lock_updated_with_simple_field:
+    normal_field: string
+    
+    simple_field:
+      type: string
+      updated: false
+
+  simple_struct:
+    normal_field: string

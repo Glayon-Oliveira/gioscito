@@ -1,0 +1,12 @@
+collections:
+  article:
+    name: stringp
+    age: integerp
+    amantes: array:strin
+    car: struct:card
+    card: strc:d
+
+structs:
+  car:
+    name: strin
+

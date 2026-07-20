@@ -1,0 +1,19 @@
+collections:
+  populate_with_simple_required_field:
+    field_with_string_type:
+      type: string
+      required:
+  
+  populate_struct_with_required_field:
+    field_with_struct_type:
+      type: struct:populate_with_simple_field
+  
+  populate_array_with_required_field:
+    field_with_array_type:
+      type: array:struct:populate_with_simple_field
+
+structs:
+  populate_with_simple_field:
+    field_with_string_type:
+      type: string
+      required:
