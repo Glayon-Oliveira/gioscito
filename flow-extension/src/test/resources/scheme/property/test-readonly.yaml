@@ -1,0 +1,117 @@
+collections:
+  readonly_fields_with_preserve_mode:
+    normal_field: string
+  
+    readonly_field:
+      type: string
+      default: auto::uuid
+      readonly: PRESERVE
+    
+    struct_field:
+      type: struct:readonly_fields_with_preserve_mode
+    
+    array_field:
+      type: array:struct:readonly_fields_with_preserve_mode
+   
+  readonly_fields_with_ensure_mode:
+    normal_field: string
+  
+    readonly_field:
+      type: string
+      default: auto::uuid
+      readonly: ENSURE
+    
+    struct_field:
+      type: struct:readonly_fields_with_ensure_mode
+    
+    array_field:
+      type: array:struct:readonly_fields_with_ensure_mode
+      
+
+  #Simple field
+
+  readonly_on_simple_field:
+    field_with_string_type:
+      type: string
+      default: auto::uuid
+      readonly:
+  
+  preserve_mode_in_simple_field:
+    field_with_string_type_and_preserve_mode:
+      type: string
+      default: auto::uuid
+      readonly: PRESERVE
+  
+  ensure_mode_in_simple_field:
+    field_with_string_type_and_ensure_mode:
+      type: string
+      default: auto::uuid
+      readonly: ENSURE
+      
+  #Struct field
+  
+  generate_value_in_struct_with_simple_field:
+    field_with_struct_type:
+      type: struct:struct_with_simple_field
+  
+  preserve_mode_in_struct_field:
+    field_with_struct_type_and_preserve_mode:
+      type: struct:struct_with_preserve_mode_in_simple_field
+  
+  ensure_mode_in_struct_field:
+    field_with_struct_type_and_ensure_mode:
+      type: struct:struct_with_ensure_mode_in_simple_field
+
+  #Array field with struct subtype
+  
+  generate_value_in_array_field_with_struct_with_simple_field:
+    field_with_array_type:
+      type: array:struct:struct_with_simple_field
+  
+  preserve_mode_in_array_field:
+    simple_field: string
+
+    field_with_array_type_and_preserve_mode:
+      type: array:struct:struct_with_preserve_mode_in_simple_field
+  
+  ensure_mode_in_array_field:
+    field_with_array_type_and_ensure_mode:
+      type: array:struct:struct_with_ensure_mode_in_simple_field
+
+structs:
+  readonly_fields_with_preserve_mode:
+    normal_field: string
+    
+    readonly_field:
+      type: string
+      readonly: PRESERVE
+      default: auto::uuid
+
+  struct_with_simple_field:
+    field_with_string_type:
+      type: string
+      default: auto::uuid
+      readonly:
+  
+  readonly_fields_with_ensure_mode:
+    normal_field: string
+    
+    readonly_field:
+      type: string
+      readonly: ENSURE
+      default: auto::uuid
+  
+  struct_with_preserve_mode_in_simple_field:
+    field_with_string_type_and_preserve_mode:
+      type: string
+      default: auto::uuid
+      readonly: PRESERVE
+  
+  struct_with_ensure_mode_in_simple_field:
+    simple_field: string
+
+    field_with_string_type_and_ensure_mode:
+      type: string
+      default: auto::uuid
+      readonly: ENSURE
+

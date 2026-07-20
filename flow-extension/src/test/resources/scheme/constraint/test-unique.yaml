@@ -1,0 +1,16 @@
+collections:
+  test1:
+    unique:
+      type: string
+      constraints:
+        unique:
+
+  test2:
+    struct: struct:test
+
+structs:
+  test:
+    inner_unique:
+      type: string
+      constraints:
+        unique:

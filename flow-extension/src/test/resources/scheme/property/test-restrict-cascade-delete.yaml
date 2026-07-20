@@ -1,0 +1,14 @@
+collections:
+  users:
+    username: string
+
+  posts:
+    author:
+      type: collection:users
+
+    featured_author:
+      type: collection:users
+      cascade_delete_allow: false
+
+    collaborators:
+      type: array:collection:users

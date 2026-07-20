@@ -1,0 +1,14 @@
+collections:
+  referenced:
+    field: string
+  
+  example:
+    one_to_many: collection:referenced
+    
+    one_to_one:
+      type: collection:referenced
+      constraints:
+        unique:
+    
+    many_to_many:
+      type: array:collection:referenced

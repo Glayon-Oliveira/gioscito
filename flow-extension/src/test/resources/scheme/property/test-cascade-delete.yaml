@@ -1,0 +1,18 @@
+collections:
+  users:
+    username: string
+
+  posts:
+    author:
+      type: collection:users
+      cascade_delete_allow: true
+
+    featured_author:
+      type: collection:users
+      cascade_delete_allow: true
+      constraints:
+        unique:
+
+    collaborators:
+      type: array:collection:users
+      cascade_delete_allow: true

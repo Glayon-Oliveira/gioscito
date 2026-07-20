@@ -1,0 +1,36 @@
+collections:
+  users:
+    username:
+      type: string
+
+    profile:
+      type: struct:profile
+
+  posts:
+    author:
+      type: collection:users
+      snapshot:
+        - username
+        
+        - path: profile.bio
+          alias: author_profile.bio
+          
+        - path: profile.age
+          alias: author_profile.age
+   
+    colaboration:
+      type: array:collection:users
+      snapshot:
+        - path: username
+          alias: colaborators.username
+          
+        - path: profile.bio
+          alias: colaborators.profile.bio
+        
+        - path: profile.age
+          alias: colaborators.profile.age        
+
+structs:
+  profile:
+    bio: string
+    age: integer 
