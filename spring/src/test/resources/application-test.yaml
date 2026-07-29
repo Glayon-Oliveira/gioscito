@@ -1,0 +1,7 @@
+spring:
+  mongodb:
+    representation-uuid: standard
+
+gioscito:
+  schema:
+    location: classpath:schema/schema.yaml

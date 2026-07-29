@@ -1,0 +1,45 @@
+spring:
+  application:
+    name: ${GIOSCITO_APPLICATION_NAME:gioscito}
+
+  webflux:
+    base-path: ${GIOSCITO_WEB_BASE_PATH:}
+ 
+  mongodb:
+    host: ${GIOSCITO_MONGODB_HOST}
+    port: ${GIOSCITO_MONGODB_PORT:27017}
+    database: ${GIOSCITO_MONGODB_DATABASE:gioscito}
+    username: ${GIOSCITO_MONGODB_USER}
+    password: ${GIOSCITO_MONGODB_PASSWORD}
+    authentication-database: ${GIOSCITO_MONGODB_AUTHENTICATION_DATABASE:admin}
+    representation-uuid: standard
+
+  codec:
+    max-in-memory-size: ${SPRING_CODEC_MAX_MEMORY_SIZE:1MB}
+
+
+
+server:
+  port: ${GIOSCITO_SERVER_PORT:8080}
+    
+  compression:
+    enabled: ${SERVER_COMPRESSION_ENABLED:true}
+
+
+logging:
+  level:
+    root: ${GIOSCITO_LOG_LEVEL_ROOT:INFO}
+    org.springframework: ${GIOSCITO_LOG_LEVEL_SPRING:WARN}
+
+
+gioscito:
+  schema:
+    location: ${GIOSCITO_SCHEMA_LOCATION:classpath:/schema/schema.yml}
+
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS}
+    allowed-methods: ${CORS_ALLOWED_METHODS}
+    allowed-headers: ${CORS_ALLOWED_HEADERS}
+    exposed-headers: ${CORS_EXPOSED_HEADERS}
+    allow-credentials: ${CORS_ALLOW_CREDENTIALS:false}
+    max-age: ${CORS_MAX_AGE:3600}

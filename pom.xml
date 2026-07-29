@@ -11,6 +11,7 @@
         <module>core-flow</module>
         <module>extension</module>
         <module>flow-extension</module>
+        <module>spring</module>
     </modules>
 	<name/>
 	<description/>
