@@ -1,0 +1,92 @@
+collections:
+  tasks:
+    name:
+     type: string
+     required:
+     constraints:
+       not_null: true
+       size:
+         min: 0
+         max: 255
+    
+    description:
+      type: string
+      required:
+      constraints:
+        not_null: false
+        size:
+          min: 0
+          max: 1000
+    
+    deadline:
+      type: datetime:offset
+      required:
+      constraints:
+        not_null: true
+        future:
+    
+    category:
+      type: collection:categories
+      constraints:
+        not_null: false
+    
+    subtasks:
+      type: array:struct:subtask
+      constraints:
+        not_null: true
+    
+    createdAt:
+      type: datetime:timestamp
+      readonly: PRESERVE
+      default: auto::now
+    
+    updatedAt:
+      type: datetime:timestamp
+      readonly: ENSURE
+      default: auto::now
+  
+  categories:
+    name:
+      type: string
+      constraints:
+        size:
+          min: 0
+          max: 50
+
+structs:
+  subtask:
+    id:
+      type: uuid
+      default: auto::uuid
+      readonly: PRESERVE
+      constraints:
+        not_null: true
+    
+    name:
+     type: string
+     required:
+     constraints:
+       not_null: true
+       size:
+         min: 0
+         max: 255
+    
+    description:
+      type: string
+      required:
+      constraints:
+        not_null: false
+        size:
+          min: 0
+          max: 1000
+    
+    createdAt:
+      type: datetime:timestamp
+      readonly: PRESERVE
+      default: auto::now
+    
+    updatedAt:
+      type: datetime:timestamp
+      readonly: ENSURE
+      default: auto::now
+      

@@ -1,0 +1,102 @@
+collections:
+  users:
+    username:
+      type: string
+      required:
+      constraints:
+        not_null:
+        size:
+          min: 3
+          max: 20
+
+    age:
+      type: integer
+      constraints:
+        min: 0
+        max: 120
+
+    balance:
+      type: decimal
+      constraints:
+        min: 0
+        max: 10000
+
+    role:
+      type: enum:admin;user
+
+    profile:
+      type: struct:profile
+
+    system:
+      type: string
+      readonly:
+      default: "SYSTEM"
+
+  posts:
+    author:
+      type: collection:users
+      required:
+      snapshot:
+        - username
+        - path: profile.bio
+          alias: author_profile.bio
+
+    reviewer:
+      type: collection:users
+      constraints:
+        unique:
+
+    collaborators:
+      type: array:collection:users
+
+    title:
+      type: string
+      required:
+      constraints:
+        not_null:
+        size:
+          min: 1
+          max: 100
+
+    comments:
+      type: array:struct:comment
+
+    metadata:
+      type: struct:metadata
+
+structs:
+  profile:
+    bio:
+      type: string
+      required:
+      constraints:
+        size:
+          min: 0
+          max: 200
+
+    active:
+      type: boolean
+      required:
+
+  comment:
+    message:
+      type: string
+      required:
+      constraints:
+        not_null:
+        size:
+          min: 1
+          max: 300
+
+    like:
+      type: boolean
+      default: false
+
+  metadata:
+    source:
+      type: string
+      readonly:
+      default: "runtime"
+
+    notes:
+      type: string
