@@ -19,7 +19,7 @@ public class RequiredPropertyParser implements FieldPropertyParser {
 	@Override
 	public FieldPropertyParserResult<? extends FieldProperty> parse(Object value) {
 		if(value != null) {
-			return ResultErrorHelper.mountPropertyError("NotNull", "It not accept value");
+			return ResultErrorHelper.mountPropertyError("Required", "It not accept value");
 		}
 		
 		return new FieldPropertyParserResult<>(new RequiredProperty());
