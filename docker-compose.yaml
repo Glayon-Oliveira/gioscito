@@ -1,0 +1,52 @@
+services:
+
+  gioscito:
+    build:
+      context: .
+    networks:
+      - gioscito-network
+    ports:
+      - 8080:8080
+    environment:
+      GIOSCITO_MONGODB_HOST: gioscito-db
+      GIOSCITO_MONGODB_PORT: 27017
+      GIOSCITO_MONGODB_USER: root
+      GIOSCITO_MONGODB_PASSWORD: root
+      GIOSCITO_MONGODB_DATABASE: gioscito
+      GIOSCITO_MONGODB_AUTHENTICATION_DATABASE: admin
+      SPRING_CODEC_MAX_MEMORY_SIZE: 1MB
+      GIOSCITO_SERVER_PORT: 8080
+      SERVER_COMPRESSION_ENABLED: true
+      CORS_ALLOWED_ORIGINS:
+      CORS_ALLOWED_METHODS:
+      CORS_ALLOWED_HEADERS:
+      CORS_EXPOSED_HEADERS:
+      CORS_ALLOW_CREDENTIALS: false
+      CORS_MAX_AGE: 3600
+      
+    restart: on-failure
+    depends_on:
+      gioscito-db:
+        condition: service_healthy
+  
+  gioscito-db:
+    image: mongo:4.4
+    networks:
+      - gioscito-network
+    ports:
+     - 27017:27017
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: root
+    restart: on-failure
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo < /dev/tcp/gioscito-db/27017"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    
+networks:
+  gioscito-network:
+
+volumes:
+  gioscito-db-data:

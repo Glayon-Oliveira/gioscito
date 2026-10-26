@@ -155,6 +155,8 @@
 				</executions>
 			</plugin>
 		</plugins>
+		
+		<finalName>gioscito</finalName>
 	</build>
 
 </project>
