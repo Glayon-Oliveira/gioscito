@@ -22,7 +22,7 @@ public class UniqueConstraintParser implements FieldConstraintParser {
 	@Override
 	public FieldConstraintParserResult<? extends FieldConstraint> parse(Object value) {
 		if(value != null) {
-			return ResultErrorHelper.mountConstraintError("NotNull", "It not accept value");
+			return ResultErrorHelper.mountConstraintError("Unique", "It not accept value");
 		}
 		
 		return new FieldConstraintParserResult<>(new UniqueConstraint());
