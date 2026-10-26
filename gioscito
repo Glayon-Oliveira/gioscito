@@ -1,0 +1,40 @@
+#!/bin/sh
+
+set -eu
+
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+PROJECT_ROOT="$SCRIPT_DIR"
+
+MVNW="$PROJECT_ROOT/mvnw"
+JAR="$PROJECT_ROOT/spring/target/gioscito.jar"
+
+if [ ! -f "$MVNW" ]; then
+    echo "Error: Maven Wrapper not found: $MVNW" >&2
+    exit 1
+fi
+
+if ! command -v java >/dev/null 2>&1; then
+    echo "Error: Java not found in PATH." >&2
+    exit 1
+fi
+
+if [ ! -x "$MVNW" ]; then
+    if ! chmod +x "$MVNW"; then
+        echo "Error: Unable to make the Maven Wrapper executable." >&2
+        exit 1
+    fi
+fi
+
+echo "Building Gioscito..."
+
+"$MVNW" -f "$PROJECT_ROOT/pom.xml" -pl spring -am package
+
+if [ ! -f "$JAR" ]; then
+    echo "Error: Executable JAR not found: $JAR" >&2
+    echo "Check the Spring Boot packaging configuration." >&2
+    exit 1
+fi
+
+echo "Starting Gioscito..."
+
+exec java -jar "$JAR" "$@"
