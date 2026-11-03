@@ -19,15 +19,15 @@ public class FilterChainAssembler {
 	
 	public FilterChain assemble(CollectionSchema collection) {
 		List<Filter> filters = new ArrayList<>();
+		filters.add(new TopFilterDispatcher(registry.getFilterChainFactories()));
 		
-		for(FilterFactory factory: registry.getFactories()) {
+		for(FilterFactory factory: registry.getFilterFactories()) {
 			if(factory.supports(collection)) {
 				filters.add(factory.create(collection));
 			}
 		}
 		
 		FilterChain chain = new FilterChain(filters);
-		
 		return chain;
 	}
 	
