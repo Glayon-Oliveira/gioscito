@@ -74,7 +74,7 @@ public class CollectionOperationExecutor {
 		return delete
 				.as(this::setQuery)
 				.contextWriter(ctx -> {
-					ctx.put("crudOperation", CRUDOperationType.UPDATE);
+					ctx.put("crudOperation", CRUDOperationType.DELETE);
 					ctx.put("collectionName", collectionName);
 				})				
 				.as(filterChain::doFilter)
@@ -85,7 +85,7 @@ public class CollectionOperationExecutor {
 	public ReactiveSingler<Long> deleteById(ReactiveSingler<String> delete) {
 		return delete
 				.contextWriter(ctx -> {
-					ctx.put("crudOperation", CRUDOperationType.UPDATE);
+					ctx.put("crudOperation", CRUDOperationType.DELETE);
 					ctx.put("collectionName", collectionName);
 				})
 				.as(filterChain::doFilter)
