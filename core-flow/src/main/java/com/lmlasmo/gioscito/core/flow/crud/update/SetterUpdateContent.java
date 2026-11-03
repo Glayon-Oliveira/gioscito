@@ -136,8 +136,8 @@ public class SetterUpdateContent extends UpdateContentMap<SetterElement> {
 			.stream()
 			.map(k -> String.join(".", key, k))
 			.forEach(paths::add);
-		}else if(options instanceof KeyOptions kOp && kOp.isAllowedNestedSuperFields()) {
-			if(element instanceof ArraySetterElement arraySetter && !arraySetter.isEmpty() && kOp.isAllowedNestedArrayFields()) {
+		}else if(options instanceof KeyOptions kOp && (kOp.isAllowedNestedSuperFields() || kOp.isAllowedNestedArrayFields())) {
+			if(element instanceof ArraySetterElement arraySetter && kOp.isAllowedNestedArrayFields()) {
 				arraySetter.stream()
 				.flatMap(v -> extractPaths(key, v, kOp).stream())
 				.forEach(paths::add);
