@@ -15,11 +15,11 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import com.lmlasmo.gioscito.core.content.CollectionContentValidationException;
-import com.lmlasmo.gioscito.core.schema.model.FieldConstraint;
-import com.lmlasmo.gioscito.core.schema.model.FieldSchema;
-import com.lmlasmo.gioscito.core.schema.model.FieldType;
+import com.lmlasmo.gioscito.core.flow.content.CollectionContentValidationException;
 import com.lmlasmo.gioscito.core.schema.ArrayType;
+import com.lmlasmo.gioscito.core.schema.FieldConstraint;
+import com.lmlasmo.gioscito.core.schema.FieldSchema;
+import com.lmlasmo.gioscito.core.schema.FieldType;
 import com.lmlasmo.gioscito.core.schema.StructType;
 import com.lmlasmo.gioscito.schema.constraint.LengthConstraint;
 import com.lmlasmo.gioscito.schema.constraint.MaxConstraint;

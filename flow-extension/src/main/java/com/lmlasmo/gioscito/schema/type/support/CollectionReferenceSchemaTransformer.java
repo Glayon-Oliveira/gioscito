@@ -6,11 +6,11 @@ import java.util.Map;
 import java.util.Set;
 
 import com.lmlasmo.gioscito.core.schema.compiler.postprocess.ComponentTransformer;
-import com.lmlasmo.gioscito.core.schema.model.CollectionAttribute;
-import com.lmlasmo.gioscito.core.schema.model.CollectionSchema;
-import com.lmlasmo.gioscito.core.schema.model.FieldType;
-import com.lmlasmo.gioscito.core.schema.model.FullSchema;
 import com.lmlasmo.gioscito.core.schema.ArrayType;
+import com.lmlasmo.gioscito.core.schema.CollectionAttribute;
+import com.lmlasmo.gioscito.core.schema.CollectionSchema;
+import com.lmlasmo.gioscito.core.schema.FieldType;
+import com.lmlasmo.gioscito.core.schema.FullSchema;
 import com.lmlasmo.gioscito.schema.property.CascadeDeleteProperty;
 import com.lmlasmo.gioscito.schema.type.CollectionReferenceType;
 import com.lmlasmo.gioscito.schema.type.CollectionReferenceType.References;

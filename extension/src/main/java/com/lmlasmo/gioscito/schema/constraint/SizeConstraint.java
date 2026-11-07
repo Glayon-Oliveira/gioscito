@@ -1,6 +1,6 @@
 package com.lmlasmo.gioscito.schema.constraint;
 
-import com.lmlasmo.gioscito.core.schema.model.FieldConstraint;
+import com.lmlasmo.gioscito.core.schema.FieldConstraint;
 
 import lombok.Getter;
 

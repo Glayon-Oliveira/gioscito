@@ -7,10 +7,10 @@ import java.util.function.Predicate;
 
 import org.junit.jupiter.api.Test;
 
-import com.lmlasmo.gioscito.core.schema.model.FieldSchema;
-import com.lmlasmo.gioscito.core.schema.model.FieldType;
-import com.lmlasmo.gioscito.core.schema.model.FullSchema;
 import com.lmlasmo.gioscito.core.schema.ArrayType;
+import com.lmlasmo.gioscito.core.schema.FieldSchema;
+import com.lmlasmo.gioscito.core.schema.FieldType;
+import com.lmlasmo.gioscito.core.schema.FullSchema;
 import com.lmlasmo.gioscito.schema.type.BooleanType;
 import com.lmlasmo.gioscito.schema.type.DateTimeType;
 import com.lmlasmo.gioscito.schema.type.DateType;

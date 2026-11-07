@@ -7,12 +7,12 @@ import java.util.Map.Entry;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import com.lmlasmo.gioscito.core.flow.ReactiveSingler;
+import com.lmlasmo.gioscito.core.flow.ReactiveSingler.SinglerContextBuilder;
 import com.lmlasmo.gioscito.core.flow.crud.interceptor.InputInterceptor;
 import com.lmlasmo.gioscito.core.flow.data.CRUDRepository;
 import com.lmlasmo.gioscito.core.flow.data.PsCriteria;
 import com.lmlasmo.gioscito.core.flow.data.PsQuery;
-import com.lmlasmo.gioscito.core.flow.publisher.ReactiveSingler;
-import com.lmlasmo.gioscito.core.flow.publisher.ReactiveSingler.SinglerContextBuilder;
 import com.lmlasmo.gioscito.schema.property.CascadeDeleteProperty;
 import com.lmlasmo.gioscito.schema.type.CollectionReferenceType.References;
 

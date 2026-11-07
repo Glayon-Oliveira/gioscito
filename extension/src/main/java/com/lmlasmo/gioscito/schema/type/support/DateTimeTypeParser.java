@@ -2,9 +2,9 @@ package com.lmlasmo.gioscito.schema.type.support;
 
 import java.util.Arrays;
 
+import com.lmlasmo.gioscito.core.schema.FieldType;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldTypeParser;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldTypeParserResult;
-import com.lmlasmo.gioscito.core.schema.model.FieldType;
 import com.lmlasmo.gioscito.schema.type.DateTimeType;
 import com.lmlasmo.gioscito.schema.type.DateTimeType.DateTimeMode;
 import com.lmlasmo.gioscito.schema.util.ResultErrorHelper;

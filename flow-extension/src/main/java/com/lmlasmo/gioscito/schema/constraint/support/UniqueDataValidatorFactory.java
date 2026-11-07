@@ -1,5 +1,6 @@
 package com.lmlasmo.gioscito.schema.constraint.support;
 
+import com.lmlasmo.gioscito.core.flow.ReactiveSingler.SinglerContextBuilder;
 import com.lmlasmo.gioscito.core.flow.data.CRUDRepository;
 import com.lmlasmo.gioscito.core.flow.data.PsCriteria;
 import com.lmlasmo.gioscito.core.flow.data.PsQuery;
@@ -7,8 +8,7 @@ import com.lmlasmo.gioscito.core.flow.data.validation.DataValidationResult;
 import com.lmlasmo.gioscito.core.flow.data.validation.FieldDataValidationError;
 import com.lmlasmo.gioscito.core.flow.data.validation.FieldDataValidator;
 import com.lmlasmo.gioscito.core.flow.data.validation.FieldDataValidatorFactory;
-import com.lmlasmo.gioscito.core.flow.publisher.ReactiveSingler.SinglerContextBuilder;
-import com.lmlasmo.gioscito.core.schema.model.FieldSchema;
+import com.lmlasmo.gioscito.core.schema.FieldSchema;
 import com.lmlasmo.gioscito.schema.constraint.UniqueConstraint;
 import com.lmlasmo.gioscito.schema.util.ExtractHelper;
 

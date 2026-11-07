@@ -6,7 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.lmlasmo.gioscito.core.content.Content;
+import com.lmlasmo.gioscito.core.flow.content.Content;
 
 import lombok.AccessLevel;
 import lombok.Getter;

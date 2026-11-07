@@ -5,12 +5,12 @@ import java.time.OffsetTime;
 import java.time.format.DateTimeParseException;
 import java.time.temporal.Temporal;
 
-import com.lmlasmo.gioscito.core.content.compiler.factory.FieldContentParserFactory;
-import com.lmlasmo.gioscito.core.content.model.FieldContentParser;
-import com.lmlasmo.gioscito.core.content.model.ParserError;
-import com.lmlasmo.gioscito.core.content.model.ParserResult;
-import com.lmlasmo.gioscito.core.schema.model.FieldSchema;
-import com.lmlasmo.gioscito.core.schema.model.FieldType;
+import com.lmlasmo.gioscito.core.flow.content.FieldContentParser;
+import com.lmlasmo.gioscito.core.flow.content.ParserError;
+import com.lmlasmo.gioscito.core.flow.content.ParserResult;
+import com.lmlasmo.gioscito.core.flow.content.compiler.factory.FieldContentParserFactory;
+import com.lmlasmo.gioscito.core.schema.FieldSchema;
+import com.lmlasmo.gioscito.core.schema.FieldType;
 import com.lmlasmo.gioscito.schema.type.TimeType;
 
 public class TimeContentParserFactory implements FieldContentParserFactory {

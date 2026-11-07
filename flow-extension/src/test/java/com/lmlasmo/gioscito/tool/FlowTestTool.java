@@ -21,7 +21,7 @@ import com.lmlasmo.gioscito.core.flow.registration.DataValidatorRegistration;
 import com.lmlasmo.gioscito.core.flow.registration.FilterRegistration;
 import com.lmlasmo.gioscito.core.flow.registration.HookRegistration;
 import com.lmlasmo.gioscito.core.flow.registration.InterceptorRegistration;
-import com.lmlasmo.gioscito.core.schema.model.FullSchema;
+import com.lmlasmo.gioscito.core.schema.FullSchema;
 import com.lmlasmo.gioscito.core.util.AbstractRegistration;
 import com.lmlasmo.gioscito.core.util.Registration;
 import com.lmlasmo.gioscito.data.InMemoryCRUDRepository;

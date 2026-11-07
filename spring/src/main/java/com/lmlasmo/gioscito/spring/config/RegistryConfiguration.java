@@ -5,10 +5,10 @@ import java.util.Collection;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import com.lmlasmo.gioscito.core.content.compiler.factory.AttributeContentFactoryRegistry;
-import com.lmlasmo.gioscito.core.content.compiler.factory.FieldContentParserFactoryRegistry;
-import com.lmlasmo.gioscito.core.content.compiler.factory.FieldContentTransformerFactoryRegistry;
-import com.lmlasmo.gioscito.core.content.compiler.factory.FieldContentValidatorFactoryRegistry;
+import com.lmlasmo.gioscito.core.flow.content.compiler.factory.AttributeContentFactoryRegistry;
+import com.lmlasmo.gioscito.core.flow.content.compiler.factory.FieldContentParserFactoryRegistry;
+import com.lmlasmo.gioscito.core.flow.content.compiler.factory.FieldContentTransformerFactoryRegistry;
+import com.lmlasmo.gioscito.core.flow.content.compiler.factory.FieldContentValidatorFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.crud.hook.HookFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.crud.interceptor.InterceptorFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.data.validation.DataValidatorFactoryRegistry;

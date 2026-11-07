@@ -1,0 +1,20 @@
+package com.lmlasmo.gioscito.core.schema;
+
+import java.util.Set;
+
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
+import lombok.ToString;
+
+@ToString
+@EqualsAndHashCode
+@Getter
+@RequiredArgsConstructor
+public class StructSchema {
+	
+	@NonNull private String name;
+	@NonNull private Set<FieldSchema> fields;
+	
+}

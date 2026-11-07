@@ -2,7 +2,7 @@ package com.lmlasmo.gioscito.schema.property.defaultoption;
 
 import java.util.function.UnaryOperator;
 
-import com.lmlasmo.gioscito.core.schema.model.FieldSchema;
+import com.lmlasmo.gioscito.core.schema.FieldSchema;
 
 public interface DefaultPropertyOption {
 

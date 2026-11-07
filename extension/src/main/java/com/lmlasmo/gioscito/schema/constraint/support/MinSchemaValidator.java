@@ -4,11 +4,11 @@ import static com.lmlasmo.gioscito.schema.constraint.support.NumberConstraintHel
 
 import java.math.BigDecimal;
 
+import com.lmlasmo.gioscito.core.schema.FieldSchema;
+import com.lmlasmo.gioscito.core.schema.FullSchema;
 import com.lmlasmo.gioscito.core.schema.compiler.postprocess.ComponentValidationError;
 import com.lmlasmo.gioscito.core.schema.compiler.postprocess.ComponentValidationResult;
 import com.lmlasmo.gioscito.core.schema.compiler.postprocess.FieldSchemaValidator;
-import com.lmlasmo.gioscito.core.schema.model.FieldSchema;
-import com.lmlasmo.gioscito.core.schema.model.FullSchema;
 import com.lmlasmo.gioscito.schema.constraint.MaxConstraint;
 import com.lmlasmo.gioscito.schema.constraint.MinConstraint;
 

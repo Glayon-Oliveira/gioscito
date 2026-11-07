@@ -1,6 +1,6 @@
 package com.lmlasmo.gioscito.schema.type;
 
-import com.lmlasmo.gioscito.core.schema.model.FieldType;
+import com.lmlasmo.gioscito.core.schema.FieldType;
 
 import lombok.EqualsAndHashCode;
 import lombok.Getter;

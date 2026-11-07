@@ -2,7 +2,7 @@ package com.lmlasmo.gioscito.schema.type;
 
 import java.util.Set;
 
-import com.lmlasmo.gioscito.core.schema.model.FieldType;
+import com.lmlasmo.gioscito.core.schema.FieldType;
 
 import lombok.Getter;
 import lombok.NonNull;

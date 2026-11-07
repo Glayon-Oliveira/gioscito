@@ -2,7 +2,7 @@ package com.lmlasmo.gioscito.schema.constraint;
 
 import java.time.temporal.Temporal;
 
-import com.lmlasmo.gioscito.core.schema.model.FieldConstraint;
+import com.lmlasmo.gioscito.core.schema.FieldConstraint;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

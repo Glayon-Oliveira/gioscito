@@ -1,13 +1,13 @@
 package com.lmlasmo.gioscito.schema.type.support;
 
+import com.lmlasmo.gioscito.core.flow.ReactiveSingler;
+import com.lmlasmo.gioscito.core.flow.ReactiveSingler.SinglerContextBuilder;
 import com.lmlasmo.gioscito.core.flow.data.CRUDRepository;
 import com.lmlasmo.gioscito.core.flow.data.PsCriteria;
 import com.lmlasmo.gioscito.core.flow.data.PsQuery;
 import com.lmlasmo.gioscito.core.flow.data.validation.DataValidationResult;
 import com.lmlasmo.gioscito.core.flow.data.validation.FieldDataValidationError;
 import com.lmlasmo.gioscito.core.flow.data.validation.FieldDataValidator;
-import com.lmlasmo.gioscito.core.flow.publisher.ReactiveSingler;
-import com.lmlasmo.gioscito.core.flow.publisher.ReactiveSingler.SinglerContextBuilder;
 
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;

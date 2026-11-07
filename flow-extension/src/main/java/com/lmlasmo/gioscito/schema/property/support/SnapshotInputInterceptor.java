@@ -14,7 +14,9 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import com.lmlasmo.gioscito.core.content.Content;
+import com.lmlasmo.gioscito.core.flow.ReactiveSingler;
+import com.lmlasmo.gioscito.core.flow.ReactiveSingler.SinglerContextBuilder;
+import com.lmlasmo.gioscito.core.flow.content.Content;
 import com.lmlasmo.gioscito.core.flow.crud.interceptor.InputInterceptor;
 import com.lmlasmo.gioscito.core.flow.crud.update.AppendSetterElement;
 import com.lmlasmo.gioscito.core.flow.crud.update.ArraySetterElement;
@@ -32,8 +34,6 @@ import com.lmlasmo.gioscito.core.flow.crud.update.SetterUpdateContent.KeyOptions
 import com.lmlasmo.gioscito.core.flow.data.CRUDRepository;
 import com.lmlasmo.gioscito.core.flow.data.PsCriteria;
 import com.lmlasmo.gioscito.core.flow.data.PsQuery;
-import com.lmlasmo.gioscito.core.flow.publisher.ReactiveSingler;
-import com.lmlasmo.gioscito.core.flow.publisher.ReactiveSingler.SinglerContextBuilder;
 import com.lmlasmo.gioscito.schema.property.SnapshotProperty.AliasPair;
 import com.lmlasmo.gioscito.schema.property.support.SnapshotInputInterceptorFactory.FieldReference;
 import com.lmlasmo.gioscito.util.ContentHelper;

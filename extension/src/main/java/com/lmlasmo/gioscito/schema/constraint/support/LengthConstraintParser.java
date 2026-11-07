@@ -3,11 +3,11 @@ package com.lmlasmo.gioscito.schema.constraint.support;
 import java.util.Map;
 import java.util.Set;
 
+import com.lmlasmo.gioscito.core.schema.ArrayType;
+import com.lmlasmo.gioscito.core.schema.FieldConstraint;
+import com.lmlasmo.gioscito.core.schema.FieldType;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldConstraintParser;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldConstraintParserResult;
-import com.lmlasmo.gioscito.core.schema.model.FieldConstraint;
-import com.lmlasmo.gioscito.core.schema.model.FieldType;
-import com.lmlasmo.gioscito.core.schema.ArrayType;
 import com.lmlasmo.gioscito.schema.constraint.LengthConstraint;
 import com.lmlasmo.gioscito.schema.util.ResultErrorHelper;
 

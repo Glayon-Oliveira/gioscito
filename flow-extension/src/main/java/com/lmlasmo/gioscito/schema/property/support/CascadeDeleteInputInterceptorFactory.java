@@ -4,7 +4,7 @@ import com.lmlasmo.gioscito.core.flow.crud.CRUDOperationType;
 import com.lmlasmo.gioscito.core.flow.crud.interceptor.InputInterceptor;
 import com.lmlasmo.gioscito.core.flow.crud.interceptor.InputInterceptorFactory;
 import com.lmlasmo.gioscito.core.flow.data.CRUDRepository;
-import com.lmlasmo.gioscito.core.schema.model.CollectionSchema;
+import com.lmlasmo.gioscito.core.schema.CollectionSchema;
 import com.lmlasmo.gioscito.schema.type.CollectionReferenceType.References;
 
 import lombok.NonNull;

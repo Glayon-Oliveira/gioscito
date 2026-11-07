@@ -19,11 +19,11 @@ import java.util.stream.StreamSupport;
 
 import com.lmlasmo.gioscito.core.flow.InputMetadata;
 import com.lmlasmo.gioscito.core.flow.OutputMetadata;
-import com.lmlasmo.gioscito.core.flow.publisher.ReactiveContext;
-import com.lmlasmo.gioscito.core.flow.publisher.ReactiveContext.UnmodifiableReactiveContext;
-import com.lmlasmo.gioscito.core.flow.publisher.ReactiveSingler;
-import com.lmlasmo.gioscito.core.flow.publisher.ReactiveSingler.SinglerContextBuilder;
-import com.lmlasmo.gioscito.core.flow.publisher.ReactiveStream;
+import com.lmlasmo.gioscito.core.flow.ReactiveContext;
+import com.lmlasmo.gioscito.core.flow.ReactiveSingler;
+import com.lmlasmo.gioscito.core.flow.ReactiveStream;
+import com.lmlasmo.gioscito.core.flow.ReactiveContext.UnmodifiableReactiveContext;
+import com.lmlasmo.gioscito.core.flow.ReactiveSingler.SinglerContextBuilder;
 import com.lmlasmo.gioscito.util.ParametizedType;
 
 import lombok.Getter;

@@ -3,8 +3,8 @@ package com.lmlasmo.gioscito.registration;
 import java.util.Set;
 
 import com.google.auto.service.AutoService;
-import com.lmlasmo.gioscito.core.content.compiler.factory.FieldContentValidatorFactoryRegistry;
-import com.lmlasmo.gioscito.core.content.compiler.registration.FieldContentValidatorRegistration;
+import com.lmlasmo.gioscito.core.flow.content.compiler.factory.FieldContentValidatorFactoryRegistry;
+import com.lmlasmo.gioscito.core.flow.content.compiler.registration.FieldContentValidatorRegistration;
 import com.lmlasmo.gioscito.core.flow.data.CRUDRepository;
 import com.lmlasmo.gioscito.core.flow.data.validation.DataValidatorFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.registration.DataValidatorRegistration;

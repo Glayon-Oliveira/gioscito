@@ -6,11 +6,11 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import com.lmlasmo.gioscito.core.schema.FieldProperty;
+import com.lmlasmo.gioscito.core.schema.FieldType;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.ComponentParserError;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldPropertyParser;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldPropertyParserResult;
-import com.lmlasmo.gioscito.core.schema.model.FieldProperty;
-import com.lmlasmo.gioscito.core.schema.model.FieldType;
 import com.lmlasmo.gioscito.schema.property.SnapshotProperty;
 import com.lmlasmo.gioscito.schema.property.SnapshotProperty.AliasPair;
 import com.lmlasmo.gioscito.schema.type.CollectionReferenceType;

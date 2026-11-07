@@ -58,7 +58,7 @@
     	
     	<dependency>
 			<groupId>com.lmlasmo.gioscito</groupId>
-        	<artifactId>gioscito-core-flow</artifactId>
+        	<artifactId>gioscito-core</artifactId>
         	<version>0.0.1-SNAPSHOT</version>
 		</dependency>
 		<dependency>

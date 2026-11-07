@@ -5,17 +5,17 @@ import java.util.Set;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import com.lmlasmo.gioscito.core.content.CollectionContentProcessorMap;
-import com.lmlasmo.gioscito.core.content.compiler.CollectionContentProcessorGenerator;
-import com.lmlasmo.gioscito.core.content.compiler.CollectionContentProcessorGeneratorBuilder;
-import com.lmlasmo.gioscito.core.content.compiler.factory.AttributeContentFactoryRegistry;
-import com.lmlasmo.gioscito.core.content.compiler.factory.FieldContentParserFactoryRegistry;
-import com.lmlasmo.gioscito.core.content.compiler.factory.FieldContentTransformerFactoryRegistry;
-import com.lmlasmo.gioscito.core.content.compiler.factory.FieldContentValidatorFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.CollectionOperationExecutorMap;
 import com.lmlasmo.gioscito.core.flow.CollectionOperationExecutorMapBuilder;
 import com.lmlasmo.gioscito.core.flow.CollectionOperationHandlerAssembler;
 import com.lmlasmo.gioscito.core.flow.CollectionOperationHandlerAssemblerBuilder;
+import com.lmlasmo.gioscito.core.flow.content.CollectionContentProcessorMap;
+import com.lmlasmo.gioscito.core.flow.content.compiler.CollectionContentProcessorGenerator;
+import com.lmlasmo.gioscito.core.flow.content.compiler.CollectionContentProcessorGeneratorBuilder;
+import com.lmlasmo.gioscito.core.flow.content.compiler.factory.AttributeContentFactoryRegistry;
+import com.lmlasmo.gioscito.core.flow.content.compiler.factory.FieldContentParserFactoryRegistry;
+import com.lmlasmo.gioscito.core.flow.content.compiler.factory.FieldContentTransformerFactoryRegistry;
+import com.lmlasmo.gioscito.core.flow.content.compiler.factory.FieldContentValidatorFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.crud.hook.HookFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.crud.interceptor.InterceptorFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.data.CRUDRepository;
@@ -25,8 +25,8 @@ import com.lmlasmo.gioscito.core.flow.data.validation.CollectionDataValidatorAss
 import com.lmlasmo.gioscito.core.flow.data.validation.CollectionDataValidatorAssemblerBuilder;
 import com.lmlasmo.gioscito.core.flow.data.validation.DataValidatorFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.filter.FilterFactoryRegistry;
-import com.lmlasmo.gioscito.core.schema.model.FullSchema;
-import com.lmlasmo.gioscito.core.system.SystemField;
+import com.lmlasmo.gioscito.core.schema.FullSchema;
+import com.lmlasmo.gioscito.core.schema.SystemField;
 
 import lombok.AllArgsConstructor;
 

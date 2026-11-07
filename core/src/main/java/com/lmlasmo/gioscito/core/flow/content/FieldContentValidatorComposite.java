@@ -1,0 +1,30 @@
+package com.lmlasmo.gioscito.core.flow.content;
+
+import java.util.Set;
+
+import lombok.Getter;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
+
+@Getter
+@RequiredArgsConstructor
+public class FieldContentValidatorComposite {
+
+	@NonNull private String name;
+	
+	@NonNull private Set<FieldPropertyContentValidator> propertyValidators;
+	@NonNull private Set<FieldConstraintContentValidator> constraintValidators;
+	
+	public FieldValidationResult validateProperties(Object value) {
+		return propertyValidators.stream()
+				.map(v -> v.validate(value))
+				.reduce(FieldValidationResult.ok(), FieldValidationResult::merge);
+	}
+	
+	public FieldValidationResult validateConstraints(Object value) {
+		return constraintValidators.stream()
+				.map(v -> v.validate(value))
+				.reduce(FieldValidationResult.ok(), FieldValidationResult::merge);
+	}
+	
+}

@@ -15,10 +15,10 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import com.lmlasmo.gioscito.core.content.CollectionContentParserException;
-import com.lmlasmo.gioscito.core.content.CollectionContentValidationException;
-import com.lmlasmo.gioscito.core.content.model.ParserError;
-import com.lmlasmo.gioscito.core.flow.crud.content.UnknownFieldsException;
+import com.lmlasmo.gioscito.core.flow.content.CollectionContentParserException;
+import com.lmlasmo.gioscito.core.flow.content.CollectionContentValidationException;
+import com.lmlasmo.gioscito.core.flow.content.ParserError;
+import com.lmlasmo.gioscito.core.flow.content.UnknownFieldsException;
 import com.lmlasmo.gioscito.core.flow.crud.update.NestedArrayOperationException;
 import com.lmlasmo.gioscito.core.flow.data.validation.DataValidationException;
 

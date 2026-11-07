@@ -3,11 +3,11 @@ package com.lmlasmo.gioscito.schema.type.support;
 import java.util.Map;
 import java.util.Map.Entry;
 
-import com.lmlasmo.gioscito.core.content.Content;
+import com.lmlasmo.gioscito.core.flow.ReactiveSingler;
+import com.lmlasmo.gioscito.core.flow.ReactiveSingler.SinglerContextBuilder;
+import com.lmlasmo.gioscito.core.flow.content.Content;
 import com.lmlasmo.gioscito.core.flow.crud.interceptor.InputInterceptor;
 import com.lmlasmo.gioscito.core.flow.data.CRUDRepository;
-import com.lmlasmo.gioscito.core.flow.publisher.ReactiveSingler;
-import com.lmlasmo.gioscito.core.flow.publisher.ReactiveSingler.SinglerContextBuilder;
 
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;

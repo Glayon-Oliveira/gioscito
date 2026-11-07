@@ -3,11 +3,11 @@ package com.lmlasmo.gioscito.schema.property.support;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
+import com.lmlasmo.gioscito.core.flow.ReactiveSingler;
+import com.lmlasmo.gioscito.core.flow.ReactiveSingler.SinglerContextBuilder;
 import com.lmlasmo.gioscito.core.flow.crud.interceptor.InputInterceptor;
 import com.lmlasmo.gioscito.core.flow.crud.update.SetterUpdateContent.KeyOptions;
 import com.lmlasmo.gioscito.core.flow.crud.update.UpdateContent;
-import com.lmlasmo.gioscito.core.flow.publisher.ReactiveSingler;
-import com.lmlasmo.gioscito.core.flow.publisher.ReactiveSingler.SinglerContextBuilder;
 
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;

@@ -2,7 +2,7 @@ package com.lmlasmo.gioscito.schema.property;
 
 import java.util.Set;
 
-import com.lmlasmo.gioscito.core.schema.model.FieldProperty;
+import com.lmlasmo.gioscito.core.schema.FieldProperty;
 
 import lombok.EqualsAndHashCode;
 import lombok.Getter;

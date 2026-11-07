@@ -2,7 +2,7 @@ package com.lmlasmo.gioscito.spring.data;
 
 import org.springframework.stereotype.Component;
 
-import com.lmlasmo.gioscito.core.system.SystemField;
+import com.lmlasmo.gioscito.core.schema.SystemField;
 
 import lombok.Getter;
 

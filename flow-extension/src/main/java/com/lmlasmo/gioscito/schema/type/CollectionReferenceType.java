@@ -2,8 +2,8 @@ package com.lmlasmo.gioscito.schema.type;
 
 import java.util.Map;
 
-import com.lmlasmo.gioscito.core.schema.model.CollectionAttribute;
-import com.lmlasmo.gioscito.core.schema.model.FieldType;
+import com.lmlasmo.gioscito.core.schema.CollectionAttribute;
+import com.lmlasmo.gioscito.core.schema.FieldType;
 import com.lmlasmo.gioscito.schema.property.CascadeDeleteProperty;
 
 import lombok.Getter;

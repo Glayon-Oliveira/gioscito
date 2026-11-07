@@ -9,8 +9,8 @@ import java.time.format.DateTimeParseException;
 import java.time.temporal.Temporal;
 import java.util.function.Function;
 
+import com.lmlasmo.gioscito.core.schema.FieldConstraint;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldConstraintParserResult;
-import com.lmlasmo.gioscito.core.schema.model.FieldConstraint;
 import com.lmlasmo.gioscito.schema.util.ResultErrorHelper;
 
 public interface TemporalConstraintHelper {

@@ -1,8 +1,8 @@
 package com.lmlasmo.gioscito.schema.type.support;
 
+import com.lmlasmo.gioscito.core.schema.FieldType;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldTypeParser;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldTypeParserResult;
-import com.lmlasmo.gioscito.core.schema.model.FieldType;
 import com.lmlasmo.gioscito.schema.type.TimeZoneType;
 
 public class TimeZoneTypeParser implements FieldTypeParser {

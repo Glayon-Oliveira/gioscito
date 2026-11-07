@@ -3,7 +3,7 @@ package com.lmlasmo.gioscito.spring.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import com.lmlasmo.gioscito.core.content.Content;
+import com.lmlasmo.gioscito.core.flow.content.Content;
 import com.lmlasmo.gioscito.core.flow.crud.update.SetterElement;
 import com.lmlasmo.gioscito.core.flow.crud.update.UnsetterElement;
 import com.lmlasmo.gioscito.core.flow.crud.update.UpdateContent;

@@ -7,8 +7,8 @@ import java.util.function.Predicate;
 
 import org.junit.jupiter.api.Test;
 
-import com.lmlasmo.gioscito.core.schema.model.FieldConstraint;
-import com.lmlasmo.gioscito.core.schema.model.FullSchema;
+import com.lmlasmo.gioscito.core.schema.FieldConstraint;
+import com.lmlasmo.gioscito.core.schema.FullSchema;
 import com.lmlasmo.gioscito.schema.constraint.FutureConstraint;
 import com.lmlasmo.gioscito.schema.constraint.LengthConstraint;
 import com.lmlasmo.gioscito.schema.constraint.MaxConstraint;

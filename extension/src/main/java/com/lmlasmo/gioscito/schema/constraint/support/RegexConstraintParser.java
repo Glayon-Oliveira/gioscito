@@ -5,11 +5,11 @@ import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
+import com.lmlasmo.gioscito.core.schema.FieldConstraint;
+import com.lmlasmo.gioscito.core.schema.FieldType;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.ComponentParserError;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldConstraintParser;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldConstraintParserResult;
-import com.lmlasmo.gioscito.core.schema.model.FieldConstraint;
-import com.lmlasmo.gioscito.core.schema.model.FieldType;
 import com.lmlasmo.gioscito.schema.constraint.RegexConstraint;
 import com.lmlasmo.gioscito.schema.type.StringType;
 import com.lmlasmo.gioscito.schema.util.ResultErrorHelper;

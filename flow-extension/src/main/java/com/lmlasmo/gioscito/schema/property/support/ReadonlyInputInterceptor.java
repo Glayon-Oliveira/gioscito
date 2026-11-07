@@ -9,8 +9,8 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import com.lmlasmo.gioscito.core.content.Content;
-import com.lmlasmo.gioscito.core.flow.crud.content.PreContentProcessing;
+import com.lmlasmo.gioscito.core.flow.ReactiveSingler;
+import com.lmlasmo.gioscito.core.flow.content.Content;
 import com.lmlasmo.gioscito.core.flow.crud.interceptor.InputInterceptor;
 import com.lmlasmo.gioscito.core.flow.crud.update.AppendSetterElement;
 import com.lmlasmo.gioscito.core.flow.crud.update.ArraySetterElement;
@@ -20,10 +20,10 @@ import com.lmlasmo.gioscito.core.flow.crud.update.PrimarySetterElement;
 import com.lmlasmo.gioscito.core.flow.crud.update.SetterElement;
 import com.lmlasmo.gioscito.core.flow.crud.update.SetterUpdateContent;
 import com.lmlasmo.gioscito.core.flow.crud.update.SetterUpdateContent.KeyOptions;
+import com.lmlasmo.gioscito.core.util.PreContentProcessing;
 import com.lmlasmo.gioscito.core.flow.crud.update.SuperSetterElement;
 import com.lmlasmo.gioscito.core.flow.crud.update.UpdateContent;
 import com.lmlasmo.gioscito.core.flow.crud.update.ValueSetterElement;
-import com.lmlasmo.gioscito.core.flow.publisher.ReactiveSingler;
 import com.lmlasmo.gioscito.schema.property.ReadonlyProperty.OnUpdateOperation;
 import com.lmlasmo.gioscito.util.ContentHelper;
 

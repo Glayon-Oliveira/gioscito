@@ -5,10 +5,10 @@ import static com.lmlasmo.gioscito.schema.constraint.support.NumberConstraintHel
 import java.math.BigDecimal;
 import java.util.Set;
 
+import com.lmlasmo.gioscito.core.schema.FieldConstraint;
+import com.lmlasmo.gioscito.core.schema.FieldType;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldConstraintParser;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldConstraintParserResult;
-import com.lmlasmo.gioscito.core.schema.model.FieldConstraint;
-import com.lmlasmo.gioscito.core.schema.model.FieldType;
 import com.lmlasmo.gioscito.schema.constraint.MaxConstraint;
 import com.lmlasmo.gioscito.schema.type.DecimalType;
 import com.lmlasmo.gioscito.schema.type.IntegerType;

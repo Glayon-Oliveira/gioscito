@@ -2,9 +2,9 @@ package com.lmlasmo.gioscito.schema.util;
 
 import java.util.Optional;
 
-import com.lmlasmo.gioscito.core.schema.model.FieldConstraint;
-import com.lmlasmo.gioscito.core.schema.model.FieldProperty;
-import com.lmlasmo.gioscito.core.schema.model.FieldSchema;
+import com.lmlasmo.gioscito.core.schema.FieldConstraint;
+import com.lmlasmo.gioscito.core.schema.FieldProperty;
+import com.lmlasmo.gioscito.core.schema.FieldSchema;
 
 public interface ExtractHelper {
 	

@@ -9,6 +9,7 @@ import java.util.Random;
 import java.util.ServiceLoader;
 import java.util.Set;
 
+import com.lmlasmo.gioscito.core.schema.FullSchema;
 import com.lmlasmo.gioscito.core.schema.compiler.SchemaGenerator;
 import com.lmlasmo.gioscito.core.schema.compiler.SchemaGeneratorBuilder;
 import com.lmlasmo.gioscito.core.schema.compiler.SchemaLoader;
@@ -20,7 +21,6 @@ import com.lmlasmo.gioscito.core.schema.compiler.registration.ComponentTransform
 import com.lmlasmo.gioscito.core.schema.compiler.registration.ComponentValidatorRegistration;
 import com.lmlasmo.gioscito.core.schema.compiler.registration.FieldParserRegistration;
 import com.lmlasmo.gioscito.core.schema.compiler.registration.ResourceComponentParserRegistration;
-import com.lmlasmo.gioscito.core.schema.model.FullSchema;
 import com.lmlasmo.gioscito.core.util.AbstractRegistration;
 import com.lmlasmo.gioscito.core.util.Registration;
 import com.lmlasmo.gioscito.schema.compiler.YAMLSchemaLoader;

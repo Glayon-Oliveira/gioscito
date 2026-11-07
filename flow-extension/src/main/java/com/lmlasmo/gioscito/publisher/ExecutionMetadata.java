@@ -4,7 +4,7 @@ import java.util.Map;
 
 import com.lmlasmo.gioscito.core.flow.InputMetadata;
 import com.lmlasmo.gioscito.core.flow.OutputMetadata;
-import com.lmlasmo.gioscito.core.flow.publisher.ReactiveContext;
+import com.lmlasmo.gioscito.core.flow.ReactiveContext;
 import com.lmlasmo.gioscito.util.ParametizedType;
 
 import lombok.AllArgsConstructor;

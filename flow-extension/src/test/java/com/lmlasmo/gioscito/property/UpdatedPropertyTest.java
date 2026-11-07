@@ -14,16 +14,16 @@ import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.TestInstance.Lifecycle;
 
 import com.lmlasmo.gioscito.AbstractFlowTest;
-import com.lmlasmo.gioscito.core.content.Content;
-import com.lmlasmo.gioscito.core.content.model.FieldValidationError;
 import com.lmlasmo.gioscito.core.flow.CollectionOperationExecutorMap;
+import com.lmlasmo.gioscito.core.flow.content.Content;
+import com.lmlasmo.gioscito.core.flow.content.FieldValidationError;
 import com.lmlasmo.gioscito.core.flow.crud.update.AppendSetterElement;
 import com.lmlasmo.gioscito.core.flow.crud.update.IndexSetterElement;
 import com.lmlasmo.gioscito.core.flow.crud.update.MapSetterElement;
 import com.lmlasmo.gioscito.core.flow.crud.update.SetterUpdateContent;
 import com.lmlasmo.gioscito.core.flow.crud.update.UpdateContent;
 import com.lmlasmo.gioscito.core.flow.crud.update.ValueSetterElement;
-import com.lmlasmo.gioscito.core.schema.model.FullSchema;
+import com.lmlasmo.gioscito.core.schema.FullSchema;
 import com.lmlasmo.gioscito.schema.property.support.UpdateNotAllowedException;
 import com.lmlasmo.gioscito.tool.FlowExecutionTestTool;
 

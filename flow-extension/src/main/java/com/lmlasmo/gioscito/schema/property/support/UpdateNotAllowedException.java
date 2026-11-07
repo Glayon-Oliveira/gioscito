@@ -4,9 +4,9 @@ import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
-import com.lmlasmo.gioscito.core.content.CollectionContentValidationException;
-import com.lmlasmo.gioscito.core.content.model.FieldValidationError;
-import com.lmlasmo.gioscito.core.content.model.FieldValidationResult;
+import com.lmlasmo.gioscito.core.flow.content.CollectionContentValidationException;
+import com.lmlasmo.gioscito.core.flow.content.FieldValidationError;
+import com.lmlasmo.gioscito.core.flow.content.FieldValidationResult;
 
 public class UpdateNotAllowedException extends CollectionContentValidationException {
 

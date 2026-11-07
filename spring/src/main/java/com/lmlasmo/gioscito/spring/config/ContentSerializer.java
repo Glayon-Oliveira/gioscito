@@ -1,6 +1,6 @@
 package com.lmlasmo.gioscito.spring.config;
 
-import com.lmlasmo.gioscito.core.content.Content;
+import com.lmlasmo.gioscito.core.flow.content.Content;
 
 import tools.jackson.core.JsonGenerator;
 import tools.jackson.databind.SerializationContext;

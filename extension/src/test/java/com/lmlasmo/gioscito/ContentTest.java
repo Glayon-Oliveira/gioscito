@@ -7,9 +7,9 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
-import com.lmlasmo.gioscito.core.content.CollectionContentProcessorMap;
-import com.lmlasmo.gioscito.core.schema.model.CollectionSchema;
-import com.lmlasmo.gioscito.core.schema.model.FullSchema;
+import com.lmlasmo.gioscito.core.flow.content.CollectionContentProcessorMap;
+import com.lmlasmo.gioscito.core.schema.CollectionSchema;
+import com.lmlasmo.gioscito.core.schema.FullSchema;
 import com.lmlasmo.gioscito.tool.ContentProcessorTestTool;
 import com.lmlasmo.gioscito.tool.ContentTestTool;
 import com.lmlasmo.gioscito.tool.SchemaTestTool;

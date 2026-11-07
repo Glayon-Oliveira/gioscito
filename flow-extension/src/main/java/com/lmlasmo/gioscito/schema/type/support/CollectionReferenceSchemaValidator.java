@@ -2,12 +2,12 @@ package com.lmlasmo.gioscito.schema.type.support;
 
 import java.util.Set;
 
+import com.lmlasmo.gioscito.core.schema.FieldSchema;
+import com.lmlasmo.gioscito.core.schema.FullSchema;
+import com.lmlasmo.gioscito.core.schema.StructSchema;
 import com.lmlasmo.gioscito.core.schema.compiler.postprocess.ComponentValidationError;
 import com.lmlasmo.gioscito.core.schema.compiler.postprocess.ComponentValidationResult;
 import com.lmlasmo.gioscito.core.schema.compiler.postprocess.FieldSchemaValidator;
-import com.lmlasmo.gioscito.core.schema.model.FieldSchema;
-import com.lmlasmo.gioscito.core.schema.model.FullSchema;
-import com.lmlasmo.gioscito.core.schema.model.StructSchema;
 import com.lmlasmo.gioscito.schema.type.CollectionReferenceType;
 
 public class CollectionReferenceSchemaValidator implements FieldSchemaValidator {

@@ -10,14 +10,14 @@ import java.util.function.Function;
 import org.junit.jupiter.api.function.Executable;
 import org.opentest4j.AssertionFailedError;
 
-import com.lmlasmo.gioscito.core.content.CollectionContentParserException;
-import com.lmlasmo.gioscito.core.content.CollectionContentProcessorMap;
-import com.lmlasmo.gioscito.core.content.CollectionContentValidationException;
-import com.lmlasmo.gioscito.core.content.Content;
-import com.lmlasmo.gioscito.core.schema.model.CollectionSchema;
-import com.lmlasmo.gioscito.core.schema.model.FieldSchema;
-import com.lmlasmo.gioscito.core.schema.model.FieldType;
-import com.lmlasmo.gioscito.core.schema.model.FullSchema;
+import com.lmlasmo.gioscito.core.flow.content.CollectionContentParserException;
+import com.lmlasmo.gioscito.core.flow.content.CollectionContentProcessorMap;
+import com.lmlasmo.gioscito.core.flow.content.CollectionContentValidationException;
+import com.lmlasmo.gioscito.core.flow.content.Content;
+import com.lmlasmo.gioscito.core.schema.CollectionSchema;
+import com.lmlasmo.gioscito.core.schema.FieldSchema;
+import com.lmlasmo.gioscito.core.schema.FieldType;
+import com.lmlasmo.gioscito.core.schema.FullSchema;
 
 public class ContentProcessorTestTool {
 		

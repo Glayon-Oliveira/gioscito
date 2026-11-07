@@ -2,14 +2,14 @@ package com.lmlasmo.gioscito.schema.util;
 
 import java.util.function.Function;
 
+import com.lmlasmo.gioscito.core.schema.FieldConstraint;
+import com.lmlasmo.gioscito.core.schema.FieldProperty;
+import com.lmlasmo.gioscito.core.schema.FieldType;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.ComponentParserError;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.ComponentParserResult;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldConstraintParserResult;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldPropertyParserResult;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldTypeParserResult;
-import com.lmlasmo.gioscito.core.schema.model.FieldConstraint;
-import com.lmlasmo.gioscito.core.schema.model.FieldProperty;
-import com.lmlasmo.gioscito.core.schema.model.FieldType;
 
 public interface ResultErrorHelper {
 	

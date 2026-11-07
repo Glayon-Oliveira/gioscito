@@ -2,14 +2,14 @@ package com.lmlasmo.gioscito.schema.property.support;
 
 import java.util.List;
 
+import com.lmlasmo.gioscito.core.flow.ReactiveSingler;
+import com.lmlasmo.gioscito.core.flow.ReactiveSingler.SinglerContextBuilder;
 import com.lmlasmo.gioscito.core.flow.crud.hook.OnDelete;
 import com.lmlasmo.gioscito.core.flow.crud.hook.OnDeleteFactory;
 import com.lmlasmo.gioscito.core.flow.data.CRUDRepository;
 import com.lmlasmo.gioscito.core.flow.data.PsCriteria;
 import com.lmlasmo.gioscito.core.flow.data.PsQuery;
-import com.lmlasmo.gioscito.core.flow.publisher.ReactiveSingler;
-import com.lmlasmo.gioscito.core.flow.publisher.ReactiveSingler.SinglerContextBuilder;
-import com.lmlasmo.gioscito.core.schema.model.CollectionSchema;
+import com.lmlasmo.gioscito.core.schema.CollectionSchema;
 import com.lmlasmo.gioscito.schema.type.CollectionReferenceType.References;
 
 import lombok.NonNull;

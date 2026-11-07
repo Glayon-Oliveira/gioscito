@@ -13,12 +13,12 @@ import org.springframework.web.reactive.function.server.RouterFunctions;
 import org.springframework.web.reactive.function.server.ServerRequest;
 import org.springframework.web.reactive.function.server.ServerResponse;
 
-import com.lmlasmo.gioscito.core.content.Content;
 import com.lmlasmo.gioscito.core.flow.CollectionOperationExecutor;
 import com.lmlasmo.gioscito.core.flow.InputMetadata;
+import com.lmlasmo.gioscito.core.flow.ReactiveSingler;
+import com.lmlasmo.gioscito.core.flow.ReactiveStream;
+import com.lmlasmo.gioscito.core.flow.content.Content;
 import com.lmlasmo.gioscito.core.flow.crud.update.UpdateContent;
-import com.lmlasmo.gioscito.core.flow.publisher.ReactiveSingler;
-import com.lmlasmo.gioscito.core.flow.publisher.ReactiveStream;
 import com.lmlasmo.gioscito.spring.publisher.SpringReactiveSingler;
 import com.lmlasmo.gioscito.spring.publisher.SpringReactiveStream;
 

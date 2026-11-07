@@ -8,8 +8,8 @@ import org.springframework.web.reactive.function.server.ServerResponse;
 
 import com.lmlasmo.gioscito.core.flow.CollectionOperationExecutor;
 import com.lmlasmo.gioscito.core.flow.CollectionOperationExecutorMap;
-import com.lmlasmo.gioscito.core.schema.model.CollectionSchema;
-import com.lmlasmo.gioscito.core.schema.model.FullSchema;
+import com.lmlasmo.gioscito.core.schema.CollectionSchema;
+import com.lmlasmo.gioscito.core.schema.FullSchema;
 import com.lmlasmo.gioscito.spring.resources.WebHandler;
 
 import lombok.AllArgsConstructor;

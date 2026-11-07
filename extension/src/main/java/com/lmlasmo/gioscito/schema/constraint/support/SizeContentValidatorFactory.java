@@ -1,11 +1,11 @@
 package com.lmlasmo.gioscito.schema.constraint.support;
 
-import com.lmlasmo.gioscito.core.content.compiler.factory.ConstraintContentValidatorFactory;
-import com.lmlasmo.gioscito.core.content.model.FieldConstraintContentValidator;
-import com.lmlasmo.gioscito.core.content.model.FieldValidationError;
-import com.lmlasmo.gioscito.core.content.model.FieldValidationResult;
-import com.lmlasmo.gioscito.core.schema.model.FieldConstraint;
-import com.lmlasmo.gioscito.core.schema.model.FieldSchema;
+import com.lmlasmo.gioscito.core.flow.content.FieldConstraintContentValidator;
+import com.lmlasmo.gioscito.core.flow.content.FieldValidationError;
+import com.lmlasmo.gioscito.core.flow.content.FieldValidationResult;
+import com.lmlasmo.gioscito.core.flow.content.compiler.factory.ConstraintContentValidatorFactory;
+import com.lmlasmo.gioscito.core.schema.FieldConstraint;
+import com.lmlasmo.gioscito.core.schema.FieldSchema;
 import com.lmlasmo.gioscito.schema.constraint.SizeConstraint;
 
 public class SizeContentValidatorFactory implements ConstraintContentValidatorFactory {

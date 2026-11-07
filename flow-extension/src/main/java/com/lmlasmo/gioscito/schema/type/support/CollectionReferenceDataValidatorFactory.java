@@ -3,7 +3,7 @@ package com.lmlasmo.gioscito.schema.type.support;
 import com.lmlasmo.gioscito.core.flow.data.CRUDRepository;
 import com.lmlasmo.gioscito.core.flow.data.validation.FieldDataValidator;
 import com.lmlasmo.gioscito.core.flow.data.validation.FieldDataValidatorFactory;
-import com.lmlasmo.gioscito.core.schema.model.FieldSchema;
+import com.lmlasmo.gioscito.core.schema.FieldSchema;
 import com.lmlasmo.gioscito.schema.type.CollectionReferenceType;
 
 import lombok.NonNull;

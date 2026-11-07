@@ -12,6 +12,8 @@ import org.springframework.context.annotation.DependsOn;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.ResourceLoader;
 
+import com.lmlasmo.gioscito.core.schema.FullSchema;
+import com.lmlasmo.gioscito.core.schema.SystemField;
 import com.lmlasmo.gioscito.core.schema.compiler.SchemaGenerator;
 import com.lmlasmo.gioscito.core.schema.compiler.SchemaGeneratorBuilder;
 import com.lmlasmo.gioscito.core.schema.compiler.SchemaLoader;
@@ -19,8 +21,6 @@ import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldParserRegistry;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.ResourceComponentParserRegistry;
 import com.lmlasmo.gioscito.core.schema.compiler.postprocess.ComponentTransformerRegistry;
 import com.lmlasmo.gioscito.core.schema.compiler.postprocess.ComponentValidatorRegistry;
-import com.lmlasmo.gioscito.core.schema.model.FullSchema;
-import com.lmlasmo.gioscito.core.system.SystemField;
 import com.lmlasmo.gioscito.schema.compiler.YAMLSchemaLoader;
 
 import lombok.AllArgsConstructor;

@@ -2,9 +2,9 @@ package com.lmlasmo.gioscito.schema.property.defaultoption;
 
 import java.util.Set;
 
+import com.lmlasmo.gioscito.core.schema.FieldType;
 import com.lmlasmo.gioscito.core.schema.compiler.postprocess.ComponentValidationError;
 import com.lmlasmo.gioscito.core.schema.compiler.postprocess.ComponentValidationResult;
-import com.lmlasmo.gioscito.core.schema.model.FieldType;
 
 public interface DefaultPropertyOptionValidator {
 

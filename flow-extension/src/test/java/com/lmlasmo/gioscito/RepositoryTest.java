@@ -17,7 +17,7 @@ import java.util.Objects;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import com.lmlasmo.gioscito.core.content.Content;
+import com.lmlasmo.gioscito.core.flow.content.Content;
 import com.lmlasmo.gioscito.core.flow.crud.update.AppendSetterElement;
 import com.lmlasmo.gioscito.core.flow.crud.update.ArraySetterElement;
 import com.lmlasmo.gioscito.core.flow.crud.update.IndexSetterElement;
