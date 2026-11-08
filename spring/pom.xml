@@ -63,12 +63,7 @@
 		</dependency>
 		<dependency>
 			<groupId>com.lmlasmo.gioscito</groupId>
-			<artifactId>gioscito-extension</artifactId>
-			<version>0.0.1-SNAPSHOT</version>
-		</dependency>
-		<dependency>
-			<groupId>com.lmlasmo.gioscito</groupId>
-			<artifactId>gioscito-flow-extension</artifactId>
+			<artifactId>gioscito-common</artifactId>
 			<version>0.0.1-SNAPSHOT</version>
 		</dependency>
 

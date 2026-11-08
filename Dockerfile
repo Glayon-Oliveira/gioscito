@@ -5,14 +5,12 @@ COPY .mvn .mvn
 COPY mvnw pom.xml ./
 
 COPY core/pom.xml core/pom.xml
-COPY extension/pom.xml extension/pom.xml
-COPY flow-extension/pom.xml flow-extension/pom.xml
+COPY common/pom.xml common/pom.xml
 COPY spring/pom.xml spring/pom.xml
 RUN ./mvnw dependency:go-offline
 
 COPY core/src core/src
-COPY extension/src extension/src
-COPY flow-extension/src flow-extension/src
+COPY common/src common/src
 COPY spring/src spring/src
 RUN ./mvnw -B -pl spring -am clean package -Dmaven.test.skip=true
 

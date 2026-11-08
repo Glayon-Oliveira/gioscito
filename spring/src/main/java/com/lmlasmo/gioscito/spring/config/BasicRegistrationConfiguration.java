@@ -16,11 +16,11 @@ import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldParserRegistry;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.ResourceComponentParserRegistry;
 import com.lmlasmo.gioscito.core.schema.compiler.postprocess.ComponentTransformerRegistry;
 import com.lmlasmo.gioscito.core.schema.compiler.postprocess.ComponentValidatorRegistry;
-import com.lmlasmo.gioscito.registration.FlowBasicCollectionAttributeModule;
-import com.lmlasmo.gioscito.registration.FlowBasicFieldConstraintsModule;
-import com.lmlasmo.gioscito.registration.FlowBasicFieldPropertiesModule;
-import com.lmlasmo.gioscito.registration.FlowBasicFieldTypesModule;
-import com.lmlasmo.gioscito.registration.FlowBasicResourcePropertiesModule;
+import com.lmlasmo.gioscito.registration.CollectionAttributeCommonModule;
+import com.lmlasmo.gioscito.registration.FieldConstraintsCommonModule;
+import com.lmlasmo.gioscito.registration.FieldPropertiesCommonModule;
+import com.lmlasmo.gioscito.registration.FieldTypesCommonModule;
+import com.lmlasmo.gioscito.registration.ResourcePropertiesCommonModule;
 
 import lombok.AllArgsConstructor;
 
@@ -46,8 +46,8 @@ public class BasicRegistrationConfiguration {
 	private FilterFactoryRegistry filterFactoryRegistry;
 	
 	@Bean
-	public FlowBasicFieldTypesModule typesModule() {
-		FlowBasicFieldTypesModule module = new FlowBasicFieldTypesModule();
+	public FieldTypesCommonModule typesModule() {
+		FieldTypesCommonModule module = new FieldTypesCommonModule();
 		
 		module.add(fieldParserRegistry);
 		module.add(componentValidatorRegistry);
@@ -62,8 +62,8 @@ public class BasicRegistrationConfiguration {
 	}
 	
 	@Bean
-	public FlowBasicFieldConstraintsModule constraintsModule() {
-		FlowBasicFieldConstraintsModule module = new FlowBasicFieldConstraintsModule();
+	public FieldConstraintsCommonModule constraintsModule() {
+		FieldConstraintsCommonModule module = new FieldConstraintsCommonModule();
 		
 		module.add(fieldParserRegistry);
 		module.add(componentValidatorRegistry);
@@ -76,8 +76,8 @@ public class BasicRegistrationConfiguration {
 	}
 	
 	@Bean
-	public FlowBasicFieldPropertiesModule propertiesModule() {
-		FlowBasicFieldPropertiesModule module = new FlowBasicFieldPropertiesModule();
+	public FieldPropertiesCommonModule propertiesModule() {
+		FieldPropertiesCommonModule module = new FieldPropertiesCommonModule();
 		
 		module.add(fieldParserRegistry);
 		module.add(componentValidatorRegistry);
@@ -95,8 +95,8 @@ public class BasicRegistrationConfiguration {
 	}
 	
 	@Bean
-	public FlowBasicCollectionAttributeModule collectionAttributeModule() {
-		FlowBasicCollectionAttributeModule module = new FlowBasicCollectionAttributeModule();
+	public CollectionAttributeCommonModule collectionAttributeModule() {
+		CollectionAttributeCommonModule module = new CollectionAttributeCommonModule();
 		
 		module.add(attributeContentFactoryRegistry);
 		module.add(filterFactoryRegistry);
@@ -106,8 +106,8 @@ public class BasicRegistrationConfiguration {
 	}
 	
 	@Bean
-	public FlowBasicResourcePropertiesModule resourcePropertiesModule() {
-		FlowBasicResourcePropertiesModule module = new FlowBasicResourcePropertiesModule();
+	public ResourcePropertiesCommonModule resourcePropertiesModule() {
+		ResourcePropertiesCommonModule module = new ResourcePropertiesCommonModule();
 		
 		module.add(resourceComponentParserRegistry);
 		module.add(componentValidatorRegistry);

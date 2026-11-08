@@ -8,8 +8,7 @@
 	<packaging>pom</packaging>
 	<modules>
         <module>core</module>
-        <module>extension</module>
-        <module>flow-extension</module>
+        <module>common</module>
         <module>spring</module>
     </modules>
 	<name/>

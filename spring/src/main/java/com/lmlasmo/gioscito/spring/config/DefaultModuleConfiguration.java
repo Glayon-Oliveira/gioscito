@@ -11,7 +11,7 @@ import com.lmlasmo.gioscito.core.flow.content.compiler.factory.FieldContentTrans
 import com.lmlasmo.gioscito.core.flow.content.compiler.factory.FieldContentValidatorFactoryRegistry;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldParserRegistry;
 import com.lmlasmo.gioscito.core.schema.compiler.postprocess.ComponentValidatorRegistry;
-import com.lmlasmo.gioscito.registration.FlowDefaultPropertyModule;
+import com.lmlasmo.gioscito.registration.DefaultPropertyCommonModule;
 import com.lmlasmo.gioscito.schema.property.defaultoption.DefaultPropertyOptionParser;
 import com.lmlasmo.gioscito.schema.property.defaultoption.DefaultPropertyOptionParserRegistry;
 import com.lmlasmo.gioscito.schema.property.defaultoption.DefaultPropertyOptionValidator;
@@ -31,10 +31,10 @@ public class DefaultModuleConfiguration {
 	
 	@Bean
 	@Primary
-	public FlowDefaultPropertyModule defaultPropertyModule(DefaultPropertyOptionParserRegistry optionParserRegistry,
+	public DefaultPropertyCommonModule defaultPropertyModule(DefaultPropertyOptionParserRegistry optionParserRegistry,
 			DefaultPropertyOptionValidatorRegistry optionValidatorRegistry) {
 		
-		FlowDefaultPropertyModule module = new FlowDefaultPropertyModule();
+		DefaultPropertyCommonModule module = new DefaultPropertyCommonModule();
 		
 		module.add(parserRegistry);
 		module.add(componentValidatorRegistry);
