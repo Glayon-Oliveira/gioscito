@@ -1,4 +1,4 @@
-package com.lmlasmo.gioscito.core.flow.crud.update;
+package com.lmlasmo.gioscito.core.flow.content.update;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -17,7 +17,8 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import com.lmlasmo.gioscito.core.flow.content.Content;
-import com.lmlasmo.gioscito.core.flow.crud.update.UpdateContentMap.KeyOptions;
+import com.lmlasmo.gioscito.core.flow.content.ContentDefinition;
+import com.lmlasmo.gioscito.core.flow.content.update.UpdateContentMap.KeyOptions;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -25,7 +26,7 @@ import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 
 @NoArgsConstructor
-public class UpdateContent {
+public class UpdateContent implements ContentDefinition {
 
 	private SetterUpdateContent setter = new SetterUpdateContent();
 	private UnsetterUpdateContent unsetter = new UnsetterUpdateContent();

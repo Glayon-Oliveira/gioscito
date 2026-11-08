@@ -1,6 +1,8 @@
 package com.lmlasmo.gioscito.core.flow.data;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -180,7 +182,11 @@ public class PsQueryProducer {
     		return parseSystemFieldValue(key, value);
     	}
     	
-    	FieldContentParser parser = contentParserMap.get(key);
+    	String[] parts = key.split("\\.");
+    	
+    	Map<String, Object> content = buildContent(key.split("\\."), value);
+    	
+    	FieldContentParser parser = contentParserMap.get(content.get(parts[0]));
     	
     	if(parser == null) return value;
     	
@@ -191,6 +197,27 @@ public class PsQueryProducer {
     	}else {
     		throw new CollectionContentParserException(Map.of(key, result.getErrors()));
     	}
+    }
+    
+    private Map<String, Object> buildContent(String[] keyParts, Object value) {
+    	Map<String, Object> content = new HashMap<>();
+    	
+    	if(keyParts.length == 1) {
+    		content.put(keyParts[0], value);
+    	}else {
+    		for(int cc = 0; cc < keyParts.length; cc++) {
+        		if(cc == keyParts.length-1) {
+        			content.put(keyParts[cc], value);
+        		}else {
+        			content.put(
+        				String.join(".", Arrays.copyOfRange(keyParts, cc+1, keyParts.length)),
+        				value
+        				);
+        		}
+        	}
+    	}
+    	
+    	return content;
     }
     
     private Object parseSystemFieldValue(String key, Object value) {

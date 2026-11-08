@@ -8,6 +8,13 @@ import com.lmlasmo.gioscito.core.flow.content.CollectionContentTransformerExcept
 import com.lmlasmo.gioscito.core.flow.content.FieldPropertyContentTransformer;
 import com.lmlasmo.gioscito.core.flow.content.compiler.FieldContentDispatcher;
 import com.lmlasmo.gioscito.core.flow.content.compiler.factory.NestedContentSupport.NestedContentOption;
+import com.lmlasmo.gioscito.core.flow.content.update.AppendSetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.ArraySetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.IndexSetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.PrimarySetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.SetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.SuperSetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.ValueSetterElement;
 import com.lmlasmo.gioscito.core.schema.ArrayType;
 import com.lmlasmo.gioscito.core.schema.FieldSchema;
 import com.lmlasmo.gioscito.core.schema.FieldType;
@@ -71,20 +78,65 @@ public final class ArrayContentTransformerFactory {
 			}
 			
 			if(value instanceof Collection<?> array) {
-				Object self = array;
-				
-				if(self instanceof Collection<?> selfArray) {
-					for(Object item: selfArray) {
-						try {
-							arrayValues.add(transformer.transform(item));
-						}catch(Exception e) {
-							throw new CollectionContentTransformerException("Failure in transforming the values of the '" + fieldName + "' field", e);
-						}
+				for(Object item: array) {
+					try {
+						arrayValues.add(transformer.transform(item));
+					}catch(Exception e) {
+						throw new CollectionContentTransformerException("Failure in transforming the values of the '" + fieldName + "' field", e);
 					}
 				}
 			}
 						
 			return arrayValues;
+		}
+		
+		@Override
+		public SetterElement transform(SetterElement setter) {
+			if(selfTransformer != null
+				&& (setter instanceof ArraySetterElement
+					|| setter instanceof SuperSetterElement
+					|| setter instanceof ValueSetterElement<?> valueSetter && valueSetter.isNull())) {
+				
+				setter = selfTransformer.transform(setter);
+			}
+			
+			if(setter instanceof ArraySetterElement arraySetter) {
+				ArraySetterElement arrayValues = new ArraySetterElement();
+				
+				for(PrimarySetterElement item: arraySetter) {
+					try {
+						arrayValues.add((PrimarySetterElement) transformer.transform(item));
+					}catch(Exception e) {
+						throw new CollectionContentTransformerException("Failure in transforming the values of the '" + fieldName + "' field", e);
+					}
+				}
+				
+				return arrayValues;
+			}else if(setter instanceof IndexSetterElement indexSetter) {
+				SetterElement element = null;
+				
+				try {
+					element = transformer.transform(indexSetter.getSubElement());
+				}catch(Exception e) {
+					throw new CollectionContentTransformerException("Failure in transforming the values of the '" + fieldName + "' field", e);
+				}
+				
+				return new IndexSetterElement(
+						indexSetter.getIndex(),
+						(PrimarySetterElement) element);
+			}else if(setter instanceof AppendSetterElement appendSetter) {
+				SetterElement element = null;
+				
+				try {
+					element = transformer.transform(appendSetter.getSubElement());
+				}catch(Exception e) {
+					throw new CollectionContentTransformerException("Failure in transforming the values of the '" + fieldName + "' field", e);
+				}
+				
+				return new AppendSetterElement((PrimarySetterElement) element);
+			}
+						
+			return setter;
 		}
 		
 	}

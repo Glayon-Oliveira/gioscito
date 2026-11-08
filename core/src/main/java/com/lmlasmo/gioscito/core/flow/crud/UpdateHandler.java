@@ -6,10 +6,10 @@ import com.lmlasmo.gioscito.core.flow.ReactiveSingler;
 import com.lmlasmo.gioscito.core.flow.ReactiveSingler.SinglerContextBuilder;
 import com.lmlasmo.gioscito.core.flow.content.CollectionContentProcessor;
 import com.lmlasmo.gioscito.core.flow.content.Content;
+import com.lmlasmo.gioscito.core.flow.content.update.UpdateContent;
 import com.lmlasmo.gioscito.core.flow.crud.hook.OnUpdate;
 import com.lmlasmo.gioscito.core.flow.crud.interceptor.InputInterceptor;
 import com.lmlasmo.gioscito.core.flow.crud.interceptor.OutputInterceptor;
-import com.lmlasmo.gioscito.core.flow.crud.update.UpdateContent;
 import com.lmlasmo.gioscito.core.flow.data.CRUDRepository;
 import com.lmlasmo.gioscito.core.flow.data.PsQuery;
 import com.lmlasmo.gioscito.core.flow.data.validation.CollectionDataValidator;
@@ -40,11 +40,8 @@ public class UpdateHandler {
 				PsQuery query = (PsQuery) ctx.get("query");
 				
 				return inputIntecept(builder.build(uc), true)
-						.flatMap(uc2 -> {
-							return builder.build(contentProcessor.process(uc2.toContent()))
-									.as(dataValidator::validate)
-									.map(uc2::rebuild);
-						})
+						.map(ucf -> contentProcessor.process(ucf))
+						.as(dataValidator::validate)
 						.as(as -> inputIntecept(as, false))
 						.flatMap(u -> repository.update(collectionName, query, u))
 						.as(this::onUpdate)

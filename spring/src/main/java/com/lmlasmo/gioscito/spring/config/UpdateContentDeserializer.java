@@ -1,8 +1,8 @@
 package com.lmlasmo.gioscito.spring.config;
 
-import com.lmlasmo.gioscito.core.flow.crud.update.SetterUpdateContent;
-import com.lmlasmo.gioscito.core.flow.crud.update.UnsetterUpdateContent;
-import com.lmlasmo.gioscito.core.flow.crud.update.UpdateContent;
+import com.lmlasmo.gioscito.core.flow.content.update.SetterUpdateContent;
+import com.lmlasmo.gioscito.core.flow.content.update.UnsetterUpdateContent;
+import com.lmlasmo.gioscito.core.flow.content.update.UpdateContent;
 
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.JsonParser;

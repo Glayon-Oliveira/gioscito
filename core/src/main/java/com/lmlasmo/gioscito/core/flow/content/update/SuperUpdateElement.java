@@ -1,4 +1,4 @@
-package com.lmlasmo.gioscito.core.flow.crud.update;
+package com.lmlasmo.gioscito.core.flow.content.update;
 
 public interface SuperUpdateElement<P extends UpdateElement<?>, O extends P> extends UpdateElement<P> {
 

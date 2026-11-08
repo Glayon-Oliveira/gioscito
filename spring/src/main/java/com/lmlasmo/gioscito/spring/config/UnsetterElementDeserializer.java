@@ -3,10 +3,10 @@ package com.lmlasmo.gioscito.spring.config;
 import java.util.HashMap;
 import java.util.Map;
 
-import com.lmlasmo.gioscito.core.flow.crud.update.IndexUnsetterElement;
-import com.lmlasmo.gioscito.core.flow.crud.update.MapUnsetterElement;
-import com.lmlasmo.gioscito.core.flow.crud.update.UnsetterElement;
-import com.lmlasmo.gioscito.core.flow.crud.update.ValueUnsetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.IndexUnsetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.MapUnsetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.UnsetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.ValueUnsetterElement;
 
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.JsonParser;

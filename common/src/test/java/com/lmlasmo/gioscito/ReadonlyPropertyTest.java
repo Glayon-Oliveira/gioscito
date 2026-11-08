@@ -21,7 +21,7 @@ import org.junit.jupiter.api.TestInstance.Lifecycle;
 
 import com.lmlasmo.gioscito.core.flow.CollectionOperationExecutorMap;
 import com.lmlasmo.gioscito.core.flow.content.Content;
-import com.lmlasmo.gioscito.core.flow.crud.update.UpdateContent;
+import com.lmlasmo.gioscito.core.flow.content.update.UpdateContent;
 import com.lmlasmo.gioscito.core.schema.CollectionSchema;
 import com.lmlasmo.gioscito.core.schema.FullSchema;
 import com.lmlasmo.gioscito.schema.type.StringType;

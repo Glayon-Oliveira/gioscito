@@ -19,7 +19,7 @@ import com.lmlasmo.gioscito.core.flow.content.CollectionContentParserException;
 import com.lmlasmo.gioscito.core.flow.content.CollectionContentValidationException;
 import com.lmlasmo.gioscito.core.flow.content.ParserError;
 import com.lmlasmo.gioscito.core.flow.content.UnknownFieldsException;
-import com.lmlasmo.gioscito.core.flow.crud.update.NestedArrayOperationException;
+import com.lmlasmo.gioscito.core.flow.content.update.NestedArrayOperationException;
 import com.lmlasmo.gioscito.core.flow.data.validation.DataValidationException;
 
 @RestControllerAdvice

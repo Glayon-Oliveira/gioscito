@@ -4,9 +4,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import com.lmlasmo.gioscito.core.flow.content.Content;
-import com.lmlasmo.gioscito.core.flow.crud.update.SetterElement;
-import com.lmlasmo.gioscito.core.flow.crud.update.UnsetterElement;
-import com.lmlasmo.gioscito.core.flow.crud.update.UpdateContent;
+import com.lmlasmo.gioscito.core.flow.content.update.SetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.UnsetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.UpdateContent;
 
 import tools.jackson.databind.JacksonModule;
 import tools.jackson.databind.module.SimpleModule;

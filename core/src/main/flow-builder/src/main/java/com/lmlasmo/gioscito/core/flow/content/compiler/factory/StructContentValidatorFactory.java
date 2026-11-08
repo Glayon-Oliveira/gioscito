@@ -14,6 +14,9 @@ import com.lmlasmo.gioscito.core.flow.content.FieldValidationError;
 import com.lmlasmo.gioscito.core.flow.content.FieldValidationResult;
 import com.lmlasmo.gioscito.core.flow.content.compiler.FieldContentDispatcher;
 import com.lmlasmo.gioscito.core.flow.content.compiler.factory.NestedContentSupport.NestedContentOption;
+import com.lmlasmo.gioscito.core.flow.content.update.MapSetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.SetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.ValueSetterElement;
 import com.lmlasmo.gioscito.core.schema.FieldSchema;
 import com.lmlasmo.gioscito.core.schema.StructSchema;
 import com.lmlasmo.gioscito.core.schema.StructType;
@@ -110,11 +113,29 @@ public final class StructContentValidatorFactory {
 			return result;
 		}
 		
-		public FieldValidationResult validate(Map<String, Object> value) {
-			Function<Entry<String, Object>, FieldValidationResult> validateFunc = (ey) -> {
+		@Override
+		public FieldValidationResult validate(SetterElement setter) {
+			FieldValidationResult result = FieldValidationResult.ok();
+			
+			if(selfValidator != null
+				&& (setter instanceof MapSetterElement
+					|| setter instanceof ValueSetterElement<?> valueSetter && valueSetter.isNull())) {
+				
+				result = result.merge(selfValidator.validate(setter));
+			}
+			
+			if(setter instanceof MapSetterElement mapSetter) {
+				result = result.merge(validateMap(mapSetter));
+			}
+			
+			return result;
+		}
+		
+		public <T> FieldValidationResult validateMap(Map<String, T> value) {
+			Function<Entry<String, T>, FieldValidationResult> validateFunc = (ey) -> {
 				FieldPropertyContentValidator validator = validators.get(ey.getKey());
 				
-				if(validator == null) return null;
+				if(validator == null) return FieldValidationResult.ok();
 				
 				return validator.validate(ey.getValue());
 			};
@@ -143,19 +164,37 @@ public final class StructContentValidatorFactory {
 			}
 			
 			if(value instanceof Content content) {
-				result = result.merge(validate(content.toMap()));
+				result = result.merge(validateMap(content.toMap()));
 			}else if(value instanceof Map<?,?> map) {
-				result = result.merge(validate((Map<String, Object>) map));
+				result = result.merge(validateMap((Map<String, Object>) map));
 			}
 			
 			return result;
 		}
 		
-		public FieldValidationResult validate(Map<String, Object> value) {
-			Function<Entry<String, Object>, FieldValidationResult> validateFunc = (ey) -> {
+		@Override
+		public FieldValidationResult validate(SetterElement setter) {
+			FieldValidationResult result = FieldValidationResult.ok();
+			
+			if(selfValidator != null
+				&& (setter instanceof MapSetterElement
+					|| setter instanceof ValueSetterElement<?> valueSetter && valueSetter.isNull())) {
+				
+				result = result.merge(selfValidator.validate(setter));
+			}
+			
+			if(setter instanceof MapSetterElement mapSetter) {
+				result = result.merge(validateMap(mapSetter));
+			}
+			
+			return result;
+		}
+		
+		public <T> FieldValidationResult validateMap(Map<String, T> value) {
+			Function<Entry<String, T>, FieldValidationResult> validateFunc = (ey) -> {
 				FieldConstraintContentValidator validator = validators.get(ey.getKey());
 				
-				if(validator == null) return null;
+				if(validator == null) return FieldValidationResult.ok();
 				
 				return validator.validate(ey.getValue());
 			};
@@ -165,10 +204,10 @@ public final class StructContentValidatorFactory {
 		
 	}
 	
-	private static FieldValidationResult validate(String fieldName, Map<String, Object> value, Function<Entry<String, Object>, FieldValidationResult> validateFunc) {
+	private static <T> FieldValidationResult validate(String fieldName, Map<String, T> value, Function<Entry<String, T>, FieldValidationResult> validateFunc) {
 		FieldValidationResult result = FieldValidationResult.ok();
 		
-		for(Entry<String, Object> ey: value.entrySet()) {
+		for(Entry<String, T> ey: value.entrySet()) {
 			FieldValidationResult nestedResult = validateFunc.apply(ey);
 			
 			if(nestedResult == null) continue;

@@ -5,6 +5,9 @@ import java.util.Set;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
+import com.lmlasmo.gioscito.core.flow.content.update.SetterUpdateContent;
+import com.lmlasmo.gioscito.core.flow.content.update.UpdateContent;
+
 import lombok.Getter;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +27,27 @@ public class CollectionContentValidator {
 		content.forEach((k, v) -> {
 			FieldContentValidatorComposite validator = fieldValidators.get(k);
 			
+			if(validator == null) return;
+			
+			validateProperties.add(() -> validator.validateProperties(v));
+			validateConstraints.add(() -> validator.validateConstraints(v));
+		});
+		
+		validate(validateProperties);
+		validate(validateConstraints);
+	}
+	
+	public void validateByFields(UpdateContent content) {
+		Set<Supplier<FieldValidationResult>> validateProperties = new LinkedHashSet<>();
+		Set<Supplier<FieldValidationResult>> validateConstraints = new LinkedHashSet<>();
+		
+		SetterUpdateContent setter = content.getSetter();
+		
+		setter.forEach((k, v) -> {
+			FieldContentValidatorComposite validator = fieldValidators.get(k);
+			
+			if(validator == null) return;
+			
 			validateProperties.add(() -> validator.validateProperties(v));
 			validateConstraints.add(() -> validator.validateConstraints(v));
 		});
@@ -33,6 +57,12 @@ public class CollectionContentValidator {
 	}
 	
 	public AttributeValidationResult validateByAttributes(Content content) {
+		return this.attributeValidators.stream()
+				.map(v -> v.validate(content))
+				.reduce(AttributeValidationResult.ok(), AttributeValidationResult::merge);
+	}
+	
+	public AttributeValidationResult validateByAttributes(UpdateContent content) {
 		return this.attributeValidators.stream()
 				.map(v -> v.validate(content))
 				.reduce(AttributeValidationResult.ok(), AttributeValidationResult::merge);

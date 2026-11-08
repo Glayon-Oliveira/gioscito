@@ -1,5 +1,6 @@
 package com.lmlasmo.gioscito.core.flow.content.compiler.factory;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -11,6 +12,9 @@ import com.lmlasmo.gioscito.core.flow.content.Content;
 import com.lmlasmo.gioscito.core.flow.content.FieldPropertyContentTransformer;
 import com.lmlasmo.gioscito.core.flow.content.compiler.FieldContentDispatcher;
 import com.lmlasmo.gioscito.core.flow.content.compiler.factory.NestedContentSupport.NestedContentOption;
+import com.lmlasmo.gioscito.core.flow.content.update.MapSetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.SetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.ValueSetterElement;
 import com.lmlasmo.gioscito.core.schema.FieldSchema;
 import com.lmlasmo.gioscito.core.schema.StructSchema;
 import com.lmlasmo.gioscito.core.schema.StructType;
@@ -72,35 +76,56 @@ public class StructContentTransformerFactory {
 			}
 			
 			if(transformed instanceof Content content) {
-				transformed = transform(content.toMap());
+				transformed = transformMap(content.toMap(), new HashMap<>());
 			}else if(transformed instanceof Map<?,?> map) {
-				transformed = transform((Map<String, Object>) map);
+				transformed = transformMap((Map<String, Object>) map, new HashMap<>());
 			}
 			
 			return transformed;
 		}
 		
-		public Map<String, Object> transform(Map<String, Object> mapValue) {
-			Map<String, Object> transformed = new HashMap<>();
+		@Override
+		public SetterElement transform(SetterElement setter) {
+			SetterElement transformed = setter;
 			
-			for(Entry<String, Object> ey: mapValue.entrySet()) {
-				String key = ey.getKey();
-				Object value = ey.getValue();
+			if(selfTransformer != null
+				&& (transformed instanceof MapSetterElement
+					|| transformed instanceof ValueSetterElement<?> valueSetter && valueSetter.isNull())) {
 				
-				FieldPropertyContentTransformer transformer = transformers.get(key);
-				
-				if(transformer == null) {
-					transformed.put(key, value);
-				}else {
-					try {
-						transformed.put(key, transformer.transform(value));
-					}catch(Exception e) {
-						throw new CollectionContentTransformerException("Failed in transforming of the field " + fieldName, e);
-					}
-				}
+				transformed = selfTransformer.transform(transformed);
+			}
+			
+			if(transformed instanceof MapSetterElement mapSetter) {
+				transformed = (MapSetterElement) transformMap(mapSetter, null);
 			}
 			
 			return transformed;
+		}
+		
+		@SuppressWarnings("unchecked")
+		public <T> Map<String, T> transformMap(Map<String, T> map, Map<String, T> resultMap) {
+			if(resultMap == null) {
+				resultMap = map;
+			}
+			
+			for(Entry<String, T> ey: Collections.unmodifiableSet(map.entrySet())) {
+				String key = ey.getKey();
+				T value = ey.getValue();
+				
+				FieldPropertyContentTransformer transformer = transformers.get(key);
+				
+				if(transformer != null) {
+					try {
+						resultMap.put(key, (T) transformer.transform(value));
+					}catch(Exception e) {
+						throw new CollectionContentTransformerException("Failed in transforming of the field " + fieldName, e);
+					}
+				}else {
+					resultMap.put(key, value);
+				}
+			}
+			
+			return resultMap;
 		}
 		
 	}

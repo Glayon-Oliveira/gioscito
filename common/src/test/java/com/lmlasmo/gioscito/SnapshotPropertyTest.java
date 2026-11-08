@@ -22,15 +22,15 @@ import org.junit.jupiter.api.TestInstance.Lifecycle;
 
 import com.lmlasmo.gioscito.core.flow.CollectionOperationExecutorMap;
 import com.lmlasmo.gioscito.core.flow.content.Content;
-import com.lmlasmo.gioscito.core.flow.crud.update.AppendSetterElement;
-import com.lmlasmo.gioscito.core.flow.crud.update.ArraySetterElement;
-import com.lmlasmo.gioscito.core.flow.crud.update.IndexSetterElement;
-import com.lmlasmo.gioscito.core.flow.crud.update.IndexUnsetterElement;
-import com.lmlasmo.gioscito.core.flow.crud.update.SetterUpdateContent;
-import com.lmlasmo.gioscito.core.flow.crud.update.UnsetterUpdateContent;
-import com.lmlasmo.gioscito.core.flow.crud.update.UpdateContent;
-import com.lmlasmo.gioscito.core.flow.crud.update.ValueSetterElement;
-import com.lmlasmo.gioscito.core.flow.crud.update.ValueUnsetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.AppendSetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.ArraySetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.IndexSetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.IndexUnsetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.SetterUpdateContent;
+import com.lmlasmo.gioscito.core.flow.content.update.UnsetterUpdateContent;
+import com.lmlasmo.gioscito.core.flow.content.update.UpdateContent;
+import com.lmlasmo.gioscito.core.flow.content.update.ValueSetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.ValueUnsetterElement;
 import com.lmlasmo.gioscito.core.schema.FullSchema;
 
 @TestInstance(Lifecycle.PER_CLASS)

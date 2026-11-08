@@ -10,6 +10,9 @@ import com.lmlasmo.gioscito.core.flow.ReactiveSingler;
 import com.lmlasmo.gioscito.core.flow.ReactiveSingler.SinglerContextBuilder;
 import com.lmlasmo.gioscito.core.flow.content.Content;
 import com.lmlasmo.gioscito.core.flow.content.compiler.factory.NestedContentSupport.NestedContentOption;
+import com.lmlasmo.gioscito.core.flow.content.update.MapSetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.SetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.ValueSetterElement;
 import com.lmlasmo.gioscito.core.schema.FieldSchema;
 import com.lmlasmo.gioscito.core.schema.StructSchema;
 import com.lmlasmo.gioscito.core.schema.StructType;
@@ -68,10 +71,20 @@ public final class StructDataValidatorFactory {
 				ReactiveSingler<DataValidationResult> result = builder.build(DataValidationResult.ok());
 				
 				if(selfValidator != null) {
-					result = result.flatMap(r -> {
+					ReactiveSingler<DataValidationResult> tempResult = result.flatMap(r -> {
 						return selfValidator.validate(builder.build(m))
 								.map(r::merge);
 					});
+					
+					if(m instanceof SetterElement) {
+						if((m instanceof MapSetterElement
+							|| m instanceof ValueSetterElement<?> valueSetter && valueSetter.isNull())) {
+							
+							result = tempResult;
+						}
+					}else {
+						result = tempResult;
+					}
 				}
 				
 				Map<String, Object> mapContent = (m instanceof Content content) 

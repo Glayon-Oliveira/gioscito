@@ -1,4 +1,4 @@
-package com.lmlasmo.gioscito.core.flow.crud.update;
+package com.lmlasmo.gioscito.core.flow.content.update;
 
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;

@@ -160,9 +160,12 @@ public final class FlowTestTool {
 	}
 
 	public PsQueryProducerAssembler producer() {
+		ContentTestTool contentTool = new ContentTestTool();
+		contentTool.register();
+		
 		return new PsQueryProducerAssembler(
 				Set.of(),
-				new ContentTestTool().getParserRegistry()
+				contentTool.getParserRegistry()
 		);
 	}
 

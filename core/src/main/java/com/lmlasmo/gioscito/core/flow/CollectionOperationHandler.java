@@ -1,11 +1,11 @@
 package com.lmlasmo.gioscito.core.flow;
 
 import com.lmlasmo.gioscito.core.flow.content.Content;
+import com.lmlasmo.gioscito.core.flow.content.update.UpdateContent;
 import com.lmlasmo.gioscito.core.flow.crud.CreateHandler;
 import com.lmlasmo.gioscito.core.flow.crud.DeleteHandler;
 import com.lmlasmo.gioscito.core.flow.crud.FindHandler;
 import com.lmlasmo.gioscito.core.flow.crud.UpdateHandler;
-import com.lmlasmo.gioscito.core.flow.crud.update.UpdateContent;
 
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;

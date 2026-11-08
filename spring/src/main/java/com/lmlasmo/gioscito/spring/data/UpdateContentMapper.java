@@ -23,9 +23,9 @@ import org.springframework.data.mongodb.core.aggregation.LiteralOperators;
 import org.springframework.data.mongodb.core.aggregation.LiteralOperators.Literal;
 import org.springframework.data.mongodb.core.query.UpdateDefinition;
 
-import com.lmlasmo.gioscito.core.flow.crud.update.SetterUpdateContent;
-import com.lmlasmo.gioscito.core.flow.crud.update.UnsetterUpdateContent;
-import com.lmlasmo.gioscito.core.flow.crud.update.UpdateContent;
+import com.lmlasmo.gioscito.core.flow.content.update.SetterUpdateContent;
+import com.lmlasmo.gioscito.core.flow.content.update.UnsetterUpdateContent;
+import com.lmlasmo.gioscito.core.flow.content.update.UpdateContent;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;

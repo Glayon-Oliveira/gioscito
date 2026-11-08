@@ -8,6 +8,12 @@ import java.util.concurrent.atomic.AtomicInteger;
 import com.lmlasmo.gioscito.core.flow.ReactiveSingler;
 import com.lmlasmo.gioscito.core.flow.ReactiveSingler.SinglerContextBuilder;
 import com.lmlasmo.gioscito.core.flow.content.compiler.factory.NestedContentSupport.NestedContentOption;
+import com.lmlasmo.gioscito.core.flow.content.update.AppendSetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.ArraySetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.IndexSetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.SetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.SuperSetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.ValueSetterElement;
 import com.lmlasmo.gioscito.core.schema.ArrayType;
 import com.lmlasmo.gioscito.core.schema.FieldSchema;
 import com.lmlasmo.gioscito.core.schema.FieldType;
@@ -65,44 +71,74 @@ public final class ArrayDataValidatorFactory {
 		public ReactiveSingler<DataValidationResult> validate(ReactiveSingler<Object> singler) {
 			SinglerContextBuilder builder = singler.getBuilder();
 			
-			return singler.flatMap(m -> {
-				ReactiveSingler<DataValidationResult> result = builder.build(DataValidationResult.ok());
+			return singler.flatMap(m -> validate(m, builder));
+		}
+		
+		private ReactiveSingler<DataValidationResult> validate(Object value, SinglerContextBuilder builder) {
+			ReactiveSingler<DataValidationResult> result = builder.build(DataValidationResult.ok());
+			
+			if(selfValidator != null) {
+				ReactiveSingler<DataValidationResult> tempResult = result.flatMap(r -> {
+					return selfValidator.validate(builder.build(value))
+							.map(r::merge);
+				});
 				
-				if(selfValidator != null) {
-					result = result.flatMap(r -> {
-						return selfValidator.validate(builder.build(m))
-								.map(r::merge);
+				if(value instanceof SetterElement
+					&& (value instanceof ArraySetterElement
+						|| value instanceof SuperSetterElement
+						|| value instanceof ValueSetterElement<?> valueSetter && valueSetter.isNull())) {
+					
+					result = tempResult;
+				}else {
+					result = tempResult;
+				}
+			}
+			
+			if(value instanceof Collection<?> arrayValues) {
+				AtomicInteger index = new AtomicInteger();
+				
+				for(Object item: arrayValues) {
+					result = result.flatMap(res -> {
+						if(!res.successful()) {
+							return builder.build(res);
+						}
+						
+						return validator.validate(builder.build(item))
+								.map(nres -> res.merge(normalize(nres, index.incrementAndGet())));
 					});
 				}
 				
-				if(m instanceof Collection<?> arrayValues) {
-					AtomicInteger index = new AtomicInteger();
-					
-					for(Object item: arrayValues) {
-						result = result.flatMap(res -> {
-							if(!res.successful()) {
-								return builder.build(res);
-							}
-							
-							return validator.validate(builder.build(item))
-									.map(nres -> res.merge(normalize(nres, index.incrementAndGet())));
-						});
+				return result;
+			}else if(value instanceof IndexSetterElement indexSetter) {
+				result = result.flatMap(res -> {
+					if(!res.successful()) {
+						return builder.build(res);
 					}
 					
-					return result;
-				}else if(m != null) {
-					return builder.error(() -> new RuntimeException("The array value was expected"));
-				}
-				
-				return result;
-			});
+					return validator.validate(builder.build(indexSetter.getSubElement()))
+							.map(nres -> res.merge(normalize(nres, indexSetter.getIndex())));
+				});
+			}else if(value instanceof AppendSetterElement appendSetter) {
+				result = result.flatMap(res -> {
+					if(!res.successful()) {
+						return builder.build(res);
+					}
+					
+					return validator.validate(builder.build(appendSetter.getSubElement()))
+							.map(nres -> res.merge(normalize(nres, "+")));
+				});
+			}else if(value != null) {
+				return builder.error(() -> new RuntimeException("The array value was expected"));
+			}
+			
+			return result;
 		}
 		
-		private DataValidationResult normalize(DataValidationResult result, int index) {
+		private DataValidationResult normalize(DataValidationResult result, Object indexOrAppend) {
 			List<FieldDataValidationError> resultErrors = new ArrayList<>();
 			
 			for(FieldDataValidationError error: result.getErrors()) {
-				String indexedFieldName = fieldName + "[" + index + "]";
+				String indexedFieldName = fieldName + "[" + indexOrAppend.toString() + "]";
 				String subName = error.getName();							
 				
 				String errorName = (subName.startsWith(fieldName))

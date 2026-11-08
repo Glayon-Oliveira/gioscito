@@ -5,9 +5,9 @@ import java.util.Set;
 
 import com.lmlasmo.gioscito.core.flow.ReactiveSingler;
 import com.lmlasmo.gioscito.core.flow.ReactiveSingler.SinglerContextBuilder;
+import com.lmlasmo.gioscito.core.flow.content.update.UpdateContent;
+import com.lmlasmo.gioscito.core.flow.content.update.SetterUpdateContent.KeyOptions;
 import com.lmlasmo.gioscito.core.flow.crud.interceptor.InputInterceptor;
-import com.lmlasmo.gioscito.core.flow.crud.update.SetterUpdateContent.KeyOptions;
-import com.lmlasmo.gioscito.core.flow.crud.update.UpdateContent;
 
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;

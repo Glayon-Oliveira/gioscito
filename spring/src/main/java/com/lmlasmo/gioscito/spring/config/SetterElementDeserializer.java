@@ -5,13 +5,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.lmlasmo.gioscito.core.flow.crud.update.AppendSetterElement;
-import com.lmlasmo.gioscito.core.flow.crud.update.ArraySetterElement;
-import com.lmlasmo.gioscito.core.flow.crud.update.IndexSetterElement;
-import com.lmlasmo.gioscito.core.flow.crud.update.MapSetterElement;
-import com.lmlasmo.gioscito.core.flow.crud.update.PrimarySetterElement;
-import com.lmlasmo.gioscito.core.flow.crud.update.SetterElement;
-import com.lmlasmo.gioscito.core.flow.crud.update.ValueSetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.AppendSetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.ArraySetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.IndexSetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.MapSetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.PrimarySetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.SetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.ValueSetterElement;
 
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.JsonParser;

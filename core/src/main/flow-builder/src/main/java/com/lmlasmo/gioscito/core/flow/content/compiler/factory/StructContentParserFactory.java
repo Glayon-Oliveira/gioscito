@@ -12,6 +12,9 @@ import com.lmlasmo.gioscito.core.flow.content.FieldContentParser;
 import com.lmlasmo.gioscito.core.flow.content.ParserError;
 import com.lmlasmo.gioscito.core.flow.content.ParserResult;
 import com.lmlasmo.gioscito.core.flow.content.compiler.FieldContentDispatcher;
+import com.lmlasmo.gioscito.core.flow.content.update.MapSetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.SetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.ValueSetterElement;
 import com.lmlasmo.gioscito.core.schema.FieldSchema;
 import com.lmlasmo.gioscito.core.schema.StructSchema;
 import com.lmlasmo.gioscito.core.schema.StructType;
@@ -67,29 +70,59 @@ public final class StructContentParserFactory {
 			return ParserResult.fail(error);
 		}
 		
-		public ParserResult parse(Map<String, Object> mapValue) {
+		@Override
+		public ParserResult parse(@NonNull SetterElement setter) {
+			if(setter instanceof ValueSetterElement<?> valueSetter && valueSetter.isNull()) {
+				return ParserResult.ok(new ValueSetterElement<>(null));
+			}
+			
+			if(setter instanceof MapSetterElement mapSetter) {
+				return parse(mapSetter);
+			}
+			
+			ParserError error = new ParserError(fieldName, "The struct type was expected");
+			return ParserResult.fail(error);
+		}
+		
+		public ParserResult parse(Map<String, Object> map) {
 			Map<String, Object> resultValues = new HashMap<>();
+			
+			return parse(map, resultValues);
+		}
+		
+		public ParserResult parse(MapSetterElement mapSetter) {
+			MapSetterElement resultValues = new MapSetterElement();
+			
+			return parse(mapSetter, resultValues);
+		}
+		
+		@SuppressWarnings("unchecked")
+		private <T> ParserResult parse(Map<String, T> map, Map<String, T> resultValues) {
 			List<ParserError> resultErrors = new ArrayList<>();
 			
-			for(Entry<String, Object> ey: mapValue.entrySet()) {
+			for(Entry<String, T> ey: map.entrySet()) {
 				String key = ey.getKey();
-				Object value = ey.getValue();
+				T element = ey.getValue();
 				
 				FieldContentParser parser = parsers.get(key);
 				
+				ParserResult result = null;
+				
 				if(parser == null) {
-					resultValues.put(key, value);
+					resultValues.put(key, element);
+				}else if(element instanceof SetterElement setter) {
+					result = parser.parse(setter);
 				}else {
-					ParserResult result = parser.parse(value);
-					
-					if(result.isSucessful()) {
-						resultValues.put(key, result.getValue());
-					}else {
-						for(ParserError error: result.getErrors()) {
-							String name = String.join(".", fieldName, error.getField());
-							
-							resultErrors.add(new ParserError(name, error.getMessage()));
-						}
+					result = parser.parse(element);
+				}
+				
+				if(result != null && result.isSucessful()) {
+					resultValues.put(key, (T) result.getValue());
+				}else {
+					for(ParserError error: result.getErrors()) {
+						String name = String.join(".", fieldName, error.getField());
+						
+						resultErrors.add(new ParserError(name, error.getMessage()));
 					}
 				}
 			}

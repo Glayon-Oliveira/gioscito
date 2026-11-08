@@ -11,6 +11,12 @@ import com.lmlasmo.gioscito.core.flow.content.FieldValidationError;
 import com.lmlasmo.gioscito.core.flow.content.FieldValidationResult;
 import com.lmlasmo.gioscito.core.flow.content.compiler.FieldContentDispatcher;
 import com.lmlasmo.gioscito.core.flow.content.compiler.factory.NestedContentSupport.NestedContentOption;
+import com.lmlasmo.gioscito.core.flow.content.update.AppendSetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.ArraySetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.IndexSetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.SetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.SuperSetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.ValueSetterElement;
 import com.lmlasmo.gioscito.core.schema.ArrayType;
 import com.lmlasmo.gioscito.core.schema.FieldSchema;
 import com.lmlasmo.gioscito.core.schema.FieldType;
@@ -108,7 +114,46 @@ public final class ArrayContentValidatorFactory {
 				result = result.merge(ArrayContentValidatorFactory.validate(
 						fieldName,
 						array,
+						null,
 						validator::validate)
+						);
+			}
+			
+			return result;
+		}
+		
+		@Override
+		public FieldValidationResult validate(SetterElement setter) {
+			FieldValidationResult result = FieldValidationResult.ok();
+			
+			if(selfValidator != null
+				&& (setter instanceof ArraySetterElement
+					|| setter instanceof SuperSetterElement
+					|| setter instanceof ValueSetterElement<?> valueSetter && valueSetter.isNull())) {
+				
+				result = result.merge(selfValidator.validate(setter));
+			}
+			
+			if(setter instanceof ArraySetterElement arraySetter) {
+				result = result.merge(ArrayContentValidatorFactory.validate(
+						fieldName,
+						arraySetter,
+						null,
+						validator::validate
+						));
+			}else if(setter instanceof IndexSetterElement indexSetter) {
+				return ArrayContentValidatorFactory.validate(
+						fieldName,
+						List.of(indexSetter.getSubElement()),
+						indexSetter.getIndex(),
+						validator::validate
+						);
+			}else if(setter instanceof AppendSetterElement appendSetter) {
+				return ArrayContentValidatorFactory.validate(
+						fieldName,
+						List.of(appendSetter.getSubElement()),
+						"+",
+						validator::validate
 						);
 			}
 			
@@ -138,6 +183,7 @@ public final class ArrayContentValidatorFactory {
 				result = result.merge(ArrayContentValidatorFactory.validate(
 						fieldName,
 						array,
+						null,
 						validator::validate
 						));
 			}
@@ -145,21 +191,61 @@ public final class ArrayContentValidatorFactory {
 			return result;
 		}
 		
+		@Override
+		public FieldValidationResult validate(SetterElement setter) {
+			FieldValidationResult result = FieldValidationResult.ok();
+			
+			if(selfValidator != null
+				&& (setter instanceof ArraySetterElement || setter instanceof ValueSetterElement<?> valueSetter && valueSetter.isNull())) {
+				
+				result = result.merge(selfValidator.validate(setter));
+			}
+			
+			if(setter instanceof ArraySetterElement arraySetter) {
+				result = result.merge(ArrayContentValidatorFactory.validate(
+						fieldName,
+						arraySetter,
+						null,
+						validator::validate
+						));
+			}else if(setter instanceof IndexSetterElement indexSetter) {
+				return ArrayContentValidatorFactory.validate(
+						fieldName,
+						List.of(indexSetter.getSubElement()),
+						indexSetter.getIndex(),
+						validator::validate
+						);
+			}else if(setter instanceof AppendSetterElement appendSetter) {
+				return ArrayContentValidatorFactory.validate(
+						fieldName,
+						List.of(appendSetter.getSubElement()),
+						"+",
+						validator::validate
+						);
+			}
+			
+			return result;
+		}
+		
 	}
 	
-	private static FieldValidationResult validate(String fieldName, Collection<?> array,
+	
+	private static <T> FieldValidationResult validate(String fieldName, Collection<T> array, Object indexOrAppend,
 			Function<Object, FieldValidationResult> validateFunc) {
 		
 		List<FieldValidationError> resultErrors = new ArrayList<>();
 		int index = 0;
 		
-		for(Object item: array) {
+		for(T item: array) {
 			FieldValidationResult result = validateFunc.apply(item);
 			
 			if(result.successful()) continue;
 			
 			for(FieldValidationError error: result.getErrors()) {
-				String indexedFieldName = fieldName + "[" + index + "]";
+				String indexedFieldName = indexOrAppend != null
+						? fieldName + "[" + indexOrAppend.toString() + "]"
+						: fieldName + "[" + index + "]";
+				
 				String subName = error.getName();							
 				
 				String errorName = (subName.startsWith(fieldName))

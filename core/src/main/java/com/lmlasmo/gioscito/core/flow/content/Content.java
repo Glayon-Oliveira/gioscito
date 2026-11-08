@@ -11,7 +11,7 @@ import java.util.function.BiConsumer;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 
-public class Content implements Iterable<Entry<String, Object>> {
+public class Content implements ContentDefinition, Iterable<Entry<String, Object>> {
 
 	private Map<String, Object> map;
 	
