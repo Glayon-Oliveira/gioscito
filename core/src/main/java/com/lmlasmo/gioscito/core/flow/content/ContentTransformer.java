@@ -9,15 +9,12 @@ import com.lmlasmo.gioscito.core.flow.content.update.SetterUpdateContent;
 import com.lmlasmo.gioscito.core.flow.content.update.UpdateContent;
 import com.lmlasmo.gioscito.core.util.PreValidator;
 
-import lombok.Getter;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
-public class CollectionContentTransformer {
+public class ContentTransformer {
 
-	@Getter @NonNull private String name;
-	
 	@NonNull private FieldContentTransformerCompositeMap fieldTransformers;
 	@NonNull private Set<AttributeContentTransformer> attributeTransformers;
 	

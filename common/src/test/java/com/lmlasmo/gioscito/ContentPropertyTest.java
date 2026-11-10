@@ -10,8 +10,8 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
-import com.lmlasmo.gioscito.core.flow.content.CollectionContentProcessor;
-import com.lmlasmo.gioscito.core.flow.content.CollectionContentProcessorMap;
+import com.lmlasmo.gioscito.core.flow.content.ContentProcessor;
+import com.lmlasmo.gioscito.core.flow.content.ContentProcessorMap;
 import com.lmlasmo.gioscito.core.flow.content.Content;
 import com.lmlasmo.gioscito.core.schema.ArrayType;
 import com.lmlasmo.gioscito.core.schema.CollectionSchema;
@@ -24,10 +24,10 @@ class ContentPropertyTest {
 	@Test
 	void distinctPropertyTransform() throws IOException {
 		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-distinct.yaml");
-		CollectionContentProcessorMap processorMap = ContentTestTool.generator().generate(schema);
+		ContentProcessorMap processorMap = ContentTestTool.generator().generate(schema);
 		
 		for(CollectionSchema collection: schema.getCollections()) {
-			CollectionContentProcessor processor = processorMap.get(collection.getName());
+			ContentProcessor processor = processorMap.get(collection.getName());
 			
 			Map<String, Object> content = ContentTestTool.buildContent(
 					collection,

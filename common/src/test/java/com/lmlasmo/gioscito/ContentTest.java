@@ -7,7 +7,7 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
-import com.lmlasmo.gioscito.core.flow.content.CollectionContentProcessorMap;
+import com.lmlasmo.gioscito.core.flow.content.ContentProcessorMap;
 import com.lmlasmo.gioscito.core.schema.CollectionSchema;
 import com.lmlasmo.gioscito.core.schema.FullSchema;
 import com.lmlasmo.gioscito.tool.ContentProcessorTestTool;
@@ -48,7 +48,7 @@ class ContentTest {
 		
 		FullSchema schema = SchemaTestTool.loadSchema("/schema/test-schema.yaml");
 		
-		CollectionContentProcessorMap processorMap = ContentTestTool.generator().generate(schema);
+		ContentProcessorMap processorMap = ContentTestTool.generator().generate(schema);
 		
 		for(CollectionSchema collection: schema.getCollections()) {
 			Map<String, Object> content = (collection.getName().equals("users")) ? user : post;

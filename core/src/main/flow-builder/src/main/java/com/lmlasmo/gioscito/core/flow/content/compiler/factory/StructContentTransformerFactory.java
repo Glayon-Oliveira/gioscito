@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
 
-import com.lmlasmo.gioscito.core.flow.content.CollectionContentTransformerException;
+import com.lmlasmo.gioscito.core.flow.content.ContentTransformerException;
 import com.lmlasmo.gioscito.core.flow.content.Content;
 import com.lmlasmo.gioscito.core.flow.content.FieldPropertyContentTransformer;
 import com.lmlasmo.gioscito.core.flow.content.compiler.FieldContentDispatcher;
@@ -118,7 +118,7 @@ public class StructContentTransformerFactory {
 					try {
 						resultMap.put(key, (T) transformer.transform(value));
 					}catch(Exception e) {
-						throw new CollectionContentTransformerException("Failed in transforming of the field " + fieldName, e);
+						throw new ContentTransformerException("Failed in transforming of the field " + fieldName, e);
 					}
 				}else {
 					resultMap.put(key, value);

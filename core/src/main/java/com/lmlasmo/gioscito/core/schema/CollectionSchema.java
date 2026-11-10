@@ -5,17 +5,18 @@ import java.util.Set;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NonNull;
-import lombok.RequiredArgsConstructor;
 import lombok.ToString;
 
 @ToString
-@EqualsAndHashCode
+@EqualsAndHashCode(callSuper = true)
 @Getter
-@RequiredArgsConstructor
-public class CollectionSchema {
+public class CollectionSchema extends StructSchema {
 		
-	@NonNull private String name;
-	@NonNull private Set<FieldSchema> fields;
-	@NonNull private Set<CollectionAttribute> attributes;
+	private Set<CollectionAttribute> attributes;
+	
+	public CollectionSchema(@NonNull String name, @NonNull Set<FieldSchema> fields, @NonNull Set<CollectionAttribute> attributes) {
+		super(name, fields);
+		this.attributes = attributes;
+	}
 	
 }

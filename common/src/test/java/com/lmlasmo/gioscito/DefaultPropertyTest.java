@@ -16,9 +16,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.TestInstance.Lifecycle;
 
-import com.lmlasmo.gioscito.core.flow.content.CollectionContentProcessorMap;
+import com.lmlasmo.gioscito.core.flow.content.ContentProcessorMap;
 import com.lmlasmo.gioscito.core.flow.content.Content;
-import com.lmlasmo.gioscito.core.flow.content.compiler.CollectionContentProcessorGenerator;
+import com.lmlasmo.gioscito.core.flow.content.compiler.ContentProcessorGenerator;
 import com.lmlasmo.gioscito.core.schema.CollectionSchema;
 import com.lmlasmo.gioscito.core.schema.FieldProperty;
 import com.lmlasmo.gioscito.core.schema.FieldSchema;
@@ -34,7 +34,7 @@ import com.lmlasmo.gioscito.tool.SchemaTestTool;
 public class DefaultPropertyTest {
 	
 	private SchemaGenerator schemaGenerator = SchemaTestTool.generator(SchemaTestTool.yaml());
-	private CollectionContentProcessorGenerator contentProcessorGenerator = ContentTestTool.generator();
+	private ContentProcessorGenerator contentProcessorGenerator = ContentTestTool.generator();
 	
 	@Test
 	void loadDefaultProperty() throws IOException {
@@ -47,7 +47,7 @@ public class DefaultPropertyTest {
 	void noApplyDefaultProperty() throws IOException {
 		FullSchema fullSchema = generateSchema("/schema/property/test-default.yaml");
 
-		CollectionContentProcessorMap processorMap = contentProcessorGenerator.generate(fullSchema);
+		ContentProcessorMap processorMap = contentProcessorGenerator.generate(fullSchema);
 		
 		Object value = "value";
 
@@ -80,7 +80,7 @@ public class DefaultPropertyTest {
 	void applyDefaultProperty() throws IOException {
 		FullSchema fullSchema = generateSchema("/schema/property/test-default.yaml");
 
-		CollectionContentProcessorMap processorMap = contentProcessorGenerator.generate(fullSchema);
+		ContentProcessorMap processorMap = contentProcessorGenerator.generate(fullSchema);
 
 		for (CollectionSchema collection : fullSchema.getCollections()) {
 			Map<String, Object> content = ContentTestTool.buildContent(collection, FieldType.class, f -> null);

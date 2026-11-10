@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
-import com.lmlasmo.gioscito.core.flow.content.compiler.CollectionContentProcessorGenerator;
+import com.lmlasmo.gioscito.core.flow.content.compiler.ContentProcessorGenerator;
 import com.lmlasmo.gioscito.core.schema.ArrayType;
 import com.lmlasmo.gioscito.core.schema.CollectionSchema;
 import com.lmlasmo.gioscito.core.schema.FieldSchema;
@@ -17,8 +17,8 @@ import lombok.Getter;
 @Getter
 public final class ContentTestTool {
 	
-	public static CollectionContentProcessorGenerator generator() {
-		return new CollectionContentProcessorGenerator(ContextTestTool.CONTEXT);
+	public static ContentProcessorGenerator generator() {
+		return new ContentProcessorGenerator(ContextTestTool.CONTEXT);
 	}
 	
 	public static Map<String, Object> buildContent(CollectionSchema collection, Class<? extends FieldType> targetType,

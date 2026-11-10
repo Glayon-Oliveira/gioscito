@@ -3,8 +3,8 @@ package com.lmlasmo.gioscito.core.flow.crud;
 import java.util.Set;
 
 import com.lmlasmo.gioscito.core.flow.ReactiveSingler;
-import com.lmlasmo.gioscito.core.flow.content.CollectionContentProcessor;
 import com.lmlasmo.gioscito.core.flow.content.Content;
+import com.lmlasmo.gioscito.core.flow.content.ContentProcessor;
 import com.lmlasmo.gioscito.core.flow.crud.hook.OnCreate;
 import com.lmlasmo.gioscito.core.flow.crud.interceptor.InputInterceptor;
 import com.lmlasmo.gioscito.core.flow.crud.interceptor.OutputInterceptor;
@@ -22,7 +22,7 @@ public class CreateHandler {
 	@NonNull @Getter 
 	private String collectionName;
 	
-	@NonNull private CollectionContentProcessor contentProcessor;
+	@NonNull private ContentProcessor contentProcessor;
 	@NonNull private Set<InputInterceptor> inputInterceptors;
 	@NonNull private Set<OutputInterceptor> outputInterceptors;
 	@NonNull private Set<OnCreate> onCreates;

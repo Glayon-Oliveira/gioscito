@@ -8,15 +8,12 @@ import java.util.stream.Collectors;
 import com.lmlasmo.gioscito.core.flow.content.update.SetterUpdateContent;
 import com.lmlasmo.gioscito.core.flow.content.update.UpdateContent;
 
-import lombok.Getter;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
-public class CollectionContentValidator {
+public class ContentValidator {
 
-	@Getter private String name;
-	
 	@NonNull private FieldContentValidatorCompositeMap fieldValidators;
 	@NonNull private Set<AttributeContentValidator> attributeValidators;
 	
@@ -75,7 +72,7 @@ public class CollectionContentValidator {
 				.collect(Collectors.toSet());
 		
 		if(!results.isEmpty()) {
-			throw new CollectionContentValidationException(results);
+			throw new ContentValidationException(results);
 		}
 	}
 	

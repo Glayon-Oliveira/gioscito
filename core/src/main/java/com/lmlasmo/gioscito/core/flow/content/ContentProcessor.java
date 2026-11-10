@@ -2,17 +2,20 @@ package com.lmlasmo.gioscito.core.flow.content;
 
 import com.lmlasmo.gioscito.core.flow.content.update.UpdateContent;
 
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
-public class CollectionContentProcessor {
+@AllArgsConstructor
+public class ContentProcessor {
 
 	@Getter @NonNull private String name;
-	@NonNull private CollectionContentParser parser;
-	@NonNull private CollectionContentValidator validator;
-	@NonNull private CollectionContentTransformer transformer;
+	@NonNull private ContentParser parser;
+	@NonNull private ContentValidator validator;
+	@NonNull private ContentTransformer transformer;
+	@Getter boolean collection = false;
 	
 	public Content process(Content content) {
 		Content result = parser.parse(content);

@@ -10,7 +10,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
-import com.lmlasmo.gioscito.core.flow.content.CollectionContentParserException;
+import com.lmlasmo.gioscito.core.flow.content.ContentParserException;
 import com.lmlasmo.gioscito.core.flow.content.FieldContentParser;
 import com.lmlasmo.gioscito.core.flow.content.FieldContentParserMap;
 import com.lmlasmo.gioscito.core.flow.content.ParserResult;
@@ -195,7 +195,7 @@ public class PsQueryProducer {
     	if(result.isSucessful()) {
     		return result.getValue();
     	}else {
-    		throw new CollectionContentParserException(Map.of(key, result.getErrors()));
+    		throw new ContentParserException(Map.of(key, result.getErrors()));
     	}
     }
     

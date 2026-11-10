@@ -10,10 +10,10 @@ import java.util.function.Function;
 import org.junit.jupiter.api.function.Executable;
 import org.opentest4j.AssertionFailedError;
 
-import com.lmlasmo.gioscito.core.flow.content.CollectionContentParserException;
-import com.lmlasmo.gioscito.core.flow.content.CollectionContentProcessorMap;
-import com.lmlasmo.gioscito.core.flow.content.CollectionContentValidationException;
+import com.lmlasmo.gioscito.core.flow.content.ContentParserException;
 import com.lmlasmo.gioscito.core.flow.content.Content;
+import com.lmlasmo.gioscito.core.flow.content.ContentProcessorMap;
+import com.lmlasmo.gioscito.core.flow.content.ContentValidationException;
 import com.lmlasmo.gioscito.core.schema.CollectionSchema;
 import com.lmlasmo.gioscito.core.schema.FieldSchema;
 import com.lmlasmo.gioscito.core.schema.FieldType;
@@ -32,7 +32,7 @@ public class ContentProcessorTestTool {
 
 		FullSchema fullSchema = SchemaTestTool.loadSchema(schemaPath);
 
-		CollectionContentProcessorMap processorMap = ContentTestTool.generator().generate(fullSchema);
+		ContentProcessorMap processorMap = ContentTestTool.generator().generate(fullSchema);
 		
 		Executable exec = () -> {
 			for (CollectionSchema collection : fullSchema.getCollections()) {
@@ -49,7 +49,7 @@ public class ContentProcessorTestTool {
 				assertDoesNotThrow(exec);
 			}
 		} catch (AssertionFailedError e) {
-			if(e.getCause() instanceof CollectionContentParserException ce) {
+			if(e.getCause() instanceof ContentParserException ce) {
 				StringBuilder messageBuilder = new StringBuilder();
 
 				ce.getFieldsErrors().forEach((k, ers) -> {
@@ -62,7 +62,7 @@ public class ContentProcessorTestTool {
 				});
 
 				throw new RuntimeException(messageBuilder.toString());
-			}else if(e.getCause() instanceof CollectionContentValidationException ce) {
+			}else if(e.getCause() instanceof ContentValidationException ce) {
 				StringBuilder messageBuilder = new StringBuilder();
 
 				ce.getFailedResults().forEach(r -> {
@@ -79,7 +79,7 @@ public class ContentProcessorTestTool {
 		}
 	}
 
-	public static void process(CollectionContentProcessorMap processorMap, CollectionSchema collection, Map<String, Object> content) {
+	public static void process(ContentProcessorMap processorMap, CollectionSchema collection, Map<String, Object> content) {
 		processorMap.get(collection.getName()).process(new Content(content));
 	}
 

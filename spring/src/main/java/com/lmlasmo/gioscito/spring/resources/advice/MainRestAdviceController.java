@@ -15,8 +15,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import com.lmlasmo.gioscito.core.flow.content.CollectionContentParserException;
-import com.lmlasmo.gioscito.core.flow.content.CollectionContentValidationException;
+import com.lmlasmo.gioscito.core.flow.content.ContentParserException;
+import com.lmlasmo.gioscito.core.flow.content.ContentValidationException;
 import com.lmlasmo.gioscito.core.flow.content.ParserError;
 import com.lmlasmo.gioscito.core.flow.content.UnknownFieldsException;
 import com.lmlasmo.gioscito.core.flow.content.update.NestedArrayOperationException;
@@ -46,9 +46,9 @@ public class MainRestAdviceController {
 				);
 	}
 	
-	@ExceptionHandler(CollectionContentParserException.class)
+	@ExceptionHandler(ContentParserException.class)
 	@ResponseStatus(code = HttpStatus.BAD_REQUEST)
-	public ProblemDetail contentParser(CollectionContentParserException e) {
+	public ProblemDetail contentParser(ContentParserException e) {
 		Map<String, Object> me = new HashMap<>();
 		
 		e.getFieldsErrors().forEach((f, er) -> {
@@ -62,9 +62,9 @@ public class MainRestAdviceController {
 		return new ProblemDetail(HttpStatus.CONFLICT, "Parser failed", Map.of("errors", me));
 	}
 	
-	@ExceptionHandler(CollectionContentValidationException.class)
+	@ExceptionHandler(ContentValidationException.class)
 	@ResponseStatus(code = HttpStatus.BAD_REQUEST)
-	public ProblemDetail contentValidation(CollectionContentValidationException e) {
+	public ProblemDetail contentValidation(ContentValidationException e) {
 		Map<String, Set<String>> me = new HashMap<>();
 		
 		e.getFailedResults()

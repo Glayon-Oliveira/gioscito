@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import com.lmlasmo.gioscito.core.flow.content.CollectionContentValidationException;
+import com.lmlasmo.gioscito.core.flow.content.ContentValidationException;
 import com.lmlasmo.gioscito.core.schema.ArrayType;
 import com.lmlasmo.gioscito.core.schema.FieldConstraint;
 import com.lmlasmo.gioscito.core.schema.FieldSchema;
@@ -50,7 +50,7 @@ class ContentConstraintTest {
 		ContentProcessorTestTool.assertLoadable(
 				"/schema/constraint/test-notnull.yaml",
 				clazz,
-				CollectionContentValidationException.class,
+				ContentValidationException.class,
 				field -> null);
 	}
 	
@@ -68,7 +68,7 @@ class ContentConstraintTest {
 		ContentProcessorTestTool.assertLoadable(
 				"/schema/constraint/test-notblank.yaml",
 				StringType.class,
-				CollectionContentValidationException.class,
+				ContentValidationException.class,
 				field -> ""
 				);
 	}
@@ -87,7 +87,7 @@ class ContentConstraintTest {
 		ContentProcessorTestTool.assertLoadable(
 				"/schema/constraint/test-max.yaml",
 				IntegerType.class,
-				CollectionContentValidationException.class,
+				ContentValidationException.class,
 				field -> {
 					MaxConstraint max = extractConstraint(field, MaxConstraint.class);
 				
@@ -112,7 +112,7 @@ class ContentConstraintTest {
 		ContentProcessorTestTool.assertLoadable(
 				"/schema/constraint/test-min.yaml",
 				IntegerType.class,
-				CollectionContentValidationException.class,
+				ContentValidationException.class,
 				field -> {
 					MinConstraint min = extractConstraint(field, MinConstraint.class);
 					
@@ -137,7 +137,7 @@ class ContentConstraintTest {
 		ContentProcessorTestTool.assertLoadable(
 				"/schema/constraint/test-size.yaml",
 				StringType.class,
-				CollectionContentValidationException.class,
+				ContentValidationException.class,
 				field -> {
 					SizeConstraint size = extractConstraint(field, SizeConstraint.class);
 					
@@ -182,7 +182,7 @@ class ContentConstraintTest {
 		ContentProcessorTestTool.assertLoadable(
 				"/schema/constraint/test-length.yaml",
 				ArrayType.class,
-				CollectionContentValidationException.class,
+				ContentValidationException.class,
 				field -> {
 					LengthConstraint length = extractConstraint(field, LengthConstraint.class);
 					
@@ -219,7 +219,7 @@ class ContentConstraintTest {
 		ContentProcessorTestTool.assertLoadable(
 				"/schema/constraint/test-future.yaml",
 				DateTimeType.class,
-				CollectionContentValidationException.class,
+				ContentValidationException.class,
 				field -> LocalDateTime.now().minusMinutes(1)
 				);
 	}
@@ -238,7 +238,7 @@ class ContentConstraintTest {
 		ContentProcessorTestTool.assertLoadable(
 				"/schema/constraint/test-past.yaml",
 				DateTimeType.class,
-				CollectionContentValidationException.class,
+				ContentValidationException.class,
 				field -> LocalDateTime.now().plusMinutes(1)
 				);
 	}
@@ -257,7 +257,7 @@ class ContentConstraintTest {
 		ContentProcessorTestTool.assertLoadable(
 				"/schema/constraint/test-regex.yaml",
 				StringType.class,
-				CollectionContentValidationException.class,
+				ContentValidationException.class,
 				field -> UUID.randomUUID().toString()
 				);
 	}

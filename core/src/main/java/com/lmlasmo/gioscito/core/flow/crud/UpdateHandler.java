@@ -4,8 +4,8 @@ import java.util.Set;
 
 import com.lmlasmo.gioscito.core.flow.ReactiveSingler;
 import com.lmlasmo.gioscito.core.flow.ReactiveSingler.SinglerContextBuilder;
-import com.lmlasmo.gioscito.core.flow.content.CollectionContentProcessor;
 import com.lmlasmo.gioscito.core.flow.content.Content;
+import com.lmlasmo.gioscito.core.flow.content.ContentProcessor;
 import com.lmlasmo.gioscito.core.flow.content.update.UpdateContent;
 import com.lmlasmo.gioscito.core.flow.crud.hook.OnUpdate;
 import com.lmlasmo.gioscito.core.flow.crud.interceptor.InputInterceptor;
@@ -25,7 +25,7 @@ public class UpdateHandler {
 	@NonNull @Getter
 	private String collectionName;
 		
-	@NonNull private CollectionContentProcessor contentProcessor;
+	@NonNull private ContentProcessor contentProcessor;
 	@NonNull private Set<InputInterceptor> inputInterceptors;
 	@NonNull private Set<OutputInterceptor> outputInterceptors;
 	@NonNull private Set<OnUpdate> onUpdates;

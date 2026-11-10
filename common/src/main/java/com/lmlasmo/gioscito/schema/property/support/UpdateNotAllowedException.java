@@ -4,11 +4,11 @@ import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
-import com.lmlasmo.gioscito.core.flow.content.CollectionContentValidationException;
+import com.lmlasmo.gioscito.core.flow.content.ContentValidationException;
 import com.lmlasmo.gioscito.core.flow.content.FieldValidationError;
 import com.lmlasmo.gioscito.core.flow.content.FieldValidationResult;
 
-public class UpdateNotAllowedException extends CollectionContentValidationException {
+public class UpdateNotAllowedException extends ContentValidationException {
 
 	private static final long serialVersionUID = 1L;
 	

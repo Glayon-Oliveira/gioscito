@@ -14,7 +14,7 @@ import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
-public class CollectionContentParser {
+public class ContentParser {
 
 	@NonNull private FieldContentParserMap parserMap;
 	
@@ -37,7 +37,7 @@ public class CollectionContentParser {
 		}
 		
 		if(!fieldsErrors.isEmpty()) {
-			throw new CollectionContentParserException(fieldsErrors);
+			throw new ContentParserException(fieldsErrors);
 		}
 		
 		return rebuilder.build();
@@ -62,7 +62,7 @@ public class CollectionContentParser {
 		}
 		
 		if(!fieldsErrors.isEmpty()) {
-			throw new CollectionContentParserException(fieldsErrors);
+			throw new ContentParserException(fieldsErrors);
 		}
 		
 		return content;

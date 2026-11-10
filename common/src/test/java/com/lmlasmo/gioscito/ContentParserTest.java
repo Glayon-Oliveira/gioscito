@@ -10,7 +10,7 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
-import com.lmlasmo.gioscito.core.flow.content.CollectionContentParserException;
+import com.lmlasmo.gioscito.core.flow.content.ContentParserException;
 import com.lmlasmo.gioscito.core.schema.ArrayType;
 import com.lmlasmo.gioscito.core.schema.FieldSchema;
 import com.lmlasmo.gioscito.core.schema.FieldType;
@@ -34,7 +34,7 @@ class ContentParserTest {
 		ContentProcessorTestTool.assertLoadable(
 				"/schema/type/test-string.yaml",
 				StringType.class,
-				CollectionContentParserException.class,
+				ContentParserException.class,
 				field -> new Object()
 				);
 	}
@@ -53,7 +53,7 @@ class ContentParserTest {
 		ContentProcessorTestTool.assertLoadable(
 				"/schema/type/test-integer.yaml",
 				IntegerType.class,
-				CollectionContentParserException.class,
+				ContentParserException.class,
 				field -> ""
 				);
 	}
@@ -72,7 +72,7 @@ class ContentParserTest {
 		ContentProcessorTestTool.assertLoadable(
 				"/schema/type/test-decimal.yaml",
 				DecimalType.class,
-				CollectionContentParserException.class,
+				ContentParserException.class,
 				field -> ""
 				);
 	}
@@ -91,7 +91,7 @@ class ContentParserTest {
 		ContentProcessorTestTool.assertLoadable(
 				"/schema/type/test-boolean.yaml",
 				BooleanType.class,
-				CollectionContentParserException.class,
+				ContentParserException.class,
 				field -> ""
 				);
 	}
@@ -110,7 +110,7 @@ class ContentParserTest {
 		ContentProcessorTestTool.assertLoadable(
 				"/schema/type/test-uuid.yaml",
 				UUIDType.class,
-				CollectionContentParserException.class,
+				ContentParserException.class,
 				field -> "UUID"
 				);
 	}
@@ -129,7 +129,7 @@ class ContentParserTest {
 		ContentProcessorTestTool.assertLoadable(
 				"/schema/type/test-enum.yaml",
 				EnumType.class,
-				CollectionContentParserException.class,
+				ContentParserException.class,
 				field -> UUID.randomUUID().toString()
 				);
 	}
@@ -150,7 +150,7 @@ class ContentParserTest {
 		ContentProcessorTestTool.assertLoadable(
 				"/schema/type/test-date.yaml",
 				DateType.class,
-				CollectionContentParserException.class,
+				ContentParserException.class,
 				field -> new Date()
 				);
 	}
@@ -169,7 +169,7 @@ class ContentParserTest {
 		ContentProcessorTestTool.assertLoadable(
 				"/schema/type/test-time.yaml",
 				TimeType.class,
-				CollectionContentParserException.class,
+				ContentParserException.class,
 				field -> "Time"
 				);
 	}
@@ -188,7 +188,7 @@ class ContentParserTest {
 		ContentProcessorTestTool.assertLoadable(
 				"/schema/type/test-datetime.yaml",
 				DateTimeType.class,
-				CollectionContentParserException.class,
+				ContentParserException.class,
 				field -> LocalDateTime.now().toString()
 				);
 	}
@@ -207,7 +207,7 @@ class ContentParserTest {
 		ContentProcessorTestTool.assertLoadable(
 				"/schema/type/test-email.yaml",
 				EmailType.class,
-				CollectionContentParserException.class,
+				ContentParserException.class,
 				field -> "testexample.com"
 				);
 	}
@@ -226,7 +226,7 @@ class ContentParserTest {
 		ContentProcessorTestTool.assertLoadable(
 				"/schema/type/test-url.yaml",
 				URLType.class,
-				CollectionContentParserException.class,
+				ContentParserException.class,
 				field -> "google.com"
 				);
 	}

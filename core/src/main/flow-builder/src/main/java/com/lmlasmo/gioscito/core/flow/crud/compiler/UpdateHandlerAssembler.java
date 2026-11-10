@@ -3,8 +3,8 @@ package com.lmlasmo.gioscito.core.flow.crud.compiler;
 import java.util.Set;
 
 import com.lmlasmo.gioscito.core.GioscitoContext;
-import com.lmlasmo.gioscito.core.flow.content.CollectionContentProcessor;
-import com.lmlasmo.gioscito.core.flow.content.compiler.CollectionContentProcessorGenerator;
+import com.lmlasmo.gioscito.core.flow.content.ContentProcessor;
+import com.lmlasmo.gioscito.core.flow.content.compiler.ContentProcessorGenerator;
 import com.lmlasmo.gioscito.core.flow.crud.CRUDOperationType;
 import com.lmlasmo.gioscito.core.flow.crud.UpdateHandler;
 import com.lmlasmo.gioscito.core.flow.crud.hook.OnUpdate;
@@ -21,14 +21,14 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class UpdateHandlerAssembler {
 
-	@NonNull private CollectionContentProcessorGenerator processorGenerator;
+	@NonNull private ContentProcessorGenerator processorGenerator;
 	@NonNull private CollectionDataValidatorAssembler dataValidatorAssembler;
 	@NonNull private InterceptorsResolver interceptorsResolver;
 	@NonNull private HooksResolver hooksResolver;
 	
 	public UpdateHandlerAssembler(@NonNull GioscitoContext context) {
 		this(
-				new CollectionContentProcessorGenerator(context),
+				new ContentProcessorGenerator(context),
 			new CollectionDataValidatorAssembler(context),
 			new InterceptorsResolver(context),
 			new HooksResolver(context)
@@ -37,7 +37,7 @@ public class UpdateHandlerAssembler {
 	
 	public UpdateHandler assemble(CollectionSchema collection, CRUDRepository repository) {
 		CollectionDataValidator dataValidator = dataValidatorAssembler.assemble(collection);
-		CollectionContentProcessor contentProcessor = processorGenerator.generate(collection);
+		ContentProcessor contentProcessor = processorGenerator.generate(collection);
 		
 		Set<InputInterceptor> inputInterceptors = interceptorsResolver.resolveInput(collection, CRUDOperationType.UPDATE);
 		Set<OutputInterceptor> outputInterceptors = interceptorsResolver.resolveOutput(collection, CRUDOperationType.UPDATE);

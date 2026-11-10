@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-import com.lmlasmo.gioscito.core.flow.content.CollectionContentTransformerException;
+import com.lmlasmo.gioscito.core.flow.content.ContentTransformerException;
 import com.lmlasmo.gioscito.core.flow.content.FieldPropertyContentTransformer;
 import com.lmlasmo.gioscito.core.flow.content.compiler.FieldContentDispatcher;
 import com.lmlasmo.gioscito.core.flow.content.compiler.factory.NestedContentSupport.NestedContentOption;
@@ -82,7 +82,7 @@ public final class ArrayContentTransformerFactory {
 					try {
 						arrayValues.add(transformer.transform(item));
 					}catch(Exception e) {
-						throw new CollectionContentTransformerException("Failure in transforming the values of the '" + fieldName + "' field", e);
+						throw new ContentTransformerException("Failure in transforming the values of the '" + fieldName + "' field", e);
 					}
 				}
 			}
@@ -107,7 +107,7 @@ public final class ArrayContentTransformerFactory {
 					try {
 						arrayValues.add((PrimarySetterElement) transformer.transform(item));
 					}catch(Exception e) {
-						throw new CollectionContentTransformerException("Failure in transforming the values of the '" + fieldName + "' field", e);
+						throw new ContentTransformerException("Failure in transforming the values of the '" + fieldName + "' field", e);
 					}
 				}
 				
@@ -118,7 +118,7 @@ public final class ArrayContentTransformerFactory {
 				try {
 					element = transformer.transform(indexSetter.getSubElement());
 				}catch(Exception e) {
-					throw new CollectionContentTransformerException("Failure in transforming the values of the '" + fieldName + "' field", e);
+					throw new ContentTransformerException("Failure in transforming the values of the '" + fieldName + "' field", e);
 				}
 				
 				return new IndexSetterElement(
@@ -130,7 +130,7 @@ public final class ArrayContentTransformerFactory {
 				try {
 					element = transformer.transform(appendSetter.getSubElement());
 				}catch(Exception e) {
-					throw new CollectionContentTransformerException("Failure in transforming the values of the '" + fieldName + "' field", e);
+					throw new ContentTransformerException("Failure in transforming the values of the '" + fieldName + "' field", e);
 				}
 				
 				return new AppendSetterElement((PrimarySetterElement) element);
