@@ -5,6 +5,7 @@ import java.util.Map.Entry;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import com.lmlasmo.gioscito.core.GioscitoContext;
 import com.lmlasmo.gioscito.core.flow.content.AttributeContentTransformer;
 import com.lmlasmo.gioscito.core.flow.content.AttributeContentValidator;
 import com.lmlasmo.gioscito.core.flow.content.CollectionContentParser;
@@ -29,6 +30,13 @@ public class CollectionContentResolver {
 	@NonNull private FieldContentValidatorResolver fieldValidationResolver;
 	@NonNull private FieldContentTransformerResolver fieldTransformerResolver;
 	@NonNull private AttributeContentResolver attributeResolver;
+	
+	public CollectionContentResolver(@NonNull GioscitoContext context) {
+		this.fieldParserResolver = new FieldContentParserResolver(context);
+		this.fieldValidationResolver = new FieldContentValidatorResolver(context);
+		this.fieldTransformerResolver = new FieldContentTransformerResolver(context);
+		this.attributeResolver = new AttributeContentResolver(context);
+	}
 	
 	public CollectionContentProcessor resolve(CollectionSchema collectionSchema) {
 		String name = collectionSchema.getName();

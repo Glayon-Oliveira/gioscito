@@ -18,15 +18,17 @@ import org.junit.jupiter.api.TestInstance.Lifecycle;
 import com.lmlasmo.gioscito.core.flow.CollectionOperationExecutorMap;
 import com.lmlasmo.gioscito.core.flow.content.Content;
 import com.lmlasmo.gioscito.core.schema.FullSchema;
+import com.lmlasmo.gioscito.tool.FlowTestTool;
+import com.lmlasmo.gioscito.tool.SchemaTestTool;
 
 @TestInstance(Lifecycle.PER_CLASS)
-class CollectionReferenceTest extends AbstractFlowTest {
+class CollectionReferenceTest {
 
 	@Test
 	void shouldPersistCollectionWithRelationshipAndGet() throws Throwable {
-		FullSchema schema = schemaTestTool.loadSchema("/schema/type/test-collection.yaml");
+		FullSchema schema = SchemaTestTool.loadSchema("/schema/type/test-collection.yaml");
 		
-		CollectionOperationExecutorMap executor = flowTestTool.executorMap(schema, contentTestTool);
+		CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 		
 		Content referenced = create(
 				"referenced",
@@ -53,9 +55,9 @@ class CollectionReferenceTest extends AbstractFlowTest {
 	
 	@Test
 	void shouldRejectNonExistingRelationship() throws Throwable {
-		FullSchema schema = schemaTestTool.loadSchema("/schema/type/test-collection.yaml");
+		FullSchema schema = SchemaTestTool.loadSchema("/schema/type/test-collection.yaml");
 		
-		CollectionOperationExecutorMap executor = flowTestTool.executorMap(schema, contentTestTool);
+		CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 		
 		assertThrows(RuntimeException.class, () -> {
 			create(
@@ -74,9 +76,9 @@ class CollectionReferenceTest extends AbstractFlowTest {
 
 	@Test
 	void shouldRejectDuplicatedOneToOneRelationship() throws Throwable {
-		FullSchema schema = schemaTestTool.loadSchema("/schema/type/test-collection.yaml");
+		FullSchema schema = SchemaTestTool.loadSchema("/schema/type/test-collection.yaml");
 		
-		CollectionOperationExecutorMap executor = flowTestTool.executorMap(schema, contentTestTool);
+		CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 		
 		Content referenced = create(
 				"referenced",
@@ -98,9 +100,9 @@ class CollectionReferenceTest extends AbstractFlowTest {
 	@SuppressWarnings("unchecked")
 	@Test
 	void shouldPersistManyToManyRelationshipUsingCollectionArray() throws Throwable {
-		FullSchema schema = schemaTestTool.loadSchema("/schema/type/test-collection.yaml");
+		FullSchema schema = SchemaTestTool.loadSchema("/schema/type/test-collection.yaml");
 		
-		CollectionOperationExecutorMap executor = flowTestTool.executorMap(schema, contentTestTool);
+		CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 		
 		Content referenced1 = create(
 				"referenced",

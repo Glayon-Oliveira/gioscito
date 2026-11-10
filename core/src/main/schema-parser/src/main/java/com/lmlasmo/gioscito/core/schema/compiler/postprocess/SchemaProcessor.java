@@ -2,6 +2,8 @@ package com.lmlasmo.gioscito.core.schema.compiler.postprocess;
 
 import java.util.Set;
 
+import com.lmlasmo.gioscito.core.GioscitoContext;
+import com.lmlasmo.gioscito.core.SchemaProvider;
 import com.lmlasmo.gioscito.core.schema.FullSchema;
 import com.lmlasmo.gioscito.core.util.PreValidator;
 
@@ -13,14 +15,31 @@ public class SchemaProcessor {
 	
 	@NonNull private ComponentValidatorRegistry validatorRegistry;
 	@NonNull private ComponentTransformerRegistry transformerRegistry;
+	@NonNull private SchemaProvider schemaProvider;
+	
+	public SchemaProcessor(GioscitoContext context) {
+		this(
+			context.getComponentValidatorRegistry(),
+			context.getComponentTransformerRegistry(),
+			context.getSchemaProvider()
+		);
+	}
 	
 	public FullSchema process(@NonNull FullSchema schema) {
+		setFullSchema(schema, false);
+		
 		FullSchema transformed = transformStructReferences(schema);
+		setFullSchema(transformed, false);
+		
 		transformed = transform(transformed, true, transformerRegistry.getTransformers());
+		setFullSchema(transformed, false);
 		
 		validate(transformed);
 		
-		return transform(transformed, false, transformerRegistry.getTransformers());	
+		transformed = transform(transformed, false, transformerRegistry.getTransformers());
+		setFullSchema(transformed, true);
+		
+		return transformed;
 	}
 	
 	private FullSchema transformStructReferences(FullSchema schema) {
@@ -55,6 +74,10 @@ public class SchemaProcessor {
 		if(result.isFailure()) {
 			throw new FullSchemaValidationException(result.getErrors());
 		}
+	}
+	
+	private void setFullSchema(FullSchema schema, boolean finished) {
+		((SchemaProviderImpl) this.schemaProvider).setFullSchema(schema, finished);
 	}
 	
 }

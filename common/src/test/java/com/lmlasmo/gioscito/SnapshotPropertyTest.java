@@ -32,15 +32,17 @@ import com.lmlasmo.gioscito.core.flow.content.update.UpdateContent;
 import com.lmlasmo.gioscito.core.flow.content.update.ValueSetterElement;
 import com.lmlasmo.gioscito.core.flow.content.update.ValueUnsetterElement;
 import com.lmlasmo.gioscito.core.schema.FullSchema;
+import com.lmlasmo.gioscito.tool.FlowTestTool;
+import com.lmlasmo.gioscito.tool.SchemaTestTool;
 
 @TestInstance(Lifecycle.PER_CLASS)
-public class SnapshotPropertyTest extends AbstractFlowTest {
+public class SnapshotPropertyTest {
 
 	@Test
 	@SuppressWarnings("unchecked")
 	void shouldPopulateSnapshotFieldsInCreate() throws Throwable {
-		FullSchema schema = schemaTestTool.loadSchema("/schema/property/test-snapshot.yaml");
-	    CollectionOperationExecutorMap executor = flowTestTool.executorMap(schema, contentTestTool);
+		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-snapshot.yaml");
+	    CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 	    
 		Content user = create(
 				"users",
@@ -66,8 +68,8 @@ public class SnapshotPropertyTest extends AbstractFlowTest {
 	@RepeatedTest(2)
 	@SuppressWarnings("unchecked")
 	void shouldPopulateNullWhenSnapshotPathCannotBeResolved(RepetitionInfo info) throws Throwable {
-		FullSchema schema = schemaTestTool.loadSchema("/schema/property/test-snapshot.yaml");
-	    CollectionOperationExecutorMap executor = flowTestTool.executorMap(schema, contentTestTool);
+		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-snapshot.yaml");
+	    CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 	    
 	    Map<String, Object> profile = new HashMap<>();
 		profile.put("bio", null);
@@ -93,8 +95,8 @@ public class SnapshotPropertyTest extends AbstractFlowTest {
 
 	@Test
 	void shouldNotRecalculateSnapshotAfterSourceUpdate() throws Throwable {
-		FullSchema schema = schemaTestTool.loadSchema("/schema/property/test-snapshot.yaml");
-	    CollectionOperationExecutorMap executor = flowTestTool.executorMap(schema, contentTestTool);
+		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-snapshot.yaml");
+	    CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 	    
 		Content user = create("users", Map.of("username", "john"), executor);
 		Content post = create("posts", Map.of("author", user.getValue("id")), executor);
@@ -116,8 +118,8 @@ public class SnapshotPropertyTest extends AbstractFlowTest {
 	@Test
 	@SuppressWarnings("unchecked")
 	void shouldPopulateSnapshotArrayFieldsOnCreate() throws Throwable {
-		FullSchema schema = schemaTestTool.loadSchema("/schema/property/test-snapshot.yaml");
-	    CollectionOperationExecutorMap executor = flowTestTool.executorMap(schema, contentTestTool);
+		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-snapshot.yaml");
+	    CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 	    
 	    Content user1 = create(
 				"users",
@@ -177,8 +179,8 @@ public class SnapshotPropertyTest extends AbstractFlowTest {
 	@Test
 	@SuppressWarnings("unchecked")
 	void shouldPopulateNullItemsWhenIdIsNull() throws Throwable {
-		FullSchema schema = schemaTestTool.loadSchema("/schema/property/test-snapshot.yaml");
-	    CollectionOperationExecutorMap executor = flowTestTool.executorMap(schema, contentTestTool);
+		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-snapshot.yaml");
+	    CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 	    
 	    List<String> ids = new ArrayList<>();
 	    ids.add(null);
@@ -196,8 +198,8 @@ public class SnapshotPropertyTest extends AbstractFlowTest {
 	@RepeatedTest(2)
 	@SuppressWarnings("unchecked")
 	void shouldPopulateNullOnItemWhenSnapshotPathCannotBeResolved(RepetitionInfo info) throws Throwable {
-		FullSchema schema = schemaTestTool.loadSchema("/schema/property/test-snapshot.yaml");
-	    CollectionOperationExecutorMap executor = flowTestTool.executorMap(schema, contentTestTool);
+		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-snapshot.yaml");
+	    CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 	    
 	    Map<String, Object> body = null;
 	    
@@ -238,8 +240,8 @@ public class SnapshotPropertyTest extends AbstractFlowTest {
 	@SuppressWarnings("unchecked")
 	@Test
 	void shouldUpdateSnapshotWhenIdChanges() throws Throwable {
-		FullSchema schema = schemaTestTool.loadSchema("/schema/property/test-snapshot.yaml");
-	    CollectionOperationExecutorMap executor = flowTestTool.executorMap(schema, contentTestTool);
+		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-snapshot.yaml");
+	    CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 	    
 		Content user1 = create(
 				"users",
@@ -286,8 +288,8 @@ public class SnapshotPropertyTest extends AbstractFlowTest {
 	
 	@Test
 	void shouldUpdateSnapshotsWithNullWhenIdIsNull() throws Throwable {
-		FullSchema schema = schemaTestTool.loadSchema("/schema/property/test-snapshot.yaml");
-	    CollectionOperationExecutorMap executor = flowTestTool.executorMap(schema, contentTestTool);
+		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-snapshot.yaml");
+	    CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 	    
 		Content user = create("users", Map.of("username", "john"), executor);
 		Content post = create("posts", Map.of("author", user.getValue("id")), executor);
@@ -312,8 +314,8 @@ public class SnapshotPropertyTest extends AbstractFlowTest {
 	@Test
 	@SuppressWarnings("unchecked")
 	void shouldUpdateSnapshotFieldsWhenReplacingIds() throws Throwable {
-		FullSchema schema = schemaTestTool.loadSchema("/schema/property/test-snapshot.yaml");
-	    CollectionOperationExecutorMap executor = flowTestTool.executorMap(schema, contentTestTool);
+		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-snapshot.yaml");
+	    CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 	    
 	    Content user1 = create("users", userBody("john", "developer", 30), executor);
 		Content user2 = create("users", userBody("carter", "mail carrier", 24), executor);
@@ -377,8 +379,8 @@ public class SnapshotPropertyTest extends AbstractFlowTest {
 	@Test
 	@SuppressWarnings("unchecked")
 	void shouldUpdateSnapshotFieldsWhenSetIdInIndex() throws Throwable {
-		FullSchema schema = schemaTestTool.loadSchema("/schema/property/test-snapshot.yaml");
-	    CollectionOperationExecutorMap executor = flowTestTool.executorMap(schema, contentTestTool);
+		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-snapshot.yaml");
+	    CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 	    
 	    Content user1 = create("users", userBody("john", "developer", 30), executor);
 		Content user2 = create("users", userBody("carter", "mail carrier", 24), executor);
@@ -423,8 +425,8 @@ public class SnapshotPropertyTest extends AbstractFlowTest {
 	@Test
 	@SuppressWarnings("unchecked")
 	void shouldUpdateSnapshotFieldsWhenAppendId() throws Throwable {
-		FullSchema schema = schemaTestTool.loadSchema("/schema/property/test-snapshot.yaml");
-	    CollectionOperationExecutorMap executor = flowTestTool.executorMap(schema, contentTestTool);
+		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-snapshot.yaml");
+	    CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 	    
 	    Content user1 = create("users", userBody("john", "developer", 30), executor);
 		Content user2 = create("users", userBody("carter", "mail carrier", 24), executor);
@@ -468,8 +470,8 @@ public class SnapshotPropertyTest extends AbstractFlowTest {
 	
 	@Test
 	void shouldRemoveSnapshotsWhenUnsetId() throws Throwable {
-		FullSchema schema = schemaTestTool.loadSchema("/schema/property/test-snapshot.yaml");
-	    CollectionOperationExecutorMap executor = flowTestTool.executorMap(schema, contentTestTool);
+		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-snapshot.yaml");
+	    CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 	    
 		Content user = create("users", Map.of("username", "john"), executor);
 		Content post = create("posts", Map.of("author", user.getValue("id")), executor);
@@ -494,8 +496,8 @@ public class SnapshotPropertyTest extends AbstractFlowTest {
 	@SuppressWarnings("unchecked")
 	@Test
 	void shouldRemoveSnapshotItemWhenUnsetIdInIndex() throws Throwable {
-		FullSchema schema = schemaTestTool.loadSchema("/schema/property/test-snapshot.yaml");
-	    CollectionOperationExecutorMap executor = flowTestTool.executorMap(schema, contentTestTool);
+		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-snapshot.yaml");
+	    CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 	    
 		Content user = create("users", Map.of("username", "john"), executor);
 		Content post = create("posts", Map.of("colaboration", List.of(user.getValue("id"))), executor);

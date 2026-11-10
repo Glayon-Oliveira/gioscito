@@ -71,16 +71,14 @@ public class FieldPropertiesCommonModule extends AbstractRegistration implements
 	
 	@Override
 	public void register() {
-		CRUDRepository repository = get(CRUDRepository.class);
-		
 		getAndExecute(FieldParserRegistry.class, this::register);
 		getAndExecute(ComponentValidatorRegistry.class, this::register);
 		getAndExecute(ComponentTransformerRegistry.class, this::register);
 		getAndExecute(FieldContentValidatorFactoryRegistry.class, this::register);
 		getAndExecute(FieldContentTransformerFactoryRegistry.class, this::register);
-		getAndExecute(DataValidatorFactoryRegistry.class, r -> register(r, repository));
-		getAndExecute(InterceptorFactoryRegistry.class, r -> register(r, repository));
-		getAndExecute(HookFactoryRegistry.class, r -> register(r, repository));
+		getAndExecute(DataValidatorFactoryRegistry.class, r -> register(r));
+		getAndExecute(InterceptorFactoryRegistry.class, r -> register(r));
+		getAndExecute(HookFactoryRegistry.class, r -> register(r));
 	}
 	
 	protected void register(FieldParserRegistry registry) {
@@ -104,18 +102,18 @@ public class FieldPropertiesCommonModule extends AbstractRegistration implements
 		registry.addProperty(DinstintPropertySupport.contentTransformerFactory());
 	}
 	
-	protected void register(DataValidatorFactoryRegistry registry, CRUDRepository repository) {}
+	protected void register(DataValidatorFactoryRegistry registry) {}
 	
-	protected void register(HookFactoryRegistry registry, CRUDRepository repository) {
-		registry.addDelete(new CascadeDeleteHook(repository));
+	protected void register(HookFactoryRegistry registry) {
+		registry.addDelete(new CascadeDeleteHook());
 	}
 
-	protected void register(InterceptorFactoryRegistry registry, CRUDRepository repository) {
+	protected void register(InterceptorFactoryRegistry registry) {
 		registry.addInput(new UpdatedInputInterceptorFactory())
 		.addInput(new ReadonlyInputInterceptorFactory())
 		.addInput(new RequiredInputInterceptorFactory())
-		.addInput(new CascadeDeleteInputInterceptorFactory(repository))
-		.addInput(new SnapshotInputInterceptorFactory(repository));
+		.addInput(new CascadeDeleteInputInterceptorFactory())
+		.addInput(new SnapshotInputInterceptorFactory());
 	}
 
 }

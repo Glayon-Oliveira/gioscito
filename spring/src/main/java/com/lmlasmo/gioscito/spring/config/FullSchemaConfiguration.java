@@ -2,38 +2,27 @@ package com.lmlasmo.gioscito.spring.config;
 
 import java.io.IOException;
 import java.util.Set;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.DependsOn;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.ResourceLoader;
 
+import com.lmlasmo.gioscito.core.GioscitoContext;
+import com.lmlasmo.gioscito.core.schema.CollectionReservedFieldNames;
 import com.lmlasmo.gioscito.core.schema.FullSchema;
 import com.lmlasmo.gioscito.core.schema.SystemField;
 import com.lmlasmo.gioscito.core.schema.compiler.SchemaGenerator;
-import com.lmlasmo.gioscito.core.schema.compiler.SchemaGeneratorBuilder;
 import com.lmlasmo.gioscito.core.schema.compiler.SchemaLoader;
-import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldParserRegistry;
-import com.lmlasmo.gioscito.core.schema.compiler.parser.ResourceComponentParserRegistry;
-import com.lmlasmo.gioscito.core.schema.compiler.postprocess.ComponentTransformerRegistry;
-import com.lmlasmo.gioscito.core.schema.compiler.postprocess.ComponentValidatorRegistry;
 import com.lmlasmo.gioscito.schema.compiler.YAMLSchemaLoader;
 
 import lombok.AllArgsConstructor;
 
 @AllArgsConstructor
 @Configuration
-@DependsOn("registryBootstrap")
 public class FullSchemaConfiguration {
-	
-	private FieldParserRegistry fieldParserRegistry;
-	private ResourceComponentParserRegistry resourceParserRegistry;
-	private ComponentValidatorRegistry validatorRegistry;
-	private ComponentTransformerRegistry transformerRegistry;
 	
 	@Bean
 	public SchemaLoader schemaLoader() {
@@ -41,21 +30,13 @@ public class FullSchemaConfiguration {
 	}
 	
 	@Bean
-	public SchemaGenerator schemaGenerator(SchemaLoader loader, Set<SystemField> fields) {
-		Set<String> reservedFields = fields.stream()
-				.map(SystemField::getName)
-				.collect(Collectors.toSet());
-		
-		SchemaGeneratorBuilder builder = SchemaGeneratorBuilder.newInstance(loader)
-				.withLoader(loader)
-				.withReservedTopFieldNames(reservedFields);
-		
-			builder.withRegistry(fieldParserRegistry);
-			builder.withRegistry(validatorRegistry);
-			builder.withRegistry(transformerRegistry);
-			builder.withRegistry(resourceParserRegistry);
-		
-		return builder.build();
+	public CollectionReservedFieldNames reservedFieldNames(Set<SystemField> fields) {
+		return new CollectionReservedFieldNames(fields);
+	}
+	
+	@Bean
+	public SchemaGenerator schemaGenerator(SchemaLoader loader, GioscitoContext context) {
+		return new SchemaGenerator(loader, context);
 	}
 	
 	@Bean

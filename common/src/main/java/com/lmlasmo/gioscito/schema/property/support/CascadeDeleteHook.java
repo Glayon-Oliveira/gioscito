@@ -2,8 +2,10 @@ package com.lmlasmo.gioscito.schema.property.support;
 
 import java.util.List;
 
+import com.lmlasmo.gioscito.core.flow.FlowBuilderContext;
 import com.lmlasmo.gioscito.core.flow.ReactiveSingler;
 import com.lmlasmo.gioscito.core.flow.ReactiveSingler.SinglerContextBuilder;
+import com.lmlasmo.gioscito.core.flow.WithFlowBuilderContext;
 import com.lmlasmo.gioscito.core.flow.crud.hook.OnDelete;
 import com.lmlasmo.gioscito.core.flow.crud.hook.OnDeleteFactory;
 import com.lmlasmo.gioscito.core.flow.data.CRUDRepository;
@@ -13,16 +15,23 @@ import com.lmlasmo.gioscito.core.schema.CollectionSchema;
 import com.lmlasmo.gioscito.schema.type.CollectionReferenceType.References;
 
 import lombok.NonNull;
-import lombok.RequiredArgsConstructor;
 
-@RequiredArgsConstructor
-public class CascadeDeleteHook implements OnDeleteFactory {
+public class CascadeDeleteHook implements OnDeleteFactory, WithFlowBuilderContext {
 	
-	@NonNull private CRUDRepository repository;
+	private CRUDRepository repository;
+	
+	@Override
+	public void setContext(@NonNull FlowBuilderContext context) {
+		this.repository = context.getRepository();
+	}
 
 	@SuppressWarnings("unchecked")
 	@Override
 	public OnDelete create(CollectionSchema collection) {
+		if(this.repository == null) {
+			throw new IllegalStateException("The context was not provided");
+		}
+		
 		References references = collection.getAttributes()
 				.stream()
 				.filter(References.class::isInstance)

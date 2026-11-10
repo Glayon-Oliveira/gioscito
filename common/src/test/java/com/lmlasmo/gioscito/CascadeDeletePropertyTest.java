@@ -20,14 +20,16 @@ import com.lmlasmo.gioscito.core.flow.CollectionOperationExecutorMap;
 import com.lmlasmo.gioscito.core.flow.content.Content;
 import com.lmlasmo.gioscito.core.schema.FullSchema;
 import com.lmlasmo.gioscito.schema.property.support.DeleteRestrictedException;
+import com.lmlasmo.gioscito.tool.FlowTestTool;
+import com.lmlasmo.gioscito.tool.SchemaTestTool;
 
 @TestInstance(Lifecycle.PER_CLASS)
-public class CascadeDeletePropertyTest extends AbstractFlowTest {
+public class CascadeDeletePropertyTest {
 
 	@Test
 	void shouldCascadeDeletePostsBySimpleRelationship() throws Throwable {
-		FullSchema schema = schemaTestTool.loadSchema("/schema/property/test-cascade-delete.yaml");
-	    CollectionOperationExecutorMap executor = flowTestTool.executorMap(schema, contentTestTool);
+		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-cascade-delete.yaml");
+	    CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 	    
 		Content user = create("users", Map.of("username", UUID.randomUUID().toString()), executor);
 
@@ -44,8 +46,8 @@ public class CascadeDeletePropertyTest extends AbstractFlowTest {
 
 	@Test
 	void shouldCascadeDeletePostsByArrayRelationship() throws Throwable {
-		FullSchema schema = schemaTestTool.loadSchema("/schema/property/test-cascade-delete.yaml");
-	    CollectionOperationExecutorMap executor = flowTestTool.executorMap(schema, contentTestTool);
+		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-cascade-delete.yaml");
+	    CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 	    
 		Content u1 = create("users", Map.of("username", UUID.randomUUID().toString()), executor);
 
@@ -64,8 +66,8 @@ public class CascadeDeletePropertyTest extends AbstractFlowTest {
 
 	@RepeatedTest(2)
 	void shouldRestrictDeletingReferencedUserBySimpleRelationship(RepetitionInfo info) throws Throwable {
-		FullSchema schema = schemaTestTool.loadSchema("/schema/property/test-restrict-cascade-delete.yaml");
-		CollectionOperationExecutorMap executor = flowTestTool.executorMap(schema, contentTestTool);
+		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-restrict-cascade-delete.yaml");
+		CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 		
 		String fieldName = info.getCurrentRepetition() == 2 ? "author" : "featured_author";
 
@@ -80,8 +82,8 @@ public class CascadeDeletePropertyTest extends AbstractFlowTest {
 
 	@Test
 	void shouldRestrictDeletingReferencedUserByArrayRelationship() throws Throwable {
-		FullSchema schema = schemaTestTool.loadSchema("/schema/property/test-restrict-cascade-delete.yaml");
-		CollectionOperationExecutorMap executor = flowTestTool.executorMap(schema, contentTestTool);
+		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-restrict-cascade-delete.yaml");
+		CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 		
 		Content u1 = create("users", Map.of("username", UUID.randomUUID().toString()), executor);
 

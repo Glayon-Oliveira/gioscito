@@ -2,8 +2,9 @@ package com.lmlasmo.gioscito.core.flow.crud.compiler;
 
 import java.util.Set;
 
+import com.lmlasmo.gioscito.core.GioscitoContext;
 import com.lmlasmo.gioscito.core.flow.content.CollectionContentProcessor;
-import com.lmlasmo.gioscito.core.flow.content.CollectionContentProcessorMap;
+import com.lmlasmo.gioscito.core.flow.content.compiler.CollectionContentProcessorGenerator;
 import com.lmlasmo.gioscito.core.flow.crud.CRUDOperationType;
 import com.lmlasmo.gioscito.core.flow.crud.CreateHandler;
 import com.lmlasmo.gioscito.core.flow.crud.hook.OnCreate;
@@ -20,14 +21,23 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class CreateHandlerAssembler {
 	
-	@NonNull private CollectionContentProcessorMap processorMap;
+	@NonNull private CollectionContentProcessorGenerator processorGenerator;
 	@NonNull private CollectionDataValidatorAssembler dataValidatorAssembler;
 	@NonNull private InterceptorsResolver interceptorsResolver;
 	@NonNull private HooksResolver hooksResolver;
 	
+	public CreateHandlerAssembler(@NonNull GioscitoContext context) {
+		this(
+			new CollectionContentProcessorGenerator(context),
+			new CollectionDataValidatorAssembler(context),
+			new InterceptorsResolver(context),
+			new HooksResolver(context)
+		);
+	}
+	
 	public CreateHandler assemble(CollectionSchema collection, CRUDRepository repository) {
 		CollectionDataValidator dataValidator = dataValidatorAssembler.assemble(collection);
-		CollectionContentProcessor contentProcessor = processorMap.get(collection.getName());
+		CollectionContentProcessor contentProcessor = processorGenerator.generate(collection);
 		
 		Set<InputInterceptor> inputInterceptors = interceptorsResolver.resolveInput(collection, CRUDOperationType.CREATE);
 		Set<OutputInterceptor> outputInterceptors = interceptorsResolver.resolveOutput(collection, CRUDOperationType.CREATE);

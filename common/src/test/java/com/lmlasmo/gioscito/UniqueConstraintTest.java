@@ -19,15 +19,17 @@ import com.lmlasmo.gioscito.core.schema.FullSchema;
 import com.lmlasmo.gioscito.schema.type.StringType;
 import com.lmlasmo.gioscito.tool.ContentTestTool;
 import com.lmlasmo.gioscito.tool.FlowExecutionTestTool;
+import com.lmlasmo.gioscito.tool.FlowTestTool;
+import com.lmlasmo.gioscito.tool.SchemaTestTool;
 
 @TestInstance(Lifecycle.PER_CLASS)
-public class UniqueConstraintTest extends AbstractFlowTest {
+public class UniqueConstraintTest {
 
 	@Test
 	void shouldFailOnCreateWithDuplicateUniqueValue() throws IOException {
-		FullSchema schema = schemaTestTool.loadSchema("/schema/constraint/test-unique.yaml");
+		FullSchema schema = SchemaTestTool.loadSchema("/schema/constraint/test-unique.yaml");
 		
-		CollectionOperationExecutorMap executor = flowTestTool.executorMap(schema);
+		CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 		
 		for(CollectionSchema collection: schema.getCollections()) {
 			Map<String, Object> mapValues = new HashMap<>();
@@ -59,9 +61,9 @@ public class UniqueConstraintTest extends AbstractFlowTest {
 	
 	@Test
 	void shouldCreateWithoutConflit() throws IOException {
-		FullSchema schema = schemaTestTool.loadSchema("/schema/constraint/test-unique.yaml");
+		FullSchema schema = SchemaTestTool.loadSchema("/schema/constraint/test-unique.yaml");
 		
-		CollectionOperationExecutorMap executor = flowTestTool.executorMap(schema);
+		CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 		
 		for(CollectionSchema collection: schema.getCollections()) {
 			Supplier<Map<String, Object>> generateContent = () -> {

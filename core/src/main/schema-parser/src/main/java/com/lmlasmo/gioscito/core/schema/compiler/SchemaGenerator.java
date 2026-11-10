@@ -4,6 +4,7 @@ import java.io.File;
 import java.io.InputStream;
 import java.util.Map;
 
+import com.lmlasmo.gioscito.core.GioscitoContext;
 import com.lmlasmo.gioscito.core.schema.FullSchema;
 import com.lmlasmo.gioscito.core.schema.compiler.postprocess.SchemaProcessor;
 
@@ -16,6 +17,14 @@ public class SchemaGenerator {
 	@NonNull private SchemaLoader loader;
 	@NonNull private FullSchemaAssembler schemaAssembler;
 	@NonNull private SchemaProcessor processor;
+	
+	public SchemaGenerator(@NonNull SchemaLoader loader, @NonNull GioscitoContext context) {
+		this(
+			loader,
+			new FullSchemaAssembler(context),
+			new SchemaProcessor(context)
+		);
+	}
 
 	public FullSchema generate(File file) {
 		Map<String, Object> roughSchema = loader.load(file);
@@ -34,14 +43,6 @@ public class SchemaGenerator {
 		fullSchema = processor.process(fullSchema);
 		
 		return fullSchema;
-	}
-	
-	public static SchemaGeneratorBuilder newBuilder() {
-		return SchemaGeneratorBuilder.newInstance();
-	}
-	
-	public static SchemaGeneratorBuilder newBuilder(SchemaLoader loader) {
-		return SchemaGeneratorBuilder.newInstance(loader);
 	}
 	
 }

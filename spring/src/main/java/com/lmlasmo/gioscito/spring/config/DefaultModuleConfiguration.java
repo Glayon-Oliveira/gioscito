@@ -6,11 +6,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 
-import com.lmlasmo.gioscito.core.flow.content.compiler.factory.FieldContentParserFactoryRegistry;
-import com.lmlasmo.gioscito.core.flow.content.compiler.factory.FieldContentTransformerFactoryRegistry;
-import com.lmlasmo.gioscito.core.flow.content.compiler.factory.FieldContentValidatorFactoryRegistry;
-import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldParserRegistry;
-import com.lmlasmo.gioscito.core.schema.compiler.postprocess.ComponentValidatorRegistry;
 import com.lmlasmo.gioscito.registration.DefaultPropertyCommonModule;
 import com.lmlasmo.gioscito.schema.property.defaultoption.DefaultPropertyOptionParser;
 import com.lmlasmo.gioscito.schema.property.defaultoption.DefaultPropertyOptionParserRegistry;
@@ -23,24 +18,12 @@ import lombok.AllArgsConstructor;
 @Configuration
 public class DefaultModuleConfiguration {
 	
-	private FieldParserRegistry parserRegistry;
-	private ComponentValidatorRegistry componentValidatorRegistry;
-	private FieldContentParserFactoryRegistry contentParserFactoryRegistry;
-	private FieldContentTransformerFactoryRegistry contentTransformerFactoryRegistry;
-	private FieldContentValidatorFactoryRegistry contentValidatorFactoryRegistry;
-	
 	@Bean
 	@Primary
 	public DefaultPropertyCommonModule defaultPropertyModule(DefaultPropertyOptionParserRegistry optionParserRegistry,
 			DefaultPropertyOptionValidatorRegistry optionValidatorRegistry) {
 		
 		DefaultPropertyCommonModule module = new DefaultPropertyCommonModule();
-		
-		module.add(parserRegistry);
-		module.add(componentValidatorRegistry);
-		module.add(contentParserFactoryRegistry);
-		module.add(contentTransformerFactoryRegistry);
-		module.add(contentValidatorFactoryRegistry);
 		
 		module.add(optionParserRegistry);
 		module.add(optionValidatorRegistry);

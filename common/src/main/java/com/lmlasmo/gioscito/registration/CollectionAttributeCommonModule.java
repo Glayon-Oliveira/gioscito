@@ -5,7 +5,6 @@ import java.util.Set;
 import com.google.auto.service.AutoService;
 import com.lmlasmo.gioscito.core.flow.content.compiler.factory.AttributeContentFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.content.compiler.registration.AttributeContentRegistration;
-import com.lmlasmo.gioscito.core.flow.data.CRUDRepository;
 import com.lmlasmo.gioscito.core.flow.filter.FilterFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.registration.FilterRegistration;
 import com.lmlasmo.gioscito.core.util.AbstractRegistration;
@@ -28,14 +27,12 @@ public class CollectionAttributeCommonModule extends AbstractRegistration implem
 	
 	@Override
 	public void register() {
-		CRUDRepository repository = get(CRUDRepository.class);
-		
 		getAndExecute(AttributeContentFactoryRegistry.class, this::register);
-		getAndExecute(FilterFactoryRegistry.class, r -> register(r, repository));
+		getAndExecute(FilterFactoryRegistry.class, r -> register(r));
 	}
 	
 	protected void register(AttributeContentFactoryRegistry registry) {}
 	
-	protected void register(FilterFactoryRegistry registry, CRUDRepository repository) {}
+	protected void register(FilterFactoryRegistry registry) {}
 
 }

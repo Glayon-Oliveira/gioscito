@@ -3,6 +3,7 @@ package com.lmlasmo.gioscito.core.flow.crud.compiler;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import com.lmlasmo.gioscito.core.GioscitoContext;
 import com.lmlasmo.gioscito.core.flow.crud.CRUDOperationType;
 import com.lmlasmo.gioscito.core.flow.crud.interceptor.InputInterceptor;
 import com.lmlasmo.gioscito.core.flow.crud.interceptor.InterceptorFactoryRegistry;
@@ -16,6 +17,10 @@ import lombok.RequiredArgsConstructor;
 public class InterceptorsResolver {
 
 	@NonNull private InterceptorFactoryRegistry registry;
+	
+	public InterceptorsResolver(@NonNull GioscitoContext context) {
+		this.registry = context.getInterceptorFactoryRegistry();
+	}
 	
 	public Set<InputInterceptor> resolveInput(CollectionSchema collection, CRUDOperationType type) {
 		return registry.getInputFactories()

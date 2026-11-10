@@ -7,6 +7,14 @@ public interface Registration {
 	Set<Class<?>> requires();
 	
 	Registration add(Object entity);
+	
+	Set<Object> entities();
+	
+	boolean contains(Class<?> entity);
+	
+	default boolean contains(Object entity) {
+		return contains(entity.getClass());
+	}
 
 	void register();
 	

@@ -2,9 +2,7 @@ package com.lmlasmo.gioscito.registration;
 
 import java.util.Set;
 
-import com.lmlasmo.gioscito.core.flow.content.compiler.factory.FieldContentParserFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.content.compiler.factory.FieldContentTransformerFactoryRegistry;
-import com.lmlasmo.gioscito.core.flow.content.compiler.factory.FieldContentValidatorFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.content.compiler.registration.FieldContentParserRegistration;
 import com.lmlasmo.gioscito.core.flow.content.compiler.registration.FieldContentTransformerRegistration;
 import com.lmlasmo.gioscito.core.flow.content.compiler.registration.FieldContentValidatorRegistration;
@@ -79,13 +77,7 @@ public class DefaultPropertyCommonModule extends AbstractRegistration implements
 	}
 
 	protected void register(ComponentValidatorRegistry registry) {
-		DefaultSchemaValidator validator = new DefaultSchemaValidator(
-				get(FieldContentParserFactoryRegistry.class),
-				get(FieldContentValidatorFactoryRegistry.class),
-				get(DefaultPropertyOptionValidatorRegistry.class)
-				);
-		
-		registry.add(validator);
+		registry.add(new DefaultSchemaValidator());
 	}
 
 	protected void register(FieldContentTransformerFactoryRegistry registry) {

@@ -16,9 +16,6 @@ import com.lmlasmo.gioscito.tool.SchemaTestTool;
 
 class ContentTest {
 	
-	private SchemaTestTool schemaTestTool = new SchemaTestTool();
-	private ContentTestTool contentTestTool = new ContentTestTool();
-	
 	@Test
 	void input() throws IOException {
 		Map<String, Object> user = Map.of(
@@ -49,9 +46,9 @@ class ContentTest {
 			    )
 			);
 		
-		FullSchema schema = schemaTestTool.loadSchema("/schema/test-schema.yaml");
+		FullSchema schema = SchemaTestTool.loadSchema("/schema/test-schema.yaml");
 		
-		CollectionContentProcessorMap processorMap = contentTestTool.generator().generate(schema);
+		CollectionContentProcessorMap processorMap = ContentTestTool.generator().generate(schema);
 		
 		for(CollectionSchema collection: schema.getCollections()) {
 			Map<String, Object> content = (collection.getName().equals("users")) ? user : post;

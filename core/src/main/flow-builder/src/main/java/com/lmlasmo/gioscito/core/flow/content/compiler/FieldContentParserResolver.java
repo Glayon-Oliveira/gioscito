@@ -3,6 +3,7 @@ package com.lmlasmo.gioscito.core.flow.content.compiler;
 import java.util.Set;
 import java.util.function.Function;
 
+import com.lmlasmo.gioscito.core.GioscitoContext;
 import com.lmlasmo.gioscito.core.flow.content.FieldContentParser;
 import com.lmlasmo.gioscito.core.flow.content.compiler.factory.FieldContentParserFactory;
 import com.lmlasmo.gioscito.core.flow.content.compiler.factory.FieldContentParserFactoryRegistry;
@@ -15,6 +16,10 @@ import lombok.RequiredArgsConstructor;
 public class FieldContentParserResolver {
 
 	@NonNull private FieldContentParserFactoryRegistry registry;
+	
+	public FieldContentParserResolver(@NonNull GioscitoContext context) {
+		this(context.getFieldContentParserFactoryRegistry());
+	}
 	
 	public FieldContentParser resolve(FieldSchema fieldSchema) {		
 		return FieldContentDispatcher.dispatch(fieldSchema, resolve());

@@ -4,6 +4,7 @@ import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 
+import com.lmlasmo.gioscito.core.GioscitoContext;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldSchemaParserResult;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.StructSchemaParserResult;
 
@@ -14,6 +15,10 @@ import lombok.RequiredArgsConstructor;
 public class StructSchemaAssembler {
 
 	@NonNull private FieldSchemaAssembler fieldResolver;
+	
+	public StructSchemaAssembler(@NonNull GioscitoContext context) {
+		this(new FieldSchemaAssembler(context));
+	}
 	
 	public StructSchemaParserResult assemble(@NonNull String name, @NonNull Map<String, Object> structMap) {
 		if(!name.matches(FullSchemaAssembler.COMPONENT_NAMING_REGEX)) {

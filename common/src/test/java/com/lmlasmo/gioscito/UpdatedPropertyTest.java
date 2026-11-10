@@ -25,14 +25,16 @@ import com.lmlasmo.gioscito.core.flow.content.update.ValueSetterElement;
 import com.lmlasmo.gioscito.core.schema.FullSchema;
 import com.lmlasmo.gioscito.schema.property.support.UpdateNotAllowedException;
 import com.lmlasmo.gioscito.tool.FlowExecutionTestTool;
+import com.lmlasmo.gioscito.tool.FlowTestTool;
+import com.lmlasmo.gioscito.tool.SchemaTestTool;
 
 @TestInstance(Lifecycle.PER_CLASS)
-public class UpdatedPropertyTest extends AbstractFlowTest {
+public class UpdatedPropertyTest {
 
 	@Test
 	void shouldLockUpdatedOnSimpleField() throws Throwable {
-		FullSchema schema = schemaTestTool.loadSchema("/schema/property/test-updated.yaml");
-		CollectionOperationExecutorMap executor = flowTestTool.executorMap(schema, contentTestTool);
+		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-updated.yaml");
+		CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 		
 		String collectionName = "lock_updated_with_simple_field";
 		
@@ -68,8 +70,8 @@ public class UpdatedPropertyTest extends AbstractFlowTest {
 	
 	@Test
 	void shouldLockUpdatedOnStructField() throws Throwable {
-		FullSchema schema = schemaTestTool.loadSchema("/schema/property/test-updated.yaml");
-		CollectionOperationExecutorMap executor = flowTestTool.executorMap(schema, contentTestTool);
+		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-updated.yaml");
+		CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 		
 		String collectionName = "lock_updated_with_struct_field";
 		
@@ -105,8 +107,8 @@ public class UpdatedPropertyTest extends AbstractFlowTest {
 	
 	@RepeatedTest(2)
 	void shouldLockUpdatedInStructField(RepetitionInfo info) throws Throwable {
-		FullSchema schema = schemaTestTool.loadSchema("/schema/property/test-updated.yaml");
-		CollectionOperationExecutorMap executor = flowTestTool.executorMap(schema, contentTestTool);
+		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-updated.yaml");
+		CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 		
 		String collectionName = "lock_updated_in_struct_field";
 		
@@ -148,8 +150,8 @@ public class UpdatedPropertyTest extends AbstractFlowTest {
 	
 	@RepeatedTest(3)
 	void shouldLockUpdatedOnArrayField(RepetitionInfo info) throws Throwable {
-		FullSchema schema = schemaTestTool.loadSchema("/schema/property/test-updated.yaml");
-		CollectionOperationExecutorMap executor = flowTestTool.executorMap(schema, contentTestTool);
+		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-updated.yaml");
+		CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 		
 		String collectionName = "lock_updated_with_array_field";
 		
@@ -199,8 +201,8 @@ public class UpdatedPropertyTest extends AbstractFlowTest {
 	
 	@RepeatedTest(3)
 	void shouldNotLockUpdatedOnNormalField(RepetitionInfo info) throws Throwable {
-		FullSchema schema = schemaTestTool.loadSchema("/schema/property/test-updated.yaml");
-		CollectionOperationExecutorMap executor = flowTestTool.executorMap(schema, contentTestTool);
+		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-updated.yaml");
+		CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 		
 		String collectionName = info.getCurrentRepetition() == 1
 				? "lock_updated_with_simple_field"

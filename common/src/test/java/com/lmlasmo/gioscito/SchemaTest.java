@@ -12,26 +12,24 @@ import com.lmlasmo.gioscito.tool.SchemaTestTool;
 
 class SchemaTest {
 	
-	private SchemaTestTool schemaTestTool = new SchemaTestTool();
-
 	@Test
 	void loadSchemaFromStreamWithSuccess() throws IOException {
-		assertDoesNotThrow(() -> schemaTestTool.loadSchema("/schema/test-schema.yaml"));
+		assertDoesNotThrow(() -> SchemaTestTool.loadSchema("/schema/test-schema.yaml"));
 	}
 	
 	@Test
 	void loadSchemaFromStreamWithFailedValidation() throws IOException {
-		assertThrows(FullSchemaValidationException.class, () -> schemaTestTool.loadSchema("/schema/test-invalid-validation-schema.yaml"));
+		assertThrows(FullSchemaValidationException.class, () -> SchemaTestTool.loadSchema("/schema/test-invalid-validation-schema.yaml"));
 	}
 	
 	@Test
 	void loadSchemaFromFileWithSuccess() throws IOException {
-		assertDoesNotThrow(() -> schemaTestTool.loadSchemaFromFile("/schema/test-schema.yaml"));
+		assertDoesNotThrow(() -> SchemaTestTool.loadSchemaFromFile("/schema/test-schema.yaml"));
 	}
 	
 	@Test
 	void loadSchemaFromFileWithFailedValidation() throws IOException {
-		assertThrows(FullSchemaValidationException.class, () -> schemaTestTool.loadSchemaFromFile("/schema/test-invalid-validation-schema.yaml"));
+		assertThrows(FullSchemaValidationException.class, () -> SchemaTestTool.loadSchemaFromFile("/schema/test-invalid-validation-schema.yaml"));
 	}
 	
 }

@@ -6,6 +6,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import com.lmlasmo.gioscito.core.GioscitoContext;
 import com.lmlasmo.gioscito.core.schema.CollectionReservedFieldNames;
 import com.lmlasmo.gioscito.core.schema.SystemField;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.CollectionSchemaParserResult;
@@ -23,6 +24,16 @@ public class CollectionSchemaAssembler {
 
 	@NonNull private FieldSchemaAssembler fieldResolver;
 	private Set<String> reservedFieldNames;
+	
+	public CollectionSchemaAssembler(@NonNull GioscitoContext context) {
+		this(
+			new FieldSchemaAssembler(context),
+			context.getCollectionReservedFieldNames()
+				.stream()
+				.map(s -> s.getName())
+				.collect(Collectors.toSet())
+		);
+	}
 	
 	public CollectionSchemaParserResult assemble(@NonNull String name, @NonNull Map<String, Object> collectionMap) {
 		if(!name.matches(FullSchemaAssembler.COMPONENT_NAMING_REGEX)) {

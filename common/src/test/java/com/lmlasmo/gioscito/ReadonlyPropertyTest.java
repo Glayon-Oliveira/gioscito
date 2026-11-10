@@ -27,17 +27,19 @@ import com.lmlasmo.gioscito.core.schema.FullSchema;
 import com.lmlasmo.gioscito.schema.type.StringType;
 import com.lmlasmo.gioscito.tool.ContentTestTool;
 import com.lmlasmo.gioscito.tool.FlowExecutionTestTool;
+import com.lmlasmo.gioscito.tool.FlowTestTool;
+import com.lmlasmo.gioscito.tool.SchemaTestTool;
 
 @TestInstance(Lifecycle.PER_CLASS)
-public class ReadonlyPropertyTest extends AbstractFlowTest {
+public class ReadonlyPropertyTest {
 	
 	static final String ANY_VALUE = "ANY VALUE";
 	
 	@RepeatedTest(3)
 	void shouldSetReadonlyFieldToNullAllowingDefaultValueGenerationOnCreate(RepetitionInfo info) throws Throwable {
-		FullSchema schema = schemaTestTool.loadSchema("/schema/property/test-readonly.yaml");
+		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-readonly.yaml");
 		CollectionSchema collection = getCollection(schema, "readonly_fields_with_preserve_mode");
-		CollectionOperationExecutorMap executor = flowTestTool.executorMap(schema, contentTestTool);
+		CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 		
 		Content content = createContent(collection, info.getCurrentRepetition(), executor);
 		
@@ -67,9 +69,9 @@ public class ReadonlyPropertyTest extends AbstractFlowTest {
 	
 	@RepeatedTest(2)
 	void shouldPreserveReadonlyFieldOnSetterUpdate(RepetitionInfo info) throws Throwable {
-		FullSchema schema = schemaTestTool.loadSchema("/schema/property/test-readonly.yaml");
+		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-readonly.yaml");
 		CollectionSchema collection = getCollection(schema, "readonly_fields_with_preserve_mode");
-		CollectionOperationExecutorMap executor = flowTestTool.executorMap(schema, contentTestTool);
+		CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 		
 		Content created = createContent(collection, 2, executor);
 		
@@ -103,9 +105,9 @@ public class ReadonlyPropertyTest extends AbstractFlowTest {
 	@SuppressWarnings("unchecked")
 	@RepeatedTest(3)
 	void shouldPreserveReadonlyFieldInArrayItemOnSetterUpdate(RepetitionInfo info) throws Throwable {
-		FullSchema schema = schemaTestTool.loadSchema("/schema/property/test-readonly.yaml");
+		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-readonly.yaml");
 		CollectionSchema collection = getCollection(schema, "readonly_fields_with_preserve_mode");
-		CollectionOperationExecutorMap executor = flowTestTool.executorMap(schema, contentTestTool);
+		CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 		
 		Content created = createContentForArrayTest(collection, executor);
 		
@@ -137,9 +139,9 @@ public class ReadonlyPropertyTest extends AbstractFlowTest {
 	
 	@RepeatedTest(5)
 	void shouldEnsureReadonlyFieldOnSetterUpdate(RepetitionInfo info) throws Throwable {
-		FullSchema schema = schemaTestTool.loadSchema("/schema/property/test-readonly.yaml");
+		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-readonly.yaml");
 		CollectionSchema collection = getCollection(schema, "readonly_fields_with_ensure_mode");
-		CollectionOperationExecutorMap executor = flowTestTool.executorMap(schema, contentTestTool);
+		CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 		
 		Content created = createContent(collection, 1, executor);
 		
@@ -191,8 +193,8 @@ public class ReadonlyPropertyTest extends AbstractFlowTest {
 	@SuppressWarnings("unchecked")
 	@RepeatedTest(3)
 	void shouldEnsureReadonlyFieldOnSetterUpdateInArrayItem(RepetitionInfo info) throws Throwable {
-		FullSchema schema = schemaTestTool.loadSchema("/schema/property/test-readonly.yaml");
-		CollectionOperationExecutorMap executor = flowTestTool.executorMap(schema, contentTestTool);
+		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-readonly.yaml");
+		CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 		CollectionSchema collection = getCollection(schema, "readonly_fields_with_ensure_mode");
 		
 		Content created = createContentForArrayTest(collection, executor);

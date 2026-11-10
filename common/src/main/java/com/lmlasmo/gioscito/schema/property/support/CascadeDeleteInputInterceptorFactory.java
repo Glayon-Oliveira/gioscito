@@ -1,22 +1,28 @@
 package com.lmlasmo.gioscito.schema.property.support;
 
+import com.lmlasmo.gioscito.core.flow.FlowBuilderContext;
+import com.lmlasmo.gioscito.core.flow.WithFlowBuilderContext;
 import com.lmlasmo.gioscito.core.flow.crud.CRUDOperationType;
 import com.lmlasmo.gioscito.core.flow.crud.interceptor.InputInterceptor;
 import com.lmlasmo.gioscito.core.flow.crud.interceptor.InputInterceptorFactory;
-import com.lmlasmo.gioscito.core.flow.data.CRUDRepository;
 import com.lmlasmo.gioscito.core.schema.CollectionSchema;
 import com.lmlasmo.gioscito.schema.type.CollectionReferenceType.References;
 
 import lombok.NonNull;
-import lombok.RequiredArgsConstructor;
+import lombok.Setter;
 
-@RequiredArgsConstructor
-public class CascadeDeleteInputInterceptorFactory implements InputInterceptorFactory {
-	
-	@NonNull private CRUDRepository repository;
+public class CascadeDeleteInputInterceptorFactory implements InputInterceptorFactory, WithFlowBuilderContext {
+
+	@Setter
+	@NonNull
+	private FlowBuilderContext context;
 
 	@Override
 	public InputInterceptor create(CollectionSchema collection) {
+		if(context == null) {
+			throw new IllegalStateException("The context was not provided");
+		}
+		
 		References references = collection.getAttributes()
 				.stream()
 				.filter(References.class::isInstance)
@@ -24,7 +30,7 @@ public class CascadeDeleteInputInterceptorFactory implements InputInterceptorFac
 				.findFirst()
 				.get();
 		
-		return new CascadeDeleteInputInterceptor(collection.getName(), repository, references);
+		return new CascadeDeleteInputInterceptor(collection.getName(), context.getRepository(), references);
 	}
 
 	@Override

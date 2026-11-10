@@ -3,6 +3,7 @@ package com.lmlasmo.gioscito.core.schema.compiler;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
+import com.lmlasmo.gioscito.core.GioscitoContext;
 import com.lmlasmo.gioscito.core.schema.ResourceProperty;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.ResourcePropertyParserResult;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.ResourceSchemaParserResult;
@@ -14,6 +15,10 @@ import lombok.RequiredArgsConstructor;
 public class ResourceSchemaAssembler {
 	
 	@NonNull private ResourceComponentResolver resourceResolver;
+	
+	public ResourceSchemaAssembler(@NonNull GioscitoContext context) {
+		this(new ResourceComponentResolver(context));
+	}
 
 	public ResourceSchemaParserResult resolve(@NonNull String name, Object value) {
 		if(!name.matches(FullSchemaAssembler.COMPONENT_NAMING_REGEX)) {

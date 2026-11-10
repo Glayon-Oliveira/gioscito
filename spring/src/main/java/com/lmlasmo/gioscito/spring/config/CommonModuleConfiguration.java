@@ -25,8 +25,8 @@ import com.lmlasmo.gioscito.registration.ResourcePropertiesCommonModule;
 import lombok.AllArgsConstructor;
 
 @AllArgsConstructor
-@Configuration("basicRegistrationConfig")
-public class BasicRegistrationConfiguration {
+@Configuration("commonModuleConfig")
+public class CommonModuleConfiguration {
 	
 	private CRUDRepository repository;
 	

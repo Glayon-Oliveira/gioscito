@@ -57,13 +57,11 @@ public class FieldConstraintsCommonModule extends AbstractRegistration implement
 	
 	@Override
 	public void register() {
-		CRUDRepository repository = get(CRUDRepository.class);
-		
 		getAndExecute(FieldParserRegistry.class, this::register);
 		getAndExecute(ComponentValidatorRegistry.class, this::register);
 		getAndExecute(ComponentTransformerRegistry.class, r -> register(r));
 		getAndExecute(FieldContentValidatorFactoryRegistry.class, this::register);
-		getAndExecute(DataValidatorFactoryRegistry.class, r -> register(r, repository));
+		getAndExecute(DataValidatorFactoryRegistry.class, r -> register(r));
 	}
 
 	protected void register(FieldParserRegistry registry) {
@@ -99,8 +97,8 @@ public class FieldConstraintsCommonModule extends AbstractRegistration implement
 		.addConstraint(LengthConstraintSupport.contentValidatorFactory());
 	}
 	
-	protected void register(DataValidatorFactoryRegistry registry, CRUDRepository repository) {
-		registry.addFieldFactory(new UniqueDataValidatorFactory(repository));
+	protected void register(DataValidatorFactoryRegistry registry) {
+		registry.addFieldFactory(new UniqueDataValidatorFactory());
 	}
 
 }

@@ -1,5 +1,6 @@
 package com.lmlasmo.gioscito.core.flow;
 
+import com.lmlasmo.gioscito.core.GioscitoContext;
 import com.lmlasmo.gioscito.core.flow.crud.CreateHandler;
 import com.lmlasmo.gioscito.core.flow.crud.DeleteHandler;
 import com.lmlasmo.gioscito.core.flow.crud.FindHandler;
@@ -21,8 +22,19 @@ public class CollectionOperationHandlerAssembler {
 	@NonNull private FindHandlerAssembler findAssembler;
 	@NonNull private UpdateHandlerAssembler updateAssembler;
 	@NonNull private DeleteHandlerAssembler deleteAssembler;
+	@NonNull private CRUDRepository repository;
 	
-	public CollectionOperationHandler assemble(CollectionSchema collection, CRUDRepository repository) {
+	public CollectionOperationHandlerAssembler(@NonNull GioscitoContext context) {
+		this(
+			new CreateHandlerAssembler(context),
+			new FindHandlerAssembler(context),
+			new UpdateHandlerAssembler(context),
+			new DeleteHandlerAssembler(context),
+			context.getRepository()
+		);
+	}
+	
+	public CollectionOperationHandler assemble(CollectionSchema collection) {
 		CreateHandler create = createAssembler.assemble(collection, repository);
 		FindHandler find = findAssembler.assemble(collection, repository);
 		UpdateHandler update = updateAssembler.assemble(collection, repository);

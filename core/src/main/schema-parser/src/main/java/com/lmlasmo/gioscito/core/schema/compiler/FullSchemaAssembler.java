@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import com.lmlasmo.gioscito.core.GioscitoContext;
 import com.lmlasmo.gioscito.core.schema.CollectionSchema;
 import com.lmlasmo.gioscito.core.schema.FullSchema;
 import com.lmlasmo.gioscito.core.schema.ResourceSchema;
@@ -25,6 +26,14 @@ public class FullSchemaAssembler {
 	@NonNull private CollectionSchemaAssembler collectionAssembler;
 	@NonNull private StructSchemaAssembler structAssembler;
 	@NonNull private ResourceSchemaAssembler resourceAssembler;
+	
+	public FullSchemaAssembler(@NonNull GioscitoContext context) {
+		this(
+			new CollectionSchemaAssembler(context),
+			new StructSchemaAssembler(context),
+			new ResourceSchemaAssembler(context)
+		);
+	}
 	
 	public FullSchema assemble(@NonNull Map<String, Object> roughSchema) {
 		Map<String, Object> collectionMap = (Map<String, Object>) roughSchema.remove("collections");

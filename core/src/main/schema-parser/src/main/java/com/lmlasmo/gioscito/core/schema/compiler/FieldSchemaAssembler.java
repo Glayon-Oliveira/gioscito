@@ -4,6 +4,7 @@ import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 
+import com.lmlasmo.gioscito.core.GioscitoContext;
 import com.lmlasmo.gioscito.core.schema.FieldConstraint;
 import com.lmlasmo.gioscito.core.schema.FieldProperty;
 import com.lmlasmo.gioscito.core.schema.FieldType;
@@ -21,6 +22,14 @@ public class FieldSchemaAssembler {
 	@NonNull private FieldTypeResolver typeResolver;
 	@NonNull private FieldPropertyResolver propertyResolver;
 	@NonNull private FieldConstraintResolver constraintResolver;
+	
+	public FieldSchemaAssembler(@NonNull GioscitoContext context) {
+		this(
+			new FieldTypeResolver(context.getFieldParserRegistry()),
+			new FieldPropertyResolver(context.getFieldParserRegistry()),
+			new FieldConstraintResolver(context.getFieldParserRegistry())
+		);
+	}
 	
 	public FieldSchemaParserResult assemble(@NonNull String name, @NonNull Object value) {
 		if(!name.matches(FullSchemaAssembler.COMPONENT_NAMING_REGEX)) {

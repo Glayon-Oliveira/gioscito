@@ -12,7 +12,6 @@ import java.util.Map;
 import java.util.Random;
 import java.util.function.Predicate;
 
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.TestInstance.Lifecycle;
@@ -20,24 +19,13 @@ import org.junit.jupiter.api.TestInstance.Lifecycle;
 import com.lmlasmo.gioscito.core.flow.content.CollectionContentProcessorMap;
 import com.lmlasmo.gioscito.core.flow.content.Content;
 import com.lmlasmo.gioscito.core.flow.content.compiler.CollectionContentProcessorGenerator;
-import com.lmlasmo.gioscito.core.flow.content.compiler.CollectionContentProcessorGeneratorBuilder;
-import com.lmlasmo.gioscito.core.flow.content.compiler.factory.AttributeContentFactoryRegistry;
-import com.lmlasmo.gioscito.core.flow.content.compiler.factory.FieldContentParserFactoryRegistry;
-import com.lmlasmo.gioscito.core.flow.content.compiler.factory.FieldContentTransformerFactoryRegistry;
-import com.lmlasmo.gioscito.core.flow.content.compiler.factory.FieldContentValidatorFactoryRegistry;
 import com.lmlasmo.gioscito.core.schema.CollectionSchema;
 import com.lmlasmo.gioscito.core.schema.FieldProperty;
 import com.lmlasmo.gioscito.core.schema.FieldSchema;
 import com.lmlasmo.gioscito.core.schema.FieldType;
 import com.lmlasmo.gioscito.core.schema.FullSchema;
 import com.lmlasmo.gioscito.core.schema.compiler.SchemaGenerator;
-import com.lmlasmo.gioscito.core.schema.compiler.SchemaGeneratorBuilder;
-import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldParserRegistry;
-import com.lmlasmo.gioscito.core.schema.compiler.postprocess.ComponentValidatorRegistry;
-import com.lmlasmo.gioscito.registration.DefaultPropertyCommonModule;
 import com.lmlasmo.gioscito.schema.property.DefaultProperty;
-import com.lmlasmo.gioscito.schema.property.defaultoption.DefaultPropertyOptionParserRegistry;
-import com.lmlasmo.gioscito.schema.property.defaultoption.DefaultPropertyOptionValidatorRegistry;
 import com.lmlasmo.gioscito.schema.type.StringType;
 import com.lmlasmo.gioscito.tool.ContentTestTool;
 import com.lmlasmo.gioscito.tool.SchemaTestTool;
@@ -45,54 +33,9 @@ import com.lmlasmo.gioscito.tool.SchemaTestTool;
 @TestInstance(Lifecycle.PER_CLASS)
 public class DefaultPropertyTest {
 	
-	private SchemaGenerator schemaGenerator;
-	private CollectionContentProcessorGenerator contentProcessorGenerator;
+	private SchemaGenerator schemaGenerator = SchemaTestTool.generator(SchemaTestTool.yaml());
+	private CollectionContentProcessorGenerator contentProcessorGenerator = ContentTestTool.generator();
 	
-	@BeforeAll
-	protected void setup() {
-		SchemaTestTool schemaTestTool = new SchemaTestTool();
-		ContentTestTool contentTestTool = new ContentTestTool();
-		
-		FieldParserRegistry parserRegistry = schemaTestTool.getFieldParserRegistry();
-		ComponentValidatorRegistry validatorRegistry = schemaTestTool.getValidatorRegistry();
-		
-		schemaTestTool.register();
-		
-		DefaultPropertyOptionParserRegistry optionParserRegistry = DefaultPropertyOptionParserRegistry.open();
-		DefaultPropertyOptionValidatorRegistry optionValidatorRegistry = DefaultPropertyOptionValidatorRegistry.open();
-		
-		FieldContentParserFactoryRegistry contentParserRegistry = contentTestTool.getParserRegistry();
-		FieldContentValidatorFactoryRegistry contentValidatorRegistry = contentTestTool.getValidatorRegistry();
-		FieldContentTransformerFactoryRegistry contentTransformerRegistry = contentTestTool.getTransformerRegistry();
-		AttributeContentFactoryRegistry attributeRegistry = contentTestTool.getAttributeRegistry();
-		
-		contentTestTool.register();
-
-		DefaultPropertyCommonModule module = new DefaultPropertyCommonModule();
-		module.add(parserRegistry);
-		module.add(validatorRegistry);
-		module.add(optionParserRegistry);
-		module.add(optionValidatorRegistry);
-		module.add(contentParserRegistry);
-		module.add(contentValidatorRegistry);
-		module.add(contentTransformerRegistry);
-		module.register();	
-		
-		this.schemaGenerator = SchemaGeneratorBuilder.newInstance(schemaTestTool.yaml())
-				.withRegistry(parserRegistry)
-				.withRegistry(validatorRegistry)
-				.withRegistry(schemaTestTool.getResourceParserRegistry())
-				.withRegistry(schemaTestTool.getTransformerRegistry())
-				.build();
-		
-		this.contentProcessorGenerator = CollectionContentProcessorGeneratorBuilder.newInstance()
-				.with(contentParserRegistry)
-				.with(contentTransformerRegistry)
-				.with(contentValidatorRegistry)
-				.with(attributeRegistry)
-				.build();
-	}
-
 	@Test
 	void loadDefaultProperty() throws IOException {
 		FullSchema fullSchema = generateSchema("/schema/property/test-default.yaml");

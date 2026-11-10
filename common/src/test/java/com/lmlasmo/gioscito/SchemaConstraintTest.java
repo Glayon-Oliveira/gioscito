@@ -21,60 +21,58 @@ import com.lmlasmo.gioscito.tool.SchemaTestTool;
 
 class SchemaConstraintTest {
 
-	private SchemaTestTool schemaTestTool = new SchemaTestTool();
-	
 	@Test
 	void loadNotNullConstraint() throws IOException {
-		FullSchema fullSchema = schemaTestTool.loadSchema("/schema/constraint/test-notnull.yaml");
+		FullSchema fullSchema = SchemaTestTool.loadSchema("/schema/constraint/test-notnull.yaml");
 
 		assertTrue(hasConstraint(fullSchema, constraintMatcher(NotNullConstraint.class)));
 	}
 	
 	@Test
 	void loadMaxConstraint() throws IOException {
-		FullSchema fullSchema = schemaTestTool.loadSchema("/schema/constraint/test-max.yaml");
+		FullSchema fullSchema = SchemaTestTool.loadSchema("/schema/constraint/test-max.yaml");
 
 		assertTrue(hasConstraint(fullSchema, constraintMatcher(MaxConstraint.class)));
 	}
 	
 	@Test
 	void loadMinConstraint() throws IOException {
-		FullSchema fullSchema = schemaTestTool.loadSchema("/schema/constraint/test-min.yaml");
+		FullSchema fullSchema = SchemaTestTool.loadSchema("/schema/constraint/test-min.yaml");
 
 		assertTrue(hasConstraint(fullSchema, constraintMatcher(MinConstraint.class)));
 	}
 	
 	@Test
 	void loadSizeConstraint() throws IOException {
-		FullSchema fullSchema = schemaTestTool.loadSchema("/schema/constraint/test-size.yaml");
+		FullSchema fullSchema = SchemaTestTool.loadSchema("/schema/constraint/test-size.yaml");
 
 		assertTrue(hasConstraint(fullSchema, constraintMatcher(SizeConstraint.class)));
 	}
 	
 	@Test
 	void loadLengthConstraint() throws IOException {
-		FullSchema fullSchema = schemaTestTool.loadSchema("/schema/constraint/test-length.yaml");
+		FullSchema fullSchema = SchemaTestTool.loadSchema("/schema/constraint/test-length.yaml");
 
 		assertTrue(hasConstraint(fullSchema, constraintMatcher(LengthConstraint.class)));
 	}
 	
 	@Test
 	void loadFutureConstraint() throws IOException {
-		FullSchema fullSchema = schemaTestTool.loadSchema("/schema/constraint/test-future.yaml");
+		FullSchema fullSchema = SchemaTestTool.loadSchema("/schema/constraint/test-future.yaml");
 
 		assertTrue(hasConstraint(fullSchema, constraintMatcher(FutureConstraint.class)));
 	}
 	
 	@Test
 	void loadPastConstraint() throws IOException {
-		FullSchema fullSchema = schemaTestTool.loadSchema("/schema/constraint/test-past.yaml");
+		FullSchema fullSchema = SchemaTestTool.loadSchema("/schema/constraint/test-past.yaml");
 
 		assertTrue(hasConstraint(fullSchema, constraintMatcher(PastConstraint.class)));
 	}
 	
 	@Test
 	void loadRegexConstraint() throws IOException {
-		FullSchema fullSchema = schemaTestTool.loadSchema("/schema/constraint/test-regex.yaml");
+		FullSchema fullSchema = SchemaTestTool.loadSchema("/schema/constraint/test-regex.yaml");
 
 		assertTrue(hasConstraint(fullSchema, constraintMatcher(RegexConstraint.class)));
 	}

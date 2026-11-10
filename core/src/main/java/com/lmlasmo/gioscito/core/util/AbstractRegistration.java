@@ -35,6 +35,18 @@ public abstract class AbstractRegistration implements Registration {
 		return this;
 	}
 	
+	@Override
+	public Set<Object> entities() {
+		return Set.copyOf(storage.values());
+	}
+	
+	@Override
+	public boolean contains(Class<?> entity) {
+		return storage.keySet()
+				.stream()
+				.anyMatch(c -> entity.isAssignableFrom(c));
+	}
+	
 	@SuppressWarnings("unchecked")
 	protected Set<Class<?>> merge(Set<Class<?>>... required) {
 	    return Arrays.stream(required)

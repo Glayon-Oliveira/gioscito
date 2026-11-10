@@ -30,9 +30,9 @@ public class ContentProcessorTestTool {
 	public static void assertLoadable(String schemaPath, Class<? extends FieldType> targetType,
 			Class<? extends Throwable> th, Function<FieldSchema, Object> valueProvider) throws IOException {
 
-		FullSchema fullSchema = new SchemaTestTool().loadSchema(schemaPath);
+		FullSchema fullSchema = SchemaTestTool.loadSchema(schemaPath);
 
-		CollectionContentProcessorMap processorMap = new ContentTestTool().generator().generate(fullSchema);
+		CollectionContentProcessorMap processorMap = ContentTestTool.generator().generate(fullSchema);
 		
 		Executable exec = () -> {
 			for (CollectionSchema collection : fullSchema.getCollections()) {

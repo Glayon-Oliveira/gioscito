@@ -2,6 +2,8 @@ package com.lmlasmo.gioscito.schema.property.support;
 
 import java.util.function.UnaryOperator;
 
+import com.lmlasmo.gioscito.core.GioscitoContext;
+import com.lmlasmo.gioscito.core.WithContext;
 import com.lmlasmo.gioscito.core.flow.content.FieldValidationError;
 import com.lmlasmo.gioscito.core.flow.content.FieldValidationResult;
 import com.lmlasmo.gioscito.core.flow.content.ParserError;
@@ -21,17 +23,37 @@ import com.lmlasmo.gioscito.schema.property.defaultoption.DefaultPropertyOptionV
 import com.lmlasmo.gioscito.schema.property.support.DefaultPropertyParser.DefaultOption;
 
 import lombok.NonNull;
-import lombok.RequiredArgsConstructor;
 
-@RequiredArgsConstructor
-public class DefaultSchemaValidator implements FieldSchemaValidator {
+public class DefaultSchemaValidator implements FieldSchemaValidator, WithContext {
 
-	@NonNull private FieldContentParserFactoryRegistry parseRegistry; 
-	@NonNull private FieldContentValidatorFactoryRegistry validatorFactoryRegistry;
-	@NonNull private DefaultPropertyOptionValidatorRegistry optionValidatorRegistry;
+	private FieldContentParserFactoryRegistry parseRegistry; 
+	private FieldContentValidatorFactoryRegistry validatorFactoryRegistry;
+	private DefaultPropertyOptionValidatorRegistry optionValidatorRegistry;
+	
+	private boolean usingContext = false;
+	
+	@Override
+	public void setContext(@NonNull GioscitoContext context) {
+		this.parseRegistry = context.getFieldContentParserFactoryRegistry();
+		this.validatorFactoryRegistry = context.getFieldContentValidatorFactoryRegistry();
+		this.optionValidatorRegistry = context.getRequiredEntities()
+				.stream()
+				.filter(DefaultPropertyOptionValidatorRegistry.class::isInstance)
+				.map(DefaultPropertyOptionValidatorRegistry.class::cast)
+				.findFirst()
+				.orElseThrow(() ->
+					new IllegalStateException("Option registry for default property was not provided")
+				);
+		
+		this.usingContext = true;
+	}
 	
 	@Override
 	public ComponentValidationResult validate(FullSchema schema) {
+		if(!usingContext) {
+			throw new IllegalStateException("The context was not provided");
+		}
+		
 		ComponentValidationResult result = schema.getCollections()
 				.stream()
 				.flatMap(c -> c.getFields().stream())

@@ -3,6 +3,8 @@ package com.lmlasmo.gioscito.schema.type.support;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import com.lmlasmo.gioscito.core.flow.FlowBuilderContext;
+import com.lmlasmo.gioscito.core.flow.WithFlowBuilderContext;
 import com.lmlasmo.gioscito.core.flow.crud.CRUDOperationType;
 import com.lmlasmo.gioscito.core.flow.crud.interceptor.InputInterceptor;
 import com.lmlasmo.gioscito.core.flow.crud.interceptor.InputInterceptorFactory;
@@ -11,16 +13,21 @@ import com.lmlasmo.gioscito.core.schema.CollectionSchema;
 import com.lmlasmo.gioscito.core.schema.FieldSchema;
 import com.lmlasmo.gioscito.schema.type.CollectionReferenceType;
 
-import lombok.NonNull;
-import lombok.RequiredArgsConstructor;
-
-@RequiredArgsConstructor
-public class CollectionReferenceInputInterceptorFactory implements InputInterceptorFactory {
+public class CollectionReferenceInputInterceptorFactory implements InputInterceptorFactory, WithFlowBuilderContext {
 	
-	@NonNull private CRUDRepository repository;
+	private CRUDRepository repository;
+	
+	@Override
+	public void setContext(FlowBuilderContext context) {
+		this.repository = context.getRepository();
+	}
 
 	@Override
 	public InputInterceptor create(CollectionSchema collection) {
+		if(repository == null) {
+			throw new IllegalStateException("The context was not provided");
+		}
+		
 		Map<String, String> fields = collection.getFields()
 				.stream()
 				.filter(f -> {

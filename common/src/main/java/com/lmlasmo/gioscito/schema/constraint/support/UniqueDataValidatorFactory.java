@@ -1,6 +1,8 @@
 package com.lmlasmo.gioscito.schema.constraint.support;
 
+import com.lmlasmo.gioscito.core.flow.FlowBuilderContext;
 import com.lmlasmo.gioscito.core.flow.ReactiveSingler.SinglerContextBuilder;
+import com.lmlasmo.gioscito.core.flow.WithFlowBuilderContext;
 import com.lmlasmo.gioscito.core.flow.data.CRUDRepository;
 import com.lmlasmo.gioscito.core.flow.data.PsCriteria;
 import com.lmlasmo.gioscito.core.flow.data.PsQuery;
@@ -12,16 +14,21 @@ import com.lmlasmo.gioscito.core.schema.FieldSchema;
 import com.lmlasmo.gioscito.schema.constraint.UniqueConstraint;
 import com.lmlasmo.gioscito.schema.util.ExtractHelper;
 
-import lombok.NonNull;
-import lombok.RequiredArgsConstructor;
-
-@RequiredArgsConstructor
-public class UniqueDataValidatorFactory implements FieldDataValidatorFactory {
+public class UniqueDataValidatorFactory implements FieldDataValidatorFactory, WithFlowBuilderContext {
 	
-	@NonNull private CRUDRepository repository;
+	private CRUDRepository repository;
+	
+	@Override
+	public void setContext(FlowBuilderContext context) {
+		this.repository = context.getRepository();
+	}
 
 	@Override
 	public FieldDataValidator create(FieldSchema fieldSchema) {
+		if(repository == null) {
+			throw new IllegalStateException("The context was not provided");
+		}
+		
 		String fieldName = fieldSchema.getName();
 		String fieldPath = ExtractHelper.extractConstraint(fieldSchema, UniqueConstraint.class)
 				.get()

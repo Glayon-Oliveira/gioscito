@@ -2,6 +2,7 @@ package com.lmlasmo.gioscito.core.flow.crud.compiler;
 
 import java.util.Set;
 
+import com.lmlasmo.gioscito.core.GioscitoContext;
 import com.lmlasmo.gioscito.core.flow.crud.CRUDOperationType;
 import com.lmlasmo.gioscito.core.flow.crud.DeleteHandler;
 import com.lmlasmo.gioscito.core.flow.crud.hook.OnDelete;
@@ -18,6 +19,10 @@ public class DeleteHandlerAssembler {
 
 	@NonNull private InterceptorsResolver interceptorsResolver;
 	@NonNull private HooksResolver hooksResolver;
+	
+	public DeleteHandlerAssembler(@NonNull GioscitoContext context) {
+		this(new InterceptorsResolver(context), new HooksResolver(context));
+	}
 	
 	public DeleteHandler assemble(CollectionSchema collection, CRUDRepository repository) {
 		Set<InputInterceptor> inputInterceptors = interceptorsResolver.resolveInput(collection, CRUDOperationType.DELETE);

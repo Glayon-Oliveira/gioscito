@@ -36,15 +36,17 @@ import com.lmlasmo.gioscito.core.flow.content.update.ValueSetterElement;
 import com.lmlasmo.gioscito.core.flow.content.update.ValueUnsetterElement;
 import com.lmlasmo.gioscito.core.schema.FullSchema;
 import com.lmlasmo.gioscito.tool.FlowExecutionTestTool;
+import com.lmlasmo.gioscito.tool.FlowTestTool;
+import com.lmlasmo.gioscito.tool.SchemaTestTool;
 
 @TestInstance(Lifecycle.PER_CLASS)
-public class RequiredPropertyTest extends AbstractFlowTest {
+public class RequiredPropertyTest {
 
 	@Test
 	void shouldPopulateSimpleRequiredFieldsInCreate() throws Throwable {
-		FullSchema schema = schemaTestTool.loadSchema("/schema/property/test-required.yaml");
+		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-required.yaml");
 		
-		CollectionOperationExecutorMap executor = flowTestTool.executorMap(schema, contentTestTool);
+		CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 		
 		Content created = FlowExecutionTestTool.create(
 				"populate_with_simple_required_field",
@@ -57,9 +59,9 @@ public class RequiredPropertyTest extends AbstractFlowTest {
 	
 	@RepeatedTest(2)
 	void shouldPopulateStructWithRequiredFieldsInCreate(RepetitionInfo info) throws Throwable {
-		FullSchema schema = schemaTestTool.loadSchema("/schema/property/test-required.yaml");
+		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-required.yaml");
 		
-		CollectionOperationExecutorMap executor = flowTestTool.executorMap(schema, contentTestTool);
+		CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 		
 		Map<String, Object> body = new HashMap<>();
 		body.put(
@@ -85,9 +87,9 @@ public class RequiredPropertyTest extends AbstractFlowTest {
 	
 	@RepeatedTest(2)
 	void shouldPopulateArrayWithRequiredFieldsInCreate(RepetitionInfo info) throws Throwable {
-		FullSchema schema = schemaTestTool.loadSchema("/schema/property/test-required.yaml");
+		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-required.yaml");
 		
-		CollectionOperationExecutorMap executor = flowTestTool.executorMap(schema, contentTestTool);
+		CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 		
 		Map<String, Object> body = new HashMap<>();
 		body.put(
@@ -115,9 +117,9 @@ public class RequiredPropertyTest extends AbstractFlowTest {
 	
 	@Test
 	void shouldPopulateStructWithRequiredFieldsInSetterUpdate() throws Throwable {
-		FullSchema schema = schemaTestTool.loadSchema("/schema/property/test-required.yaml");
+		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-required.yaml");
 
-		CollectionOperationExecutorMap executor = flowTestTool.executorMap(schema, contentTestTool);
+		CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 		
 		String collectionName = "populate_struct_with_required_field";
 		
@@ -152,9 +154,9 @@ public class RequiredPropertyTest extends AbstractFlowTest {
 	
 	@RepeatedTest(7)
 	void shouldPopulateArrayWithRequiredFieldsInSetterUpdate(RepetitionInfo info) throws Throwable {
-		FullSchema schema = schemaTestTool.loadSchema("/schema/property/test-required.yaml");
+		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-required.yaml");
 
-		CollectionOperationExecutorMap executor = flowTestTool.executorMap(schema, contentTestTool);
+		CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 		
 		String collectionName = "populate_array_with_required_field";
 		
@@ -230,9 +232,9 @@ public class RequiredPropertyTest extends AbstractFlowTest {
 	
 	@Test
 	void shouldNotPopulateMissingSimpleRequiredFieldInSetterUpdate() throws Throwable {
-	    FullSchema schema = schemaTestTool.loadSchema("/schema/property/test-required.yaml");
+	    FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-required.yaml");
 
-	    CollectionOperationExecutorMap executor = flowTestTool.executorMap(schema, contentTestTool);
+	    CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 	    
 	    String collectionName = "populate_with_simple_required_field";
 	    
@@ -259,9 +261,9 @@ public class RequiredPropertyTest extends AbstractFlowTest {
 	
 	@RepeatedTest(2)
 	void shouldNotPopulateMissingRequiredFieldWhenStructIsNotReplaced(RepetitionInfo info) throws Throwable {
-	    FullSchema schema = schemaTestTool.loadSchema("/schema/property/test-required.yaml");
+	    FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-required.yaml");
 
-	    CollectionOperationExecutorMap executor = flowTestTool.executorMap(schema, contentTestTool);
+	    CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 	    
 	    String collectionName = "populate_struct_with_required_field";
 	    
@@ -300,9 +302,9 @@ public class RequiredPropertyTest extends AbstractFlowTest {
 	
 	@Test
 	void shouldNotPopulateProvidedSimpleRequiredFieldInSetterUpdate() throws Throwable {
-	    FullSchema schema = schemaTestTool.loadSchema("/schema/property/test-required.yaml");
+	    FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-required.yaml");
 
-	    CollectionOperationExecutorMap executor = flowTestTool.executorMap(schema, contentTestTool);
+	    CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 	    
 	    String collectionName = "populate_with_simple_required_field";
 	    
@@ -332,9 +334,9 @@ public class RequiredPropertyTest extends AbstractFlowTest {
 	
 	@Test
 	void shouldNotPopulateProvidedRequiredFieldWhenStructIsNotReplaced() throws Throwable {
-	    FullSchema schema = schemaTestTool.loadSchema("/schema/property/test-required.yaml");
+	    FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-required.yaml");
 
-	    CollectionOperationExecutorMap executor = flowTestTool.executorMap(schema, contentTestTool);
+	    CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 	    
 	    String collectionName = "populate_struct_with_required_field";
 	    
@@ -376,9 +378,9 @@ public class RequiredPropertyTest extends AbstractFlowTest {
 	
 	@RepeatedTest(3)
 	void shouldNotPopulateProvidedRequiredArrayItemInSetterUpdate(RepetitionInfo info) throws Throwable {
-		FullSchema schema = schemaTestTool.loadSchema("/schema/property/test-required.yaml");
+		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-required.yaml");
 
-		CollectionOperationExecutorMap executor = flowTestTool.executorMap(schema, contentTestTool);
+		CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 		
 		String collectionName = "populate_array_with_required_field";
 		
@@ -442,9 +444,9 @@ public class RequiredPropertyTest extends AbstractFlowTest {
 	
 	@Test
 	void  shouldNotUnsetSimpleRequiredField() throws Throwable {
-		FullSchema schema = schemaTestTool.loadSchema("/schema/property/test-required.yaml");
+		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-required.yaml");
 
-	    CollectionOperationExecutorMap executor = flowTestTool.executorMap(schema, contentTestTool);
+	    CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 	    
 	    String collectionName = "populate_with_simple_required_field";
 	    
@@ -478,9 +480,9 @@ public class RequiredPropertyTest extends AbstractFlowTest {
 	
 	@Test
 	void shouldNotUnsetRequiredFieldInStruct() throws Throwable {
-	    FullSchema schema = schemaTestTool.loadSchema("/schema/property/test-required.yaml");
+	    FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-required.yaml");
 
-	    CollectionOperationExecutorMap executor = flowTestTool.executorMap(schema, contentTestTool);
+	    CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 	    
 	    String collectionName = "populate_struct_with_required_field";
 	    

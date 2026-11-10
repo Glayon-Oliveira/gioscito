@@ -4,10 +4,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
+import com.lmlasmo.gioscito.core.flow.FlowBuilderContext;
+import com.lmlasmo.gioscito.core.flow.WithFlowBuilderContext;
 import com.lmlasmo.gioscito.core.flow.crud.CRUDOperationType;
 import com.lmlasmo.gioscito.core.flow.crud.interceptor.InputInterceptor;
 import com.lmlasmo.gioscito.core.flow.crud.interceptor.InputInterceptorFactory;
-import com.lmlasmo.gioscito.core.flow.data.CRUDRepository;
 import com.lmlasmo.gioscito.core.schema.ArrayType;
 import com.lmlasmo.gioscito.core.schema.CollectionSchema;
 import com.lmlasmo.gioscito.core.schema.FieldSchema;
@@ -20,11 +21,13 @@ import com.lmlasmo.gioscito.schema.util.ExtractHelper;
 import lombok.Getter;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import lombok.Setter;
 
-@RequiredArgsConstructor
-public class SnapshotInputInterceptorFactory implements InputInterceptorFactory {
+public class SnapshotInputInterceptorFactory implements InputInterceptorFactory, WithFlowBuilderContext {
 	
-	@NonNull private CRUDRepository repository;
+	@Setter
+	@NonNull
+	private FlowBuilderContext context;
 
 	@Getter
 	@RequiredArgsConstructor
@@ -38,6 +41,10 @@ public class SnapshotInputInterceptorFactory implements InputInterceptorFactory 
 
 	@Override
 	public InputInterceptor create(CollectionSchema collection) {
+		if(this.context == null) {
+			throw new IllegalStateException("The context was not provided");
+		}
+		
 		List<FieldReference> references = new ArrayList<>();
 		
 		for(FieldSchema field: collection.getFields()) {
@@ -63,7 +70,7 @@ public class SnapshotInputInterceptorFactory implements InputInterceptorFactory 
 			}
 		}
 		
-		return new SnapshotInputInterceptor(references, repository);
+		return new SnapshotInputInterceptor(references, context.getRepository());
 	}
 
 	@Override

@@ -3,6 +3,7 @@ package com.lmlasmo.gioscito.core.flow.crud.compiler;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import com.lmlasmo.gioscito.core.GioscitoContext;
 import com.lmlasmo.gioscito.core.flow.crud.hook.HookFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.crud.hook.OnCreate;
 import com.lmlasmo.gioscito.core.flow.crud.hook.OnDelete;
@@ -17,6 +18,10 @@ import lombok.RequiredArgsConstructor;
 public class HooksResolver {
 
 	@NonNull private HookFactoryRegistry registry;
+	
+	public HooksResolver(@NonNull GioscitoContext context) {
+		this.registry = context.getHookFactoryRegistry();
+	}
 	
 	public Set<OnCreate> resolveOnCreate(CollectionSchema collection) {
 		return registry.getOnCreate()

@@ -1,9 +1,11 @@
 package com.lmlasmo.gioscito.core.flow.data;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
+import com.lmlasmo.gioscito.core.GioscitoContext;
 import com.lmlasmo.gioscito.core.flow.content.FieldContentParser;
 import com.lmlasmo.gioscito.core.flow.content.FieldContentParserMap;
 import com.lmlasmo.gioscito.core.flow.content.UnknownFieldVerifier;
@@ -21,6 +23,13 @@ public class PsQueryProducerAssembler {
 
 	@NonNull private Set<SystemField> systemFields;
 	@NonNull private FieldContentParserFactoryRegistry parserRegistry;
+	
+	public PsQueryProducerAssembler(@NonNull GioscitoContext context) {
+		this(
+			new HashSet<>(context.getCollectionReservedFieldNames()),
+			context.getFieldContentParserFactoryRegistry()
+		);
+	}
 	
 	public PsQueryProducer assemble(CollectionSchema collection) {
 		String collectionName = collection.getName();

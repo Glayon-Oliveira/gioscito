@@ -21,13 +21,10 @@ import com.lmlasmo.gioscito.tool.SchemaTestTool;
 
 class ContentPropertyTest {
 
-	private SchemaTestTool schemaTestTool = new SchemaTestTool();
-	private ContentTestTool contentTestTool = new ContentTestTool();
-	
 	@Test
 	void distinctPropertyTransform() throws IOException {
-		FullSchema schema = schemaTestTool.loadSchema("/schema/property/test-distinct.yaml");
-		CollectionContentProcessorMap processorMap = contentTestTool.generator().generate(schema);
+		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-distinct.yaml");
+		CollectionContentProcessorMap processorMap = ContentTestTool.generator().generate(schema);
 		
 		for(CollectionSchema collection: schema.getCollections()) {
 			CollectionContentProcessor processor = processorMap.get(collection.getName());

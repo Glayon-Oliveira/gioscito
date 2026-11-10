@@ -26,81 +26,79 @@ import com.lmlasmo.gioscito.tool.SchemaTestTool;
 
 class SchemaTypeTest {
 
-	private SchemaTestTool schemaTestTool = new SchemaTestTool();
-	
 	@Test
 	void loadStringType() throws IOException {
-		FullSchema fullSchema = schemaTestTool.loadSchema("/schema/type/test-string.yaml");
+		FullSchema fullSchema = SchemaTestTool.loadSchema("/schema/type/test-string.yaml");
 
 		assertTrue(hasType(fullSchema, typeMatcher(StringType.class)));
 	}
 
 	@Test
 	void loadIntegerType() throws IOException {
-		FullSchema fullSchema = schemaTestTool.loadSchema("/schema/type/test-integer.yaml");
+		FullSchema fullSchema = SchemaTestTool.loadSchema("/schema/type/test-integer.yaml");
 
 		assertTrue(hasType(fullSchema, typeMatcher(IntegerType.class)));
 	}
 
 	@Test
 	void loadDecimalType() throws IOException {
-		FullSchema fullSchema = schemaTestTool.loadSchema("/schema/type/test-decimal.yaml");
+		FullSchema fullSchema = SchemaTestTool.loadSchema("/schema/type/test-decimal.yaml");
 
 		assertTrue(hasType(fullSchema, typeMatcher(DecimalType.class)));
 	}
 
 	@Test
 	void loadBooleanType() throws IOException {
-		FullSchema fullSchema = schemaTestTool.loadSchema("/schema/type/test-boolean.yaml");
+		FullSchema fullSchema = SchemaTestTool.loadSchema("/schema/type/test-boolean.yaml");
 
 		assertTrue(hasType(fullSchema, typeMatcher(BooleanType.class)));
 	}
 
 	@Test
 	void loadUuidType() throws IOException {
-		FullSchema fullSchema = schemaTestTool.loadSchema("/schema/type/test-uuid.yaml");
+		FullSchema fullSchema = SchemaTestTool.loadSchema("/schema/type/test-uuid.yaml");
 
 		assertTrue(hasType(fullSchema, typeMatcher(UUIDType.class)));
 	}
 
 	@Test
 	void loadEnumType() throws IOException {
-		FullSchema fullSchema = schemaTestTool.loadSchema("/schema/type/test-enum.yaml");
+		FullSchema fullSchema = SchemaTestTool.loadSchema("/schema/type/test-enum.yaml");
 
 		assertTrue(hasType(fullSchema, typeMatcher(EnumType.class)));
 	}
 	
 	@Test
 	void loadDateType() throws IOException {
-		FullSchema fullSchema = schemaTestTool.loadSchema("/schema/type/test-date.yaml");
+		FullSchema fullSchema = SchemaTestTool.loadSchema("/schema/type/test-date.yaml");
 
 		assertTrue(hasType(fullSchema, typeMatcher(DateType.class)));
 	}
 	
 	@Test
 	void loadTimeType() throws IOException {
-		FullSchema fullSchema = schemaTestTool.loadSchema("/schema/type/test-time.yaml");
+		FullSchema fullSchema = SchemaTestTool.loadSchema("/schema/type/test-time.yaml");
 
 		assertTrue(hasType(fullSchema, typeMatcher(TimeType.class)));
 	}
 	
 	@Test
 	void loadDateTimeType() throws IOException {
-		FullSchema fullSchema = schemaTestTool.loadSchema("/schema/type/test-datetime.yaml");
+		FullSchema fullSchema = SchemaTestTool.loadSchema("/schema/type/test-datetime.yaml");
 
 		assertTrue(hasType(fullSchema, typeMatcher(DateTimeType.class)));
 	}
 	
 	@Test
 	void loadEmailType() throws IOException {
-		FullSchema fullSchema = schemaTestTool.loadSchema("/schema/type/test-email.yaml");
+		FullSchema fullSchema = SchemaTestTool.loadSchema("/schema/type/test-email.yaml");
 
 		assertTrue(hasType(fullSchema, typeMatcher(EmailType.class)));
 	}
 	
 	@Test
 	void loadUrlType() throws IOException {
-		FullSchema fullSchema = schemaTestTool.loadSchema("/schema/type/test-url.yaml");
+		FullSchema fullSchema = SchemaTestTool.loadSchema("/schema/type/test-url.yaml");
 
 		assertTrue(hasType(fullSchema, typeMatcher(URLType.class)));
 	}

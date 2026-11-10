@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import com.lmlasmo.gioscito.core.GioscitoContext;
 import com.lmlasmo.gioscito.core.schema.ResourceProperty;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.ResourceComponentParserRegistry;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.ResourcePropertyParser;
@@ -17,6 +18,10 @@ import lombok.RequiredArgsConstructor;
 public class ResourceComponentResolver {
 
 	@NonNull private ResourceComponentParserRegistry registry;
+	
+	public ResourceComponentResolver(@NonNull GioscitoContext context) {
+		this(context.getResourceParserRegistry());
+	}
 	
 	public ResourcePropertyParserResult<? extends ResourceProperty> resolveProperties(@NonNull String name, Object value) {
 		List<ResourcePropertyParser> matcherParsers = new ArrayList<>();

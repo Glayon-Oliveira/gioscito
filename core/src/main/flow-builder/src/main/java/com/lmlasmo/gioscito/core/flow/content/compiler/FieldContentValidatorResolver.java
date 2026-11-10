@@ -3,6 +3,7 @@ package com.lmlasmo.gioscito.core.flow.content.compiler;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
+import com.lmlasmo.gioscito.core.GioscitoContext;
 import com.lmlasmo.gioscito.core.flow.content.FieldConstraintContentValidator;
 import com.lmlasmo.gioscito.core.flow.content.FieldContentValidatorComposite;
 import com.lmlasmo.gioscito.core.flow.content.FieldPropertyContentValidator;
@@ -18,6 +19,10 @@ import lombok.RequiredArgsConstructor;
 public class FieldContentValidatorResolver {
 
 	@NonNull private FieldContentValidatorFactoryRegistry registry;
+	
+	public FieldContentValidatorResolver(@NonNull GioscitoContext context) {
+		this(context.getFieldContentValidatorFactoryRegistry());
+	}
 		
 	public FieldContentValidatorComposite resolve(FieldSchema fieldSchema) {
 		String name = fieldSchema.getName();
