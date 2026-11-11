@@ -1,4 +1,4 @@
-package com.lmlasmo.gioscito.schema.property.defaultoption;
+package com.lmlasmo.gioscito.core.schema.compiler.parser;
 
 import java.util.Set;
 

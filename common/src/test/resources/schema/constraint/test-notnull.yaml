@@ -3,52 +3,52 @@ collections:
     string:
       type: string
       constraints:
-        not_null:
+        nullable: false
     integer:
       type: integer
       constraints:
-        not_null:
+        nullable: false
     decimal:
       type: decimal
       constraints:
-        not_null:
+        nullable: false
     boolean:
       type: boolean
       constraints:
-        not_null:
+        nullable: false
     date:
       type: date
       constraints:
-        not_null:
+        nullable: false
     time:
       type: time
       constraints:
-        not_null:
+        nullable: false
     datetime:
       type: datetime
       constraints:
-        not_null:
+        nullable: false
     enum:
       type: enum:"VAL1"
       constraints:
-        not_null:
+        nullable: false
     uuid:
       type: uuid
       constraints:
-        not_null:
+        nullable: false
     url:
       type: url
       constraints:
-        not_null:
+        nullable: false
     array:
       type: array:string
       constraints:
-        not_null:
+        nullable: false
 
     struct:
       type: struct:test
       constraints:
-        not_null:
+        nullable: false
 
 structs:
   test:

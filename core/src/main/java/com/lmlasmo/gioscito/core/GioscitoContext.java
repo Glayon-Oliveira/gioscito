@@ -23,10 +23,12 @@ import com.lmlasmo.gioscito.core.flow.filter.FilterFactoryRegistry;
 import com.lmlasmo.gioscito.core.schema.CollectionReservedFieldNames;
 import com.lmlasmo.gioscito.core.schema.compiler.SchemaParserContext;
 import com.lmlasmo.gioscito.core.schema.compiler.WithSchemaParserContext;
+import com.lmlasmo.gioscito.core.schema.compiler.parser.DefaultPropertyOptionParserRegistry;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldParserRegistry;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.ResourceComponentParserRegistry;
 import com.lmlasmo.gioscito.core.schema.compiler.postprocess.ComponentTransformerRegistry;
 import com.lmlasmo.gioscito.core.schema.compiler.postprocess.ComponentValidatorRegistry;
+import com.lmlasmo.gioscito.core.schema.compiler.postprocess.DefaultPropertyOptionValidatorRegistry;
 import com.lmlasmo.gioscito.core.schema.compiler.postprocess.SchemaProviderImpl;
 import com.lmlasmo.gioscito.core.util.AbstractRegistration;
 import com.lmlasmo.gioscito.core.util.CloseableRegistry;
@@ -45,6 +47,9 @@ public class GioscitoContext implements BaseContext, SchemaParserContext, FlowBu
 	@NonNull private ResourceComponentParserRegistry resourceParserRegistry = ResourceComponentParserRegistry.open();
 	@NonNull private ComponentValidatorRegistry componentValidatorRegistry = ComponentValidatorRegistry.open();
 	@NonNull private ComponentTransformerRegistry componentTransformerRegistry = ComponentTransformerRegistry.open();
+	
+	@NonNull private DefaultPropertyOptionParserRegistry defaultPropertyOptionParserRegistry = DefaultPropertyOptionParserRegistry.open();
+	@NonNull private DefaultPropertyOptionValidatorRegistry defaultPropertyOptionValidatorRegistry = DefaultPropertyOptionValidatorRegistry.open();
 	
 	@NonNull private FieldContentParserFactoryRegistry fieldContentParserFactoryRegistry = FieldContentParserFactoryRegistry.open();
 	@NonNull private FieldContentValidatorFactoryRegistry fieldContentValidatorFactoryRegistry = FieldContentValidatorFactoryRegistry.open();
@@ -92,6 +97,8 @@ public class GioscitoContext implements BaseContext, SchemaParserContext, FlowBu
             this.resourceParserRegistry,
             this.componentValidatorRegistry,
             this.componentTransformerRegistry,
+            this.defaultPropertyOptionParserRegistry,
+	        this.defaultPropertyOptionValidatorRegistry,
             this.fieldContentParserFactoryRegistry,
             this.fieldContentValidatorFactoryRegistry,
             this.fieldContentTransformerFactoryRegistry,
@@ -119,6 +126,8 @@ public class GioscitoContext implements BaseContext, SchemaParserContext, FlowBu
 		    this.resourceParserRegistry,
 		    this.componentValidatorRegistry,
 		    this.componentTransformerRegistry,
+		    this.defaultPropertyOptionParserRegistry,
+	        this.defaultPropertyOptionValidatorRegistry,
 		    this.fieldContentParserFactoryRegistry,
 		    this.fieldContentValidatorFactoryRegistry,
 		    this.fieldContentTransformerFactoryRegistry,
@@ -182,6 +191,8 @@ public class GioscitoContext implements BaseContext, SchemaParserContext, FlowBu
 	        this.resourceParserRegistry.getResources(),
 	        this.componentValidatorRegistry.getValidators(),
 	        this.componentTransformerRegistry.getTransformers(),
+	        this.defaultPropertyOptionParserRegistry.getOptions(),
+	        this.defaultPropertyOptionValidatorRegistry.getValidators(),
 	        this.fieldContentParserFactoryRegistry.getFactories(),
 	        this.fieldContentValidatorFactoryRegistry.getConstraints(),
 	        this.fieldContentValidatorFactoryRegistry.getProperties(),
@@ -214,7 +225,9 @@ public class GioscitoContext implements BaseContext, SchemaParserContext, FlowBu
 			(Set<?>) this.fieldParserRegistry.getTypes(),
 			(Set<?>) this.fieldParserRegistry.getProperties(),
 			(Set<?>) this.fieldParserRegistry.getConstraints(),
-			(Set<?>) this.resourceParserRegistry.getResources()
+			(Set<?>) this.resourceParserRegistry.getResources(),
+			(Set<?>) this.defaultPropertyOptionParserRegistry.getOptions(),
+	        (Set<?>) this.defaultPropertyOptionValidatorRegistry.getValidators()
 		)
 		.flatMap(Set::stream)
 		.filter(WithSchemaParserContext.class::isInstance)
@@ -226,6 +239,8 @@ public class GioscitoContext implements BaseContext, SchemaParserContext, FlowBu
 		Stream.of(
 			this.componentValidatorRegistry.getValidators(),
 	        this.componentTransformerRegistry.getTransformers(),
+	        this.defaultPropertyOptionParserRegistry.getOptions(),
+	        this.defaultPropertyOptionValidatorRegistry.getValidators(),
 	        this.fieldContentParserFactoryRegistry.getFactories(),
 	        this.fieldContentValidatorFactoryRegistry.getConstraints(),
 	        this.fieldContentValidatorFactoryRegistry.getProperties(),
@@ -241,6 +256,8 @@ public class GioscitoContext implements BaseContext, SchemaParserContext, FlowBu
 	
 	private void setFlowContext() {
 		Stream.of(
+			this.defaultPropertyOptionParserRegistry.getOptions(),
+		    this.defaultPropertyOptionValidatorRegistry.getValidators(),
 			this.filterFactoryRegistry.getFilterFactories(),
 	        this.filterFactoryRegistry.getFilterChainFactories(),
 	        this.interceptorFactoryRegistry.getInputFactories(),
@@ -301,6 +318,24 @@ public class GioscitoContext implements BaseContext, SchemaParserContext, FlowBu
 			}
 			
 		    context.setComponentTransformerRegistry(registry);
+		    return this;
+		}
+		
+		public Configurer withRegistry(@NonNull DefaultPropertyOptionParserRegistry registry) {
+			if(context.isClosed()) {
+				throw new IllegalStateException("The context is alway configured");
+			}
+			
+		    context.setDefaultPropertyOptionParserRegistry(registry);
+		    return this;
+		}
+		
+		public Configurer withRegistry(@NonNull DefaultPropertyOptionValidatorRegistry registry) {
+			if(context.isClosed()) {
+				throw new IllegalStateException("The context is alway configured");
+			}
+			
+		    context.setDefaultPropertyOptionValidatorRegistry(registry);
 		    return this;
 		}
 

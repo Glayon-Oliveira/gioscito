@@ -8,9 +8,9 @@ import java.time.OffsetDateTime;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
+import com.lmlasmo.gioscito.core.schema.DefaultPropertyOption;
 import com.lmlasmo.gioscito.core.schema.FieldSchema;
 import com.lmlasmo.gioscito.core.schema.FieldType;
-import com.lmlasmo.gioscito.schema.property.defaultoption.DefaultPropertyOption;
 import com.lmlasmo.gioscito.schema.type.DateTimeType;
 import com.lmlasmo.gioscito.schema.type.DateTimeType.DateTimeMode;
 import com.lmlasmo.gioscito.schema.type.DateType;

@@ -10,12 +10,14 @@ import com.lmlasmo.gioscito.core.flow.content.compiler.factory.ArrayContentParse
 import com.lmlasmo.gioscito.core.flow.content.compiler.factory.ArrayContentTransformerFactory;
 import com.lmlasmo.gioscito.core.flow.content.compiler.factory.ArrayContentValidatorFactory;
 import com.lmlasmo.gioscito.core.flow.content.compiler.factory.ConstraintContentValidatorFactory;
+import com.lmlasmo.gioscito.core.flow.content.compiler.factory.DefaultContentTransformerFactory;
 import com.lmlasmo.gioscito.core.flow.content.compiler.factory.PropertyContentTransformerFactory;
 import com.lmlasmo.gioscito.core.flow.content.compiler.factory.PropertyContentValidatorFactory;
 import com.lmlasmo.gioscito.core.flow.content.compiler.factory.StructContentParserFactory;
 import com.lmlasmo.gioscito.core.flow.content.compiler.factory.StructContentTransformerFactory;
 import com.lmlasmo.gioscito.core.flow.content.compiler.factory.StructContentValidatorFactory;
 import com.lmlasmo.gioscito.core.flow.content.compiler.factory.NestedContentSupport.NestedContentOption;
+import com.lmlasmo.gioscito.core.flow.content.compiler.factory.NullableContentValidatorFactory;
 import com.lmlasmo.gioscito.core.schema.ArrayType;
 import com.lmlasmo.gioscito.core.schema.FieldSchema;
 import com.lmlasmo.gioscito.core.schema.StructType;
@@ -41,14 +43,12 @@ public final class FieldContentDispatcher {
 			return StructContentValidatorFactory.create(field, factory);
 		}else if(field.getType() instanceof ArrayType) {
 			return ArrayContentValidatorFactory.create(field, factory);
+		}else if(factory.supports(field) && factory.containsOption(NestedContentOption.ON_NESTED)) {
+			return NullableContentValidatorFactory.create(field, factory);
 		}
 		
-		if(factory.supports(field)) {
-			return factory.create(field);
-		}
-		
-		return (factory.supports(field) && factory.containsOption(NestedContentOption.ON_NESTED)) 
-				? factory.create(field)
+		return (NullableContentValidatorFactory.supports(field))
+				? NullableContentValidatorFactory.create(field, (PropertyContentValidatorFactory) null)
 				: null;
 	}
 	
@@ -57,11 +57,13 @@ public final class FieldContentDispatcher {
 			return StructContentValidatorFactory.create(field, factory);
 		}else if(field.getType() instanceof ArrayType) {
 			return ArrayContentValidatorFactory.create(field, factory);
+		}else if(factory.supports(field) && factory.containsOption(NestedContentOption.ON_NESTED)) {
+			return NullableContentValidatorFactory.create(field, factory);
+		}else if(NullableContentValidatorFactory.supports(field)) {
+			return NullableContentValidatorFactory.create(field, (ConstraintContentValidatorFactory) null);
 		}
 		
-		return (factory.supports(field) && factory.containsOption(NestedContentOption.ON_NESTED))
-				? factory.create(field)
-				: null;
+		return null;
 	}
 	
 	public static FieldPropertyContentTransformer dispatch(FieldSchema field, PropertyContentTransformerFactory factory) {
@@ -69,11 +71,13 @@ public final class FieldContentDispatcher {
 			return StructContentTransformerFactory.create(field, factory);
 		}else if(field.getType() instanceof ArrayType) {
 			return ArrayContentTransformerFactory.create(field, factory);
+		}else if(factory.supports(field) && factory.containsOption(NestedContentOption.ON_NESTED)) {
+			return DefaultContentTransformerFactory.create(field, factory);
+		}else if(DefaultContentTransformerFactory.supports(field)) {
+			return DefaultContentTransformerFactory.create(field, null);
 		}
 		
-		return (factory.supports(field) && factory.containsOption(NestedContentOption.ON_NESTED))
-				? factory.create(field)
-				: null;
+		return null;
 	} 
 	
 }

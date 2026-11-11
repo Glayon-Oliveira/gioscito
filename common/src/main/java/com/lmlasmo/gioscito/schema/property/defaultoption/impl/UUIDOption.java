@@ -3,9 +3,9 @@ package com.lmlasmo.gioscito.schema.property.defaultoption.impl;
 import java.util.UUID;
 import java.util.function.UnaryOperator;
 
+import com.lmlasmo.gioscito.core.schema.DefaultPropertyOption;
 import com.lmlasmo.gioscito.core.schema.FieldSchema;
 import com.lmlasmo.gioscito.core.schema.FieldType;
-import com.lmlasmo.gioscito.schema.property.defaultoption.DefaultPropertyOption;
 import com.lmlasmo.gioscito.schema.type.StringType;
 
 import lombok.Getter;

@@ -16,12 +16,14 @@ public class SchemaProcessor {
 	@NonNull private ComponentValidatorRegistry validatorRegistry;
 	@NonNull private ComponentTransformerRegistry transformerRegistry;
 	@NonNull private SchemaProvider schemaProvider;
+	@NonNull private DefaultPropertyValidator defaultPropertyValidator;
 	
 	public SchemaProcessor(GioscitoContext context) {
 		this(
 			context.getComponentValidatorRegistry(),
 			context.getComponentTransformerRegistry(),
-			context.getSchemaProvider()
+			context.getSchemaProvider(),
+			new DefaultPropertyValidator(context)
 		);
 	}
 	
@@ -67,9 +69,11 @@ public class SchemaProcessor {
 	}
 	
 	private void validate(FullSchema fullSchema) {
-		ComponentValidationResult result = validatorRegistry.getValidators().stream()
+		ComponentValidationResult result = this.defaultPropertyValidator.validate(fullSchema);
+		
+		result = validatorRegistry.getValidators().stream()
 				.map(v -> v.validate(fullSchema))
-				.reduce(ComponentValidationResult.ok(), ComponentValidationResult::merge);
+				.reduce(result, ComponentValidationResult::merge);
 		
 		if(result.isFailure()) {
 			throw new FullSchemaValidationException(result.getErrors());

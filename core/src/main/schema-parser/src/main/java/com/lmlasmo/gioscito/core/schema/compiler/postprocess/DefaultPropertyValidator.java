@@ -1,9 +1,8 @@
-package com.lmlasmo.gioscito.schema.property.support;
+package com.lmlasmo.gioscito.core.schema.compiler.postprocess;
 
 import java.util.function.UnaryOperator;
 
 import com.lmlasmo.gioscito.core.GioscitoContext;
-import com.lmlasmo.gioscito.core.WithContext;
 import com.lmlasmo.gioscito.core.flow.content.FieldValidationError;
 import com.lmlasmo.gioscito.core.flow.content.FieldValidationResult;
 import com.lmlasmo.gioscito.core.flow.content.ParserError;
@@ -12,28 +11,23 @@ import com.lmlasmo.gioscito.core.flow.content.compiler.FieldContentParserResolve
 import com.lmlasmo.gioscito.core.flow.content.compiler.FieldContentValidatorResolver;
 import com.lmlasmo.gioscito.core.flow.content.compiler.factory.FieldContentParserFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.content.compiler.factory.FieldContentValidatorFactoryRegistry;
+import com.lmlasmo.gioscito.core.schema.DefaultProperty;
+import com.lmlasmo.gioscito.core.schema.DefaultPropertyOption;
 import com.lmlasmo.gioscito.core.schema.FieldSchema;
 import com.lmlasmo.gioscito.core.schema.FullSchema;
-import com.lmlasmo.gioscito.core.schema.compiler.postprocess.ComponentValidationError;
-import com.lmlasmo.gioscito.core.schema.compiler.postprocess.ComponentValidationResult;
-import com.lmlasmo.gioscito.core.schema.compiler.postprocess.FieldSchemaValidator;
-import com.lmlasmo.gioscito.schema.property.DefaultProperty;
-import com.lmlasmo.gioscito.schema.property.defaultoption.DefaultPropertyOption;
-import com.lmlasmo.gioscito.schema.property.defaultoption.DefaultPropertyOptionValidatorRegistry;
-import com.lmlasmo.gioscito.schema.property.support.DefaultPropertyParser.DefaultOption;
+import com.lmlasmo.gioscito.core.schema.compiler.parser.DefaultPropertyParser.DefaultOption;
 
 import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
 
-public class DefaultSchemaValidator implements FieldSchemaValidator, WithContext {
+@RequiredArgsConstructor
+public class DefaultPropertyValidator implements FieldSchemaValidator {
 
-	private FieldContentParserFactoryRegistry parseRegistry; 
-	private FieldContentValidatorFactoryRegistry validatorFactoryRegistry;
-	private DefaultPropertyOptionValidatorRegistry optionValidatorRegistry;
+	@NonNull private FieldContentParserFactoryRegistry parseRegistry; 
+	@NonNull private FieldContentValidatorFactoryRegistry validatorFactoryRegistry;
+	@NonNull private DefaultPropertyOptionValidatorRegistry optionValidatorRegistry;
 	
-	private boolean usingContext = false;
-	
-	@Override
-	public void setContext(@NonNull GioscitoContext context) {
+	public DefaultPropertyValidator(@NonNull GioscitoContext context) {
 		this.parseRegistry = context.getFieldContentParserFactoryRegistry();
 		this.validatorFactoryRegistry = context.getFieldContentValidatorFactoryRegistry();
 		this.optionValidatorRegistry = context.getRequiredEntities()
@@ -44,16 +38,10 @@ public class DefaultSchemaValidator implements FieldSchemaValidator, WithContext
 				.orElseThrow(() ->
 					new IllegalStateException("Option registry for default property was not provided")
 				);
-		
-		this.usingContext = true;
 	}
 	
 	@Override
 	public ComponentValidationResult validate(FullSchema schema) {
-		if(!usingContext) {
-			throw new IllegalStateException("The context was not provided");
-		}
-		
 		ComponentValidationResult result = schema.getCollections()
 				.stream()
 				.flatMap(c -> c.getFields().stream())

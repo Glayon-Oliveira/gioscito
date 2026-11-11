@@ -36,7 +36,7 @@ public final class ArrayContentValidatorFactory {
 			FieldPropertyContentValidator selfValidator = null;
 			
 			if(factory.containsOption(NestedContentOption.ON_ARRAY) && factory.supports(field)) {
-				selfValidator = factory.create(field);
+				selfValidator = NullableContentValidatorFactory.create(field, factory);
 			}
 			
 			FieldType subType = arrayType.getSubType();
@@ -69,7 +69,7 @@ public final class ArrayContentValidatorFactory {
 			FieldConstraintContentValidator selfValidator = null;
 			
 			if(factory.containsOption(NestedContentOption.ON_ARRAY) && factory.supports(field)) {
-				selfValidator = factory.create(field);
+				selfValidator = NullableContentValidatorFactory.create(field, factory);
 			}
 			
 			FieldSchema nestedField = new FieldSchema(

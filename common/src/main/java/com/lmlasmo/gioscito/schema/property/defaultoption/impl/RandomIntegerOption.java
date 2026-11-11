@@ -3,10 +3,10 @@ package com.lmlasmo.gioscito.schema.property.defaultoption.impl;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.UnaryOperator;
 
+import com.lmlasmo.gioscito.core.schema.DefaultPropertyOption;
 import com.lmlasmo.gioscito.core.schema.FieldSchema;
 import com.lmlasmo.gioscito.schema.constraint.MaxConstraint;
 import com.lmlasmo.gioscito.schema.constraint.MinConstraint;
-import com.lmlasmo.gioscito.schema.property.defaultoption.DefaultPropertyOption;
 import com.lmlasmo.gioscito.schema.util.ExtractHelper;
 
 import lombok.Getter;

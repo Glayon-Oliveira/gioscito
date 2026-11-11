@@ -20,7 +20,6 @@ import com.lmlasmo.gioscito.schema.constraint.LengthConstraintSupport;
 import com.lmlasmo.gioscito.schema.constraint.MaxConstraintSupport;
 import com.lmlasmo.gioscito.schema.constraint.MinConstraintSupport;
 import com.lmlasmo.gioscito.schema.constraint.NotBlankConstraintSupport;
-import com.lmlasmo.gioscito.schema.constraint.NotNullConstraintSupport;
 import com.lmlasmo.gioscito.schema.constraint.PastConstraintSupport;
 import com.lmlasmo.gioscito.schema.constraint.RegexConstraintSupport;
 import com.lmlasmo.gioscito.schema.constraint.SizeConstraintSupport;
@@ -67,7 +66,6 @@ public class FieldConstraintsCommonModule extends AbstractRegistration implement
 	protected void register(FieldParserRegistry registry) {
 		registry.addConstraint(MinConstraintSupport.constraintParser())
 		.addConstraint(MaxConstraintSupport.constraintParser())
-		.addConstraint(NotNullConstraintSupport.constraintParser())
 		.addConstraint(NotBlankConstraintSupport.constraintParser())
 		.addConstraint(SizeConstraintSupport.constraintParser())
 		.addConstraint(FutureConstraintSupport.constraintParser())
@@ -88,7 +86,6 @@ public class FieldConstraintsCommonModule extends AbstractRegistration implement
 	protected void register(FieldContentValidatorFactoryRegistry registry) {
 		registry.addConstraint(MinConstraintSupport.contentValidatorFactory())
 		.addConstraint(MaxConstraintSupport.contentValidatorFactory())
-		.addConstraint(NotNullConstraintSupport.contentValidatorFactory())
 		.addConstraint(NotBlankConstraintSupport.contentValidatorFactory())
 		.addConstraint(SizeConstraintSupport.contentValidatorFactory())
 		.addConstraint(FutureConstraintSupport.contentValidatorFactory())

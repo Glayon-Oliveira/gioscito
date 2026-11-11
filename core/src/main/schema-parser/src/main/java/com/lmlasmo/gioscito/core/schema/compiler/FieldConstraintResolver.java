@@ -9,6 +9,7 @@ import com.lmlasmo.gioscito.core.schema.compiler.parser.ComponentParserError;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldConstraintParser;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldConstraintParserResult;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldParserRegistry;
+import com.lmlasmo.gioscito.core.schema.compiler.parser.NullableConstraintParser;
 import com.lmlasmo.gioscito.core.schema.ArrayType;
 import com.lmlasmo.gioscito.core.schema.FieldConstraint;
 import com.lmlasmo.gioscito.core.schema.FieldType;
@@ -24,6 +25,8 @@ public class FieldConstraintResolver {
 	public FieldConstraintParserResult<? extends FieldConstraint> resolve(@NonNull FieldType type,
 			@NonNull String key, Object value) {
 		List<FieldConstraintParser> parsers = new ArrayList<>();
+		
+		tryAddParser(key, type, new NullableConstraintParser(), parsers);
 		
 		for(FieldConstraintParser element: registry.getConstraints()) {
 			tryAddParser(key, type, element, parsers);

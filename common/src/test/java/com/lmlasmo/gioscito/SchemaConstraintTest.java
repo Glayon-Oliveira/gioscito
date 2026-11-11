@@ -9,11 +9,11 @@ import org.junit.jupiter.api.Test;
 
 import com.lmlasmo.gioscito.core.schema.FieldConstraint;
 import com.lmlasmo.gioscito.core.schema.FullSchema;
+import com.lmlasmo.gioscito.core.schema.NullableConstraint;
 import com.lmlasmo.gioscito.schema.constraint.FutureConstraint;
 import com.lmlasmo.gioscito.schema.constraint.LengthConstraint;
 import com.lmlasmo.gioscito.schema.constraint.MaxConstraint;
 import com.lmlasmo.gioscito.schema.constraint.MinConstraint;
-import com.lmlasmo.gioscito.schema.constraint.NotNullConstraint;
 import com.lmlasmo.gioscito.schema.constraint.PastConstraint;
 import com.lmlasmo.gioscito.schema.constraint.RegexConstraint;
 import com.lmlasmo.gioscito.schema.constraint.SizeConstraint;
@@ -22,10 +22,10 @@ import com.lmlasmo.gioscito.tool.SchemaTestTool;
 class SchemaConstraintTest {
 
 	@Test
-	void loadNotNullConstraint() throws IOException {
+	void loadNullableConstraint() throws IOException {
 		FullSchema fullSchema = SchemaTestTool.loadSchema("/schema/constraint/test-notnull.yaml");
 
-		assertTrue(hasConstraint(fullSchema, constraintMatcher(NotNullConstraint.class)));
+		assertTrue(hasConstraint(fullSchema, constraintMatcher(NullableConstraint.class)));
 	}
 	
 	@Test

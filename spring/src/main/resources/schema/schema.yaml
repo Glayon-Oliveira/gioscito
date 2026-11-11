@@ -4,7 +4,7 @@ collections:
      type: string
      required:
      constraints:
-       not_null: true
+       nullable: false
        size:
          min: 0
          max: 255
@@ -13,7 +13,7 @@ collections:
       type: string
       required:
       constraints:
-        not_null: false
+        nullable: true
         size:
           min: 0
           max: 1000
@@ -22,18 +22,18 @@ collections:
       type: datetime:offset
       required:
       constraints:
-        not_null: true
+        nullable: false
         future:
     
     category:
       type: collection:categories
       constraints:
-        not_null: false
+        nullable: true
     
     subtasks:
       type: array:struct:subtask
       constraints:
-        not_null: true
+        nullable: false
     
     createdAt:
       type: datetime:timestamp
@@ -60,13 +60,13 @@ structs:
       default: auto::uuid
       readonly: PRESERVE
       constraints:
-        not_null: true
+        nullable: false
     
     name:
      type: string
      required:
      constraints:
-       not_null: true
+       nullable: false
        size:
          min: 0
          max: 255
@@ -75,7 +75,7 @@ structs:
       type: string
       required:
       constraints:
-        not_null: false
+        nullable: true
         size:
           min: 0
           max: 1000

@@ -16,16 +16,16 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.TestInstance.Lifecycle;
 
-import com.lmlasmo.gioscito.core.flow.content.ContentProcessorMap;
 import com.lmlasmo.gioscito.core.flow.content.Content;
+import com.lmlasmo.gioscito.core.flow.content.ContentProcessorMap;
 import com.lmlasmo.gioscito.core.flow.content.compiler.ContentProcessorGenerator;
 import com.lmlasmo.gioscito.core.schema.CollectionSchema;
+import com.lmlasmo.gioscito.core.schema.DefaultProperty;
 import com.lmlasmo.gioscito.core.schema.FieldProperty;
 import com.lmlasmo.gioscito.core.schema.FieldSchema;
 import com.lmlasmo.gioscito.core.schema.FieldType;
 import com.lmlasmo.gioscito.core.schema.FullSchema;
 import com.lmlasmo.gioscito.core.schema.compiler.SchemaGenerator;
-import com.lmlasmo.gioscito.schema.property.DefaultProperty;
 import com.lmlasmo.gioscito.schema.type.StringType;
 import com.lmlasmo.gioscito.tool.ContentTestTool;
 import com.lmlasmo.gioscito.tool.SchemaTestTool;
@@ -82,13 +82,13 @@ public class DefaultPropertyTest {
 
 		ContentProcessorMap processorMap = contentProcessorGenerator.generate(fullSchema);
 
-		for (CollectionSchema collection : fullSchema.getCollections()) {
+		for(CollectionSchema collection : fullSchema.getCollections()) {
 			Map<String, Object> content = ContentTestTool.buildContent(collection, FieldType.class, f -> null);
 			
 			Content processed = processorMap.get(collection.getName())
 					.process(new Content(content));
 			
-			for (FieldSchema field : collection.getFields()) {
+			for(FieldSchema field : collection.getFields()) {
 				assertNotNull(processed.getValue(field.getName()));
 			}
 		}

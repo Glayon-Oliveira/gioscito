@@ -17,10 +17,12 @@ import com.lmlasmo.gioscito.core.flow.data.CRUDRepository;
 import com.lmlasmo.gioscito.core.flow.data.validation.DataValidatorFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.filter.FilterFactoryRegistry;
 import com.lmlasmo.gioscito.core.schema.CollectionReservedFieldNames;
+import com.lmlasmo.gioscito.core.schema.compiler.parser.DefaultPropertyOptionParserRegistry;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldParserRegistry;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.ResourceComponentParserRegistry;
 import com.lmlasmo.gioscito.core.schema.compiler.postprocess.ComponentTransformerRegistry;
 import com.lmlasmo.gioscito.core.schema.compiler.postprocess.ComponentValidatorRegistry;
+import com.lmlasmo.gioscito.core.schema.compiler.postprocess.DefaultPropertyOptionValidatorRegistry;
 import com.lmlasmo.gioscito.core.util.AbstractRegistration;
 
 import lombok.AllArgsConstructor;
@@ -38,6 +40,9 @@ public class GioscitoContextConfiguration {
 	private FieldContentValidatorFactoryRegistry fieldContentValidatorFactoryRegistry;
 	private FieldContentTransformerFactoryRegistry fieldContentTransformerFactoryRegistry;
 	private AttributeContentFactoryRegistry attributeContentFactoryRegistry;
+	
+	private DefaultPropertyOptionParserRegistry optionParserRegistry;
+	private DefaultPropertyOptionValidatorRegistry optionValidatorRegistry;
 	
 	private FilterFactoryRegistry filterFactoryRegistry;
 	private InterceptorFactoryRegistry interceptorFactoryRegistry;
@@ -64,6 +69,8 @@ public class GioscitoContextConfiguration {
 			.withRegistry(fieldContentValidatorFactoryRegistry)
 			.withRegistry(fieldContentTransformerFactoryRegistry)
 			.withRegistry(attributeContentFactoryRegistry)
+			.withRegistry(optionParserRegistry)
+			.withRegistry(optionValidatorRegistry)
 			.withRegistry(filterFactoryRegistry)
 			.withRegistry(interceptorFactoryRegistry)
 			.withRegistry(dataValidatorFactoryRegistry)

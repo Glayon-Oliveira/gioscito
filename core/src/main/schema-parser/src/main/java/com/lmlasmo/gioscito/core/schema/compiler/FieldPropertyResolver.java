@@ -6,6 +6,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import com.lmlasmo.gioscito.core.schema.compiler.parser.ComponentParserError;
+import com.lmlasmo.gioscito.core.schema.compiler.parser.DefaultPropertyParser;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldParserRegistry;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldPropertyParser;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldPropertyParserResult;
@@ -20,11 +21,16 @@ import lombok.RequiredArgsConstructor;
 public class FieldPropertyResolver {
 
 	@NonNull private FieldParserRegistry registry;
+	@NonNull private DefaultPropertyParser defaultPropertyParser;
 	
 	public FieldPropertyParserResult<? extends FieldProperty> resolve(@NonNull FieldType type, 
 			@NonNull String key, Object value) {
 		
 		List<FieldPropertyParser> parsers = new ArrayList<>();
+		
+		if(defaultPropertyParser.matcher(key)) {
+			tryAddParser(key, type, defaultPropertyParser, parsers);
+		}
 		
 		for(FieldPropertyParser element: registry.getProperties()) {
 			tryAddParser(key, type, element, parsers);

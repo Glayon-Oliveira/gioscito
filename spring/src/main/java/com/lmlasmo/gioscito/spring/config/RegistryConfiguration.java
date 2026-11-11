@@ -13,10 +13,14 @@ import com.lmlasmo.gioscito.core.flow.crud.hook.HookFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.crud.interceptor.InterceptorFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.data.validation.DataValidatorFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.filter.FilterFactoryRegistry;
+import com.lmlasmo.gioscito.core.schema.compiler.parser.DefaultPropertyOptionParser;
+import com.lmlasmo.gioscito.core.schema.compiler.parser.DefaultPropertyOptionParserRegistry;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldParserRegistry;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.ResourceComponentParserRegistry;
 import com.lmlasmo.gioscito.core.schema.compiler.postprocess.ComponentTransformerRegistry;
 import com.lmlasmo.gioscito.core.schema.compiler.postprocess.ComponentValidatorRegistry;
+import com.lmlasmo.gioscito.core.schema.compiler.postprocess.DefaultPropertyOptionValidator;
+import com.lmlasmo.gioscito.core.schema.compiler.postprocess.DefaultPropertyOptionValidatorRegistry;
 
 import lombok.AllArgsConstructor;
 
@@ -97,6 +101,24 @@ public class RegistryConfiguration {
 	    customizer.forEach(rc -> rc.accept(registry));
 
 	    return registry;
+	}
+	
+	@Bean
+	public DefaultPropertyOptionParserRegistry defaultPropertyOptionParserRegistry(Collection<DefaultPropertyOptionParser> parsers) {
+		DefaultPropertyOptionParserRegistry registry = DefaultPropertyOptionParserRegistry.open();
+		
+		parsers.forEach(registry::add);
+		
+		return registry;
+	}
+	
+	@Bean
+	public DefaultPropertyOptionValidatorRegistry defaultPropertyOptionValidatorRegistry(Collection<DefaultPropertyOptionValidator> validators) {
+		DefaultPropertyOptionValidatorRegistry registry = DefaultPropertyOptionValidatorRegistry.open();
+		
+		validators.forEach(registry::add);
+		
+		return registry;
 	}
 
 	@Bean

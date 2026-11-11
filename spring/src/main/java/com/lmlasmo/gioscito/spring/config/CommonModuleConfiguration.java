@@ -12,11 +12,14 @@ import com.lmlasmo.gioscito.core.flow.crud.interceptor.InterceptorFactoryRegistr
 import com.lmlasmo.gioscito.core.flow.data.CRUDRepository;
 import com.lmlasmo.gioscito.core.flow.data.validation.DataValidatorFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.filter.FilterFactoryRegistry;
+import com.lmlasmo.gioscito.core.schema.compiler.parser.DefaultPropertyOptionParserRegistry;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldParserRegistry;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.ResourceComponentParserRegistry;
 import com.lmlasmo.gioscito.core.schema.compiler.postprocess.ComponentTransformerRegistry;
 import com.lmlasmo.gioscito.core.schema.compiler.postprocess.ComponentValidatorRegistry;
+import com.lmlasmo.gioscito.core.schema.compiler.postprocess.DefaultPropertyOptionValidatorRegistry;
 import com.lmlasmo.gioscito.registration.CollectionAttributeCommonModule;
+import com.lmlasmo.gioscito.registration.DefaultPropertyCommonModule;
 import com.lmlasmo.gioscito.registration.FieldConstraintsCommonModule;
 import com.lmlasmo.gioscito.registration.FieldPropertiesCommonModule;
 import com.lmlasmo.gioscito.registration.FieldTypesCommonModule;
@@ -39,6 +42,9 @@ public class CommonModuleConfiguration {
 	private FieldContentTransformerFactoryRegistry contentTransformerFactoryRegistry;
 	private FieldContentValidatorFactoryRegistry contentValidatorFactoryRegistry;
 	private AttributeContentFactoryRegistry attributeContentFactoryRegistry;
+	
+	private DefaultPropertyOptionParserRegistry optionParserRegistry;
+	private DefaultPropertyOptionValidatorRegistry optionValidatorRegistry;
 	
 	private InterceptorFactoryRegistry interceptorFactoryRegistry;
 	private DataValidatorFactoryRegistry dataValidatorFactoryRegistry;
@@ -112,6 +118,16 @@ public class CommonModuleConfiguration {
 		module.add(resourceComponentParserRegistry);
 		module.add(componentValidatorRegistry);
 		module.add(componentTransformerRegistry);
+		
+		return module;
+	}
+	
+	@Bean
+	public DefaultPropertyCommonModule defaultPropertyModule() {
+		DefaultPropertyCommonModule module = new DefaultPropertyCommonModule();
+		
+		module.add(optionParserRegistry);
+		module.add(optionValidatorRegistry);
 		
 		return module;
 	}

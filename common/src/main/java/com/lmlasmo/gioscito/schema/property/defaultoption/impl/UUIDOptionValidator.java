@@ -2,9 +2,9 @@ package com.lmlasmo.gioscito.schema.property.defaultoption.impl;
 
 import java.util.Set;
 
+import com.lmlasmo.gioscito.core.schema.DefaultPropertyOption;
 import com.lmlasmo.gioscito.core.schema.FieldType;
-import com.lmlasmo.gioscito.schema.property.defaultoption.DefaultPropertyOption;
-import com.lmlasmo.gioscito.schema.property.defaultoption.DefaultPropertyOptionValidator;
+import com.lmlasmo.gioscito.core.schema.compiler.postprocess.DefaultPropertyOptionValidator;
 import com.lmlasmo.gioscito.schema.type.StringType;
 import com.lmlasmo.gioscito.schema.type.UUIDType;
 

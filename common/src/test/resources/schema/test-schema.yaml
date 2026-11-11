@@ -3,7 +3,7 @@ collections:
     username:
       type: string
       constraints:
-        not_null:
+        nullable: false
         size:
           min: 3
           max: 20
@@ -54,7 +54,7 @@ structs:
     message:
       type: string
       constraints:
-        not_null:
+        nullable: false
         size:
           min: 1
           max: 300

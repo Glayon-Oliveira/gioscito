@@ -38,7 +38,7 @@ public final class StructContentValidatorFactory {
 			FieldPropertyContentValidator selfValidator = null;
 			
 			if(factory.containsOption(NestedContentOption.ON_STRUCT) && factory.supports(field)) {
-				selfValidator = factory.create(field);
+				selfValidator = NullableContentValidatorFactory.create(field, factory);
 			}
 			
 			Set<FieldSchema> nestedFields = new HashSet<>();
@@ -66,7 +66,7 @@ public final class StructContentValidatorFactory {
 			FieldConstraintContentValidator selfValidator = null;
 			
 			if(factory.containsOption(NestedContentOption.ON_STRUCT) && factory.supports(field)) {
-				selfValidator = factory.create(field);
+				selfValidator = NullableContentValidatorFactory.create(field, factory);
 			}
 			
 			Set<FieldSchema> nestedFields = new HashSet<>();

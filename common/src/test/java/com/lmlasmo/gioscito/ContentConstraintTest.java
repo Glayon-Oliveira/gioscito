@@ -46,7 +46,7 @@ class ContentConstraintTest {
 		DateTimeType.class, EmailType.class, URLType.class,
 		UUIDType.class, ArrayType.class, StructType.class
 	})
-	void validateNotNullConstraintWithViolation(Class<FieldType> clazz) throws IOException {
+	void validateNullableConstraintWithViolation(Class<FieldType> clazz) throws IOException {
 		ContentProcessorTestTool.assertLoadable(
 				"/schema/constraint/test-notnull.yaml",
 				clazz,
@@ -55,7 +55,7 @@ class ContentConstraintTest {
 	}
 	
 	@Test
-	void validateNotNullConstraintWithoutViolation() throws IOException {
+	void validateNullableConstraintWithoutViolation() throws IOException {
 		ContentProcessorTestTool.assertLoadable(
 				"/schema/constraint/test-notnull.yaml",
 				StringType.class,

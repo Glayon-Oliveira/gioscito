@@ -8,6 +8,7 @@ import com.lmlasmo.gioscito.core.GioscitoContext;
 import com.lmlasmo.gioscito.core.schema.FieldConstraint;
 import com.lmlasmo.gioscito.core.schema.FieldProperty;
 import com.lmlasmo.gioscito.core.schema.FieldType;
+import com.lmlasmo.gioscito.core.schema.compiler.parser.DefaultPropertyParser;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldConstraintParserResult;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldPropertyParserResult;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldSchemaParserResult;
@@ -26,7 +27,7 @@ public class FieldSchemaAssembler {
 	public FieldSchemaAssembler(@NonNull GioscitoContext context) {
 		this(
 			new FieldTypeResolver(context.getFieldParserRegistry()),
-			new FieldPropertyResolver(context.getFieldParserRegistry()),
+			new FieldPropertyResolver(context.getFieldParserRegistry(), new DefaultPropertyParser(context)),
 			new FieldConstraintResolver(context.getFieldParserRegistry())
 		);
 	}
