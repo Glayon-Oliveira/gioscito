@@ -52,7 +52,7 @@ public class SpringReactiveStream<T> implements ReactiveStream<T> {
 		return new SpringReactiveStream<>(Flux.just(values));
 	}
 	
-	public static SpringReactiveStream<Void> empty() {
+	public static <T> SpringReactiveStream<T> empty() {
 		return new SpringReactiveStream<>(Flux.empty());
 	}
 	
@@ -245,7 +245,7 @@ public class SpringReactiveStream<T> implements ReactiveStream<T> {
 		}
 
 		@Override
-		public ReactiveStream<Void> empty() {
+		public <T> ReactiveStream<T> empty() {
 			return SpringReactiveStream.empty();
 		}
 		

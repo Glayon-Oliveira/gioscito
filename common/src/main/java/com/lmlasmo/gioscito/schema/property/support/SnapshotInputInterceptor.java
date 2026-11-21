@@ -14,9 +14,11 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import com.lmlasmo.gioscito.core.flow.InputInterceptor;
 import com.lmlasmo.gioscito.core.flow.ReactiveSingler;
 import com.lmlasmo.gioscito.core.flow.ReactiveSingler.SinglerContextBuilder;
 import com.lmlasmo.gioscito.core.flow.content.Content;
+import com.lmlasmo.gioscito.core.flow.content.ContentDefinition;
 import com.lmlasmo.gioscito.core.flow.content.update.AppendSetterElement;
 import com.lmlasmo.gioscito.core.flow.content.update.ArraySetterElement;
 import com.lmlasmo.gioscito.core.flow.content.update.IndexSetterElement;
@@ -30,7 +32,6 @@ import com.lmlasmo.gioscito.core.flow.content.update.UpdateContent;
 import com.lmlasmo.gioscito.core.flow.content.update.ValueSetterElement;
 import com.lmlasmo.gioscito.core.flow.content.update.ValueUnsetterElement;
 import com.lmlasmo.gioscito.core.flow.content.update.SetterUpdateContent.KeyOptions;
-import com.lmlasmo.gioscito.core.flow.crud.interceptor.InputInterceptor;
 import com.lmlasmo.gioscito.core.flow.data.CRUDRepository;
 import com.lmlasmo.gioscito.core.flow.data.PsCriteria;
 import com.lmlasmo.gioscito.core.flow.data.PsQuery;
@@ -50,20 +51,18 @@ public class SnapshotInputInterceptor implements InputInterceptor {
 
 	@SuppressWarnings("unchecked")
 	@Override
-	public <U extends ReactiveSingler<R>, R> U intecept(U singler) {
+	public <T extends ContentDefinition> ReactiveSingler<T> intecept(ReactiveSingler<T> singler) {
 		SinglerContextBuilder builder = singler.getBuilder();
 		
-		return ((U) singler.flatMap(c -> {
+		return singler.flatMap(c -> {
 			if(c instanceof Content content) {
-				return (U) createSnapshots(content, builder);
-			}else if(c instanceof Map<?,?> map) {
-				return (U) createSnapshots(new Content((Map<String, Object>) map), builder);
+				return (ReactiveSingler<T>) createSnapshots(content, builder);
 			}else if(c instanceof UpdateContent update) {
-				return (U) updateSnapshots(update, builder);
+				return (ReactiveSingler<T>) updateSnapshots(update, builder);
 			}
 			
 			return builder.build(c);
-		}));
+		});
 	}
 	
 	private ReactiveSingler<Content> createSnapshots(Content content, SinglerContextBuilder builder) {

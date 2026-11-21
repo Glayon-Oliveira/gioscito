@@ -9,8 +9,10 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import com.lmlasmo.gioscito.core.flow.InputInterceptor;
 import com.lmlasmo.gioscito.core.flow.ReactiveSingler;
 import com.lmlasmo.gioscito.core.flow.content.Content;
+import com.lmlasmo.gioscito.core.flow.content.ContentDefinition;
 import com.lmlasmo.gioscito.core.flow.content.update.AppendSetterElement;
 import com.lmlasmo.gioscito.core.flow.content.update.ArraySetterElement;
 import com.lmlasmo.gioscito.core.flow.content.update.IndexSetterElement;
@@ -18,11 +20,10 @@ import com.lmlasmo.gioscito.core.flow.content.update.MapSetterElement;
 import com.lmlasmo.gioscito.core.flow.content.update.PrimarySetterElement;
 import com.lmlasmo.gioscito.core.flow.content.update.SetterElement;
 import com.lmlasmo.gioscito.core.flow.content.update.SetterUpdateContent;
+import com.lmlasmo.gioscito.core.flow.content.update.SetterUpdateContent.KeyOptions;
 import com.lmlasmo.gioscito.core.flow.content.update.SuperSetterElement;
 import com.lmlasmo.gioscito.core.flow.content.update.UpdateContent;
 import com.lmlasmo.gioscito.core.flow.content.update.ValueSetterElement;
-import com.lmlasmo.gioscito.core.flow.content.update.SetterUpdateContent.KeyOptions;
-import com.lmlasmo.gioscito.core.flow.crud.interceptor.InputInterceptor;
 import com.lmlasmo.gioscito.core.util.PreContentProcessing;
 import com.lmlasmo.gioscito.schema.property.ReadonlyProperty.OnUpdateOperation;
 import com.lmlasmo.gioscito.util.ContentHelper;
@@ -38,12 +39,12 @@ public class ReadonlyInputInterceptor implements InputInterceptor {
 	
 	@SuppressWarnings("unchecked")
 	@Override
-	public <U extends ReactiveSingler<R>, R> U intecept(U singler) {
-		return (U) singler.map(c -> {
+	public <T extends ContentDefinition> ReactiveSingler<T> intecept(ReactiveSingler<T> singler) {
+		return singler.map(c -> {
 			if(c instanceof Content content) {
-				c = (R) processContent(content, readonlyFields.keySet());
+				c = (T) processContent(content, readonlyFields.keySet());
 			}else if(c instanceof UpdateContent update) {
-				c = (R) processSetterUpdate(update, readonlyFields);
+				c = (T) processSetterUpdate(update, readonlyFields);
 			}
 			
 			return c;

@@ -6,32 +6,50 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-import com.lmlasmo.gioscito.core.flow.crud.CRUDOperationType;
-import com.lmlasmo.gioscito.core.flow.crud.interceptor.InputInterceptor;
-import com.lmlasmo.gioscito.core.flow.crud.interceptor.InputInterceptorFactory;
+import com.lmlasmo.gioscito.core.flow.InputInterceptor;
+import com.lmlasmo.gioscito.core.flow.InputInterceptorFactory;
+import com.lmlasmo.gioscito.core.flow.data.CRUDInterceptorFactory;
+import com.lmlasmo.gioscito.core.flow.data.CRUDOperationType;
 import com.lmlasmo.gioscito.core.schema.ArrayType;
-import com.lmlasmo.gioscito.core.schema.CollectionSchema;
 import com.lmlasmo.gioscito.core.schema.FieldSchema;
+import com.lmlasmo.gioscito.core.schema.PipeSchema;
+import com.lmlasmo.gioscito.core.schema.PipeStep;
+import com.lmlasmo.gioscito.core.schema.StructSchema;
 import com.lmlasmo.gioscito.core.schema.StructType;
 import com.lmlasmo.gioscito.schema.property.RequiredProperty;
 import com.lmlasmo.gioscito.schema.util.ExtractHelper;
 
+@CRUDInterceptorFactory({CRUDOperationType.CREATE, CRUDOperationType.UPDATE})
 public class RequiredInputInterceptorFactory implements InputInterceptorFactory {
 
 	@Override
-	public InputInterceptor create(CollectionSchema collection) {
-		List<String> requiredFields = keepLeafPaths(extractNestedFields(collection.getFields()));
+	public InputInterceptor create(StructSchema struct, PipeSchema pipe) {
+		return create(struct);
+	}
+
+	@Override
+	public InputInterceptor create(StructSchema struct, PipeStep pipe) {
+		return create(struct);
+	}
+	
+	private InputInterceptor create(StructSchema struct) {
+		List<String> requiredFields = keepLeafPaths(extractNestedFields(struct.getFields()));
 		
 		return new RequiredInputInterceptor(new ArrayList<>(requiredFields));
 	}
 
 	@Override
-	public boolean supports(CollectionSchema collection, CRUDOperationType type) {
-		boolean operation = type == CRUDOperationType.CREATE || type == CRUDOperationType.UPDATE;
-		
-		boolean hasRequiredField = !extractNestedFields(collection.getFields()).isEmpty();
-		
-		return operation && hasRequiredField;
+	public boolean supports(StructSchema struct, PipeSchema pipe) {
+		return supports(struct);
+	}
+
+	@Override
+	public boolean supports(StructSchema struct, PipeStep step) {
+		return supports(struct);
+	}
+	
+	private boolean supports(StructSchema struct) {
+		return !extractNestedFields(struct.getFields()).isEmpty();
 	}
 	
 	private Set<String> extractNestedFields(Set<FieldSchema> fields) {

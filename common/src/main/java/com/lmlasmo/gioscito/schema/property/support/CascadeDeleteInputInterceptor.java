@@ -7,9 +7,10 @@ import java.util.Map.Entry;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import com.lmlasmo.gioscito.core.flow.InputInterceptor;
 import com.lmlasmo.gioscito.core.flow.ReactiveSingler;
 import com.lmlasmo.gioscito.core.flow.ReactiveSingler.SinglerContextBuilder;
-import com.lmlasmo.gioscito.core.flow.crud.interceptor.InputInterceptor;
+import com.lmlasmo.gioscito.core.flow.content.ContentDefinition;
 import com.lmlasmo.gioscito.core.flow.data.CRUDRepository;
 import com.lmlasmo.gioscito.core.flow.data.PsCriteria;
 import com.lmlasmo.gioscito.core.flow.data.PsQuery;
@@ -40,21 +41,17 @@ public class CascadeDeleteInputInterceptor implements InputInterceptor {
 		}
 	}
 	
-	@SuppressWarnings("unchecked")
 	@Override
-	public <U extends ReactiveSingler<R>, R> U intecept(U singler) {
+	public <T extends ContentDefinition> ReactiveSingler<T> intecept(ReactiveSingler<T> singler) {
 		SinglerContextBuilder builder = singler.getBuilder();
 		
-		return (U) singler
-				.flatMap(c -> 
-					verifyRestriction(List.of(c.toString()), builder)
-						.then(builder.build(c))
-				)
-				.contextWriter((id, wctx) -> wctx.put("referencedCollectionIds", List.of(id)))
-				.ifEmpty((ReactiveSingler<R>) process(builder));
+		return singler
+				.flatMap(c -> process(builder).then(builder.build(c)))
+				.ifEmpty(process(builder));
 	}
 	
-	private ReactiveSingler<Void> process(SinglerContextBuilder builder) {
+	@SuppressWarnings("unchecked")
+	private <T> ReactiveSingler<T> process(SinglerContextBuilder builder) {
 		return builder.context(ctx -> {
 			if(!ctx.containsKey("id")) {
 				PsQuery query = (PsQuery) ctx.get("query");
@@ -67,13 +64,14 @@ public class CascadeDeleteInputInterceptor implements InputInterceptor {
 							.then(builder.build(ids))
 						);
 				
-				return foundIds.flatMap(ids -> {
+				return (ReactiveSingler<T>) foundIds.flatMap(ids -> {
 					return builder.empty()
 							.contextWriter(wctx -> wctx.put("referencedCollectionIds", ids));
 				});
 			}
 			
-			return builder.empty();
+			return (ReactiveSingler<T>) verifyRestriction(List.of(ctx.get("id").toString()), builder)
+					.contextWriter(wctx -> wctx.put("referencedCollectionIds", List.of(ctx.get("id"))));
 		});
 	}
 	

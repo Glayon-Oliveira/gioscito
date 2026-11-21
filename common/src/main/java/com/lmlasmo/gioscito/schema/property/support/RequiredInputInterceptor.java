@@ -2,13 +2,14 @@ package com.lmlasmo.gioscito.schema.property.support;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import com.lmlasmo.gioscito.core.flow.InputInterceptor;
 import com.lmlasmo.gioscito.core.flow.ReactiveSingler;
 import com.lmlasmo.gioscito.core.flow.ReactiveSingler.SinglerContextBuilder;
 import com.lmlasmo.gioscito.core.flow.content.Content;
+import com.lmlasmo.gioscito.core.flow.content.ContentDefinition;
 import com.lmlasmo.gioscito.core.flow.content.update.AppendSetterElement;
 import com.lmlasmo.gioscito.core.flow.content.update.ArraySetterElement;
 import com.lmlasmo.gioscito.core.flow.content.update.IndexSetterElement;
@@ -17,13 +18,11 @@ import com.lmlasmo.gioscito.core.flow.content.update.MapSetterElement;
 import com.lmlasmo.gioscito.core.flow.content.update.PrimarySetterElement;
 import com.lmlasmo.gioscito.core.flow.content.update.SetterElement;
 import com.lmlasmo.gioscito.core.flow.content.update.SetterUpdateContent;
+import com.lmlasmo.gioscito.core.flow.content.update.SetterUpdateContent.KeyOptions;
 import com.lmlasmo.gioscito.core.flow.content.update.SuperSetterElement;
 import com.lmlasmo.gioscito.core.flow.content.update.UpdateContent;
 import com.lmlasmo.gioscito.core.flow.content.update.ValueSetterElement;
 import com.lmlasmo.gioscito.core.flow.content.update.ValueUnsetterElement;
-import com.lmlasmo.gioscito.core.flow.content.update.SetterUpdateContent.KeyOptions;
-import com.lmlasmo.gioscito.core.flow.crud.CRUDOperationType;
-import com.lmlasmo.gioscito.core.flow.crud.interceptor.InputInterceptor;
 import com.lmlasmo.gioscito.core.util.PreContentProcessing;
 import com.lmlasmo.gioscito.util.ContentHelper;
 
@@ -38,28 +37,17 @@ public class RequiredInputInterceptor implements InputInterceptor {
 	
 	@SuppressWarnings("unchecked")
 	@Override
-	public <U extends ReactiveSingler<R>, R> U intecept(U singler) {
+	public <T extends ContentDefinition> ReactiveSingler<T> intecept(ReactiveSingler<T> singler) {
 		SinglerContextBuilder builder = singler.getBuilder();
 		
-		return (U) singler.flatMap(c -> {
+		return singler.flatMap(c -> {
 			return builder.context(ctx -> {
-				CRUDOperationType operation = CRUDOperationType.valueOf(ctx.get("crudOperation").toString());
-				
-				if(operation == CRUDOperationType.CREATE) {
-					if(c instanceof Content content) {
-						return builder.build(processContent(content, requiredFields));
-					}else if(c instanceof Map<?,?> map) {
-						return builder.build(
-								processContent(new Content((Map<String, Object>) map), requiredFields)
-									.toMap()
-									);
-					}
-				}else if(operation == CRUDOperationType.UPDATE) {
-					if(c instanceof UpdateContent updateContent) {
-						updateContent = processSetterUpdate(updateContent, requiredFields);
-						updateContent = processUnsetterUpdate(updateContent, requiredFields);
-						return builder.build(updateContent);
-					}
+				if(c instanceof Content content) {
+					return builder.build((T) processContent(content, requiredFields));
+				}else if(c instanceof UpdateContent updateContent) {
+					updateContent = processSetterUpdate(updateContent, requiredFields);
+					updateContent = processUnsetterUpdate(updateContent, requiredFields);
+					return builder.build((T) updateContent);
 				}
 				
 				return builder.build(c);

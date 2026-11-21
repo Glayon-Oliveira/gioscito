@@ -41,9 +41,11 @@ public class SchemaProcessor {
 		transformed = transform(transformed, false, transformerRegistry.getTransformers());
 		setFullSchema(transformed, true);
 		
+		validatePipe(transformed);
+		
 		return transformed;
 	}
-	
+
 	private FullSchema transformStructReferences(FullSchema schema) {
 		StructReferenceTransformer transformer = new StructReferenceTransformer();
 		
@@ -56,11 +58,7 @@ public class SchemaProcessor {
 		for(ComponentTransformer transformer: transformers) {
 			boolean isPresent = transformer.getClass().isAnnotationPresent(PreValidator.class);
 			
-			if(preValidator) {
-				if(isPresent) {
-					transformed = transformer.transform(transformed);
-				}
-			}else if(!isPresent){
+			if(preValidator == isPresent) {
 				transformed = transformer.transform(transformed);
 			}
 		}
@@ -72,7 +70,27 @@ public class SchemaProcessor {
 		ComponentValidationResult result = this.defaultPropertyValidator.validate(fullSchema);
 		
 		result = validatorRegistry.getValidators().stream()
+				.filter(v -> !(v instanceof PipeSchemaValidator))
 				.map(v -> v.validate(fullSchema))
+				.reduce(result, ComponentValidationResult::merge);
+		
+		if(result.isFailure()) {
+			throw new FullSchemaValidationException(result.getErrors());
+		}
+	}
+	
+	private void validatePipe(FullSchema schema) {
+		PipeSchemaBaseValidator validator = new PipeSchemaBaseValidator();
+		
+		ComponentValidationResult result = validator.validate(schema);
+		
+		if(result.isFailure()) {
+			throw new FullSchemaValidationException(result.getErrors());
+		}
+		
+		result = validatorRegistry.getValidators().stream()
+				.filter(v -> v instanceof PipeSchemaValidator)
+				.map(v -> v.validate(schema))
 				.reduce(result, ComponentValidationResult::merge);
 		
 		if(result.isFailure()) {

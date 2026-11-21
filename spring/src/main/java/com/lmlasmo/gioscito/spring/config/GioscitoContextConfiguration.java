@@ -7,16 +7,18 @@ import org.springframework.context.annotation.Configuration;
 
 import com.lmlasmo.gioscito.core.GioscitoContext;
 import com.lmlasmo.gioscito.core.GioscitoContext.Configurer;
+import com.lmlasmo.gioscito.core.flow.InterceptorFactoryRegistry;
+import com.lmlasmo.gioscito.core.flow.PipeStepExecutorFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.content.compiler.factory.AttributeContentFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.content.compiler.factory.FieldContentParserFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.content.compiler.factory.FieldContentTransformerFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.content.compiler.factory.FieldContentValidatorFactoryRegistry;
-import com.lmlasmo.gioscito.core.flow.crud.hook.HookFactoryRegistry;
-import com.lmlasmo.gioscito.core.flow.crud.interceptor.InterceptorFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.data.CRUDRepository;
+import com.lmlasmo.gioscito.core.flow.data.HookFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.data.validation.DataValidatorFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.filter.FilterFactoryRegistry;
 import com.lmlasmo.gioscito.core.schema.CollectionReservedFieldNames;
+import com.lmlasmo.gioscito.core.schema.compiler.StepTemplateRegistry;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.DefaultPropertyOptionParserRegistry;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldParserRegistry;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.ResourceComponentParserRegistry;
@@ -31,7 +33,7 @@ import lombok.AllArgsConstructor;
 @AllArgsConstructor
 public class GioscitoContextConfiguration {
 	
-	private FieldParserRegistry fieldParserRegistry = FieldParserRegistry.open();
+	private FieldParserRegistry fieldParserRegistry;
 	private ResourceComponentParserRegistry resourceParserRegistry;
 	private ComponentValidatorRegistry componentValidatorRegistry;
 	private ComponentTransformerRegistry componentTransformerRegistry;
@@ -47,7 +49,10 @@ public class GioscitoContextConfiguration {
 	private FilterFactoryRegistry filterFactoryRegistry;
 	private InterceptorFactoryRegistry interceptorFactoryRegistry;
 	private DataValidatorFactoryRegistry dataValidatorFactoryRegistry;
-	private HookFactoryRegistry hookFactoryRegistry = HookFactoryRegistry.open();
+	private HookFactoryRegistry hookFactoryRegistry;
+	
+	private StepTemplateRegistry stepTemplateRegistry;
+	private PipeStepExecutorFactoryRegistry stepExecutorFactoryRegistry;
 	
 	private Set<?extends AbstractRegistration> registrations;
 	
@@ -74,6 +79,8 @@ public class GioscitoContextConfiguration {
 			.withRegistry(filterFactoryRegistry)
 			.withRegistry(interceptorFactoryRegistry)
 			.withRegistry(dataValidatorFactoryRegistry)
+			.withRegistry(stepTemplateRegistry)
+			.withRegistry(stepExecutorFactoryRegistry)
 			.withRegistry(hookFactoryRegistry)
 			.withRegistrations(registrations)
 			.withCollectionReservedFieldNames(reservedFields)

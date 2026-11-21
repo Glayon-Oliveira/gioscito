@@ -2,6 +2,7 @@ package com.lmlasmo.gioscito;
 
 import static org.assertj.core.api.Assertions.assertThatCollection;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -12,17 +13,19 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.RepetitionInfo;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.TestInstance.Lifecycle;
 
-import com.lmlasmo.gioscito.core.flow.CollectionOperationExecutorMap;
+import com.lmlasmo.gioscito.core.flow.InputInterceptor;
 import com.lmlasmo.gioscito.core.flow.content.Content;
+import com.lmlasmo.gioscito.core.flow.content.ContentDefinition;
 import com.lmlasmo.gioscito.core.flow.content.update.AppendSetterElement;
 import com.lmlasmo.gioscito.core.flow.content.update.ArraySetterElement;
 import com.lmlasmo.gioscito.core.flow.content.update.IndexSetterElement;
@@ -34,34 +37,61 @@ import com.lmlasmo.gioscito.core.flow.content.update.UnsetterUpdateContent;
 import com.lmlasmo.gioscito.core.flow.content.update.UpdateContent;
 import com.lmlasmo.gioscito.core.flow.content.update.ValueSetterElement;
 import com.lmlasmo.gioscito.core.flow.content.update.ValueUnsetterElement;
+import com.lmlasmo.gioscito.core.schema.CollectionSchema;
 import com.lmlasmo.gioscito.core.schema.FullSchema;
-import com.lmlasmo.gioscito.tool.FlowExecutionTestTool;
-import com.lmlasmo.gioscito.tool.FlowTestTool;
+import com.lmlasmo.gioscito.core.schema.PipeSchema;
+import com.lmlasmo.gioscito.core.schema.PipeStep;
+import com.lmlasmo.gioscito.flow.ExecutionMetadata;
+import com.lmlasmo.gioscito.flow.SimpleReactiveSingler;
+import com.lmlasmo.gioscito.schema.property.support.RequiredInputInterceptorFactory;
+import com.lmlasmo.gioscito.tool.ContextTestTool;
 import com.lmlasmo.gioscito.tool.SchemaTestTool;
+import com.lmlasmo.gioscito.util.ParametizedType;
 
 @TestInstance(Lifecycle.PER_CLASS)
 public class RequiredPropertyTest {
+	
+	FullSchema schema;
+	RequiredInputInterceptorFactory factory = new RequiredInputInterceptorFactory();
+	
+	@BeforeAll
+	void setup() throws Throwable  {
+		schema = SchemaTestTool.loadSchema("/schema/property/test-required.yaml");
+	}
+
+	@AfterEach
+	void down() {
+		ContextTestTool.clearRepository();
+	}
 
 	@Test
-	void shouldPopulateSimpleRequiredFieldsInCreate() throws Throwable {
-		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-required.yaml");
+	void shouldPopulateSimpleRequiredFieldsInCreate() {
+		CollectionSchema collection = findCollection("populate_with_simple_required_field");
 		
-		CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
+		assertNotNull(collection);
+		assertTrue(factory.supports(collection, (PipeSchema) null));
+		assertTrue(factory.supports(collection, (PipeStep) null));
 		
-		Content created = FlowExecutionTestTool.create(
-				"populate_with_simple_required_field",
-				new HashMap<>(),
-				executor);
+		Content content = new Content(new HashMap<>());
 		
+		InputInterceptor interceptor = factory.create(collection, (PipeSchema) null);
 		
-		assertTrue(created.getKeys().contains("field_with_string_type"));
+		SimpleReactiveSingler<? extends ContentDefinition> singler = new SimpleReactiveSingler<>();
+		singler = (SimpleReactiveSingler<? extends ContentDefinition>) interceptor.intecept(singler);
+		
+		ExecutionMetadata execMetadata = singler.getPipe().apply(ExecutionMetadata.newInstance(content));
+		content = execMetadata.getValue(new ParametizedType<Content>());
+		
+		assertTrue(content.getKeys().contains("field_with_string_type"));
 	}
 	
 	@RepeatedTest(2)
-	void shouldPopulateStructWithRequiredFieldsInCreate(RepetitionInfo info) throws Throwable {
-		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-required.yaml");
+	void shouldPopulateStructWithRequiredFieldsInContent(RepetitionInfo info) {
+		CollectionSchema collection = findCollection("populate_struct_with_required_field");
 		
-		CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
+		assertNotNull(collection);
+		assertTrue(factory.supports(collection, (PipeSchema) null));
+		assertTrue(factory.supports(collection, (PipeStep) null));
 		
 		Map<String, Object> body = new HashMap<>();
 		body.put(
@@ -69,27 +99,31 @@ public class RequiredPropertyTest {
 			null
 			);
 		
-		Content created = FlowExecutionTestTool.create(
-				"populate_struct_with_required_field",
-				info.getCurrentRepetition() == 1
-					? new HashMap<>()
-					: body,
-				executor);
+		Content content = new Content(body);
 		
+		InputInterceptor interceptor = factory.create(collection, (PipeSchema) null);
 		
-		assertNotNull(created.getValue("field_with_struct_type"));
+		SimpleReactiveSingler<? extends ContentDefinition> singler = new SimpleReactiveSingler<>();
+		singler = (SimpleReactiveSingler<? extends ContentDefinition>) interceptor.intecept(singler);
 		
-		assertTrue(
-				assertInstanceOf(Map.class, created.getValue("field_with_struct_type"))
-				.containsKey("field_with_string_type")
-				);
+		ExecutionMetadata execMetadata = singler.getPipe().apply(ExecutionMetadata.newInstance(content));
+		content = execMetadata.getValue(new ParametizedType<Content>());
+		
+		assertNotNull(content.getValue("field_with_struct_type"));
+		
+		Map<?,?> map = assertInstanceOf(Map.class, content.getValue("field_with_struct_type"));
+		
+		assertTrue(map.containsKey("field_with_string_type"));
+		assertNull(map.get("field_with_string_type"));
 	}
 	
 	@RepeatedTest(2)
-	void shouldPopulateArrayWithRequiredFieldsInCreate(RepetitionInfo info) throws Throwable {
-		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-required.yaml");
+	void shouldPopulateArrayWithRequiredFieldsInContent(RepetitionInfo info) {
+		CollectionSchema collection = findCollection("populate_array_with_required_field");
 		
-		CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
+		assertNotNull(collection);
+		assertTrue(factory.supports(collection, (PipeSchema) null));
+		assertTrue(factory.supports(collection, (PipeStep) null));
 		
 		Map<String, Object> body = new HashMap<>();
 		body.put(
@@ -99,79 +133,65 @@ public class RequiredPropertyTest {
 				: null
 			);
 		
-		Content created = FlowExecutionTestTool.create(
-				"populate_array_with_required_field",
-				body,
-				executor);
+		Content content = new Content(body);
+		
+		InputInterceptor interceptor = factory.create(collection, (PipeSchema) null);
+		
+		SimpleReactiveSingler<? extends ContentDefinition> singler = new SimpleReactiveSingler<>();
+		singler = (SimpleReactiveSingler<? extends ContentDefinition>) interceptor.intecept(singler);
+		
+		ExecutionMetadata execMetadata = singler.getPipe().apply(ExecutionMetadata.newInstance(content));
+		content = execMetadata.getValue(new ParametizedType<Content>());
 		
 		if(info.getCurrentRepetition() == 2) {
-			assertThatCollection((Collection<?>) created.getValue("field_with_array_type"))
-			.isEmpty();
+			assertThatCollection((Collection<?>) content.getValue("field_with_array_type"))
+			.isNull();
 			return;
 		}
 		
-		assertThatCollection((Collection<?>) created.getValue("field_with_array_type"))
+		assertThatCollection((Collection<?>) content.getValue("field_with_array_type"))
 			.isNotEmpty()
-			.allMatch(o -> ((Map<?,?>) o).containsKey("field_with_string_type"));
+			.map(Map.class::cast)
+			.allMatch(o -> o.containsKey("field_with_string_type"))
+			.allSatisfy(o -> assertNull(o.get("field_with_string_type")));
 	}
 	
 	@Test
-	void shouldPopulateStructWithRequiredFieldsInSetterUpdate() throws Throwable {
-		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-required.yaml");
+	void shouldPopulateStructWithRequiredFieldsInSetterUpdate() {
+		CollectionSchema collection = findCollection("populate_struct_with_required_field");
+		
+		assertNotNull(collection);
+		assertTrue(factory.supports(collection, (PipeSchema) null));
+		assertTrue(factory.supports(collection, (PipeStep) null));
 
-		CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
-		
-		String collectionName = "populate_struct_with_required_field";
-		
-		Content created = FlowExecutionTestTool.create(
-				collectionName,
-				Map.of(
-					"field_with_struct_type",
-					Map.of(
-						"field_with_string_type",
-						"Initial value"
-						)
-					),
-				executor);
-		
 		SetterUpdateContent setterContent = new SetterUpdateContent();
 		setterContent.put("field_with_struct_type", new ValueSetterElement<>(null));
 		
-		UpdateContent updateContent = new UpdateContent(setterContent);
+		UpdateContent update = new UpdateContent(setterContent);
 		
-		Content updated = FlowExecutionTestTool.update(
-				collectionName,
-				created.getValue("id").toString(),
-				updateContent,
-				executor
-				);
+		InputInterceptor interceptor = factory.create(collection, (PipeSchema) null);
 		
-		Map<?,?> structField = assertInstanceOf(Map.class, updated.getValue("field_with_struct_type"));
+		SimpleReactiveSingler<? extends ContentDefinition> singler = new SimpleReactiveSingler<>();
+		singler = (SimpleReactiveSingler<? extends ContentDefinition>) interceptor.intecept(singler);
+		
+		ExecutionMetadata execMetadata = singler.getPipe().apply(ExecutionMetadata.newInstance(update));
+		
+		Content content = execMetadata.getValue(new ParametizedType<UpdateContent>())
+				.toContent();
+		
+		Map<?,?> structField = assertInstanceOf(Map.class, content.getValue("field_with_struct_type"));
 		
 		assertTrue(structField.containsKey("field_with_string_type"));
 		assertNull(structField.get("field_with_string_type"));
 	}
 	
 	@RepeatedTest(7)
-	void shouldPopulateArrayWithRequiredFieldsInSetterUpdate(RepetitionInfo info) throws Throwable {
-		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-required.yaml");
-
-		CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
+	void shouldPopulateArrayWithRequiredFieldsInSetterUpdate(RepetitionInfo info) {
+		CollectionSchema collection = findCollection("populate_array_with_required_field");
 		
-		String collectionName = "populate_array_with_required_field";
-		
-		Content created = FlowExecutionTestTool.create(
-				collectionName,
-				Map.of(
-					"field_with_array_type",
-					List.of(
-						Map.of(
-							"field_with_string_type",
-							"Initial value"
-							)
-						)
-					),
-				executor);
+		assertNotNull(collection);
+		assertTrue(factory.supports(collection, (PipeSchema) null));
+		assertTrue(factory.supports(collection, (PipeStep) null));
 		
 		SetterUpdateContent setterContent = new SetterUpdateContent();
 		
@@ -189,25 +209,27 @@ public class RequiredPropertyTest {
 		
 		setterContent.put("field_with_array_type", element);
 		
-		Content updated = FlowExecutionTestTool.update(
-				collectionName,
-				created.getValue("id").toString(),
-				new UpdateContent(setterContent),
-				executor
-				);
+		UpdateContent update = new UpdateContent(setterContent);
 		
-		List<?> arrayValue = new ArrayList<>((Collection<?>) updated.getValue("field_with_array_type"));
+		InputInterceptor interceptor = factory.create(collection, (PipeSchema) null);
+		
+		SimpleReactiveSingler<? extends ContentDefinition> singler = new SimpleReactiveSingler<>();
+		singler = (SimpleReactiveSingler<? extends ContentDefinition>) interceptor.intecept(singler);
+		
+		ExecutionMetadata execMetadata = singler.getPipe().apply(ExecutionMetadata.newInstance(update));
+		
+		Content content = execMetadata.getValue(new ParametizedType<UpdateContent>())
+				.toContent();
 		
 		if(info.getCurrentRepetition() == 7) {
-			assertThatCollection(arrayValue).isEmpty();
+			assertNull(content.getValue("field_with_array_type"));
 			return;
-		}else {
-			assertThatCollection(arrayValue).isNotEmpty();
 		}
 		
-		if(Set.of(3, 4).contains(info.getCurrentRepetition())) {
-			assertThatCollection(arrayValue).hasSize(2);
-		}
+		List<?> arrayValue = new ArrayList<>((Collection<?>) content.getValue("field_with_array_type"));
+		
+		assertThatCollection(arrayValue).isNotEmpty();
+		assertThatCollection(arrayValue).hasSize(1);
 		
 		for(int cc = 0; cc < arrayValue.size(); cc++) {
 			Object item = arrayValue.get(cc);
@@ -215,195 +237,138 @@ public class RequiredPropertyTest {
 			Map<?,?> map = assertInstanceOf(Map.class, item);
 			
 			assertTrue(map.containsKey("field_with_string_type"));
-			
-			if(!Set.of(3, 4).contains(info.getCurrentRepetition())) {
-				assertNull(map.get("field_with_string_type"));
-			}else {
-				Object value = map.get("field_with_string_type");
-				
-				if(cc == 0) {
-					assertEquals("Initial value", value);
-				}else {
-					assertNull(value);
-				}
-			}
+			assertNull(map.get("field_with_string_type"));
 		}
 	}
 	
 	@Test
-	void shouldNotPopulateMissingSimpleRequiredFieldInSetterUpdate() throws Throwable {
-	    FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-required.yaml");
-
-	    CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
+	void shouldNotPopulateMissingSimpleRequiredFieldInSetterUpdate() {
+		CollectionSchema collection = findCollection("populate_with_simple_required_field");
+		
+		assertNotNull(collection);
+		assertTrue(factory.supports(collection, (PipeSchema) null));
+		assertTrue(factory.supports(collection, (PipeStep) null));
 	    
-	    String collectionName = "populate_with_simple_required_field";
+		InputInterceptor interceptor = factory.create(collection, (PipeSchema) null);
+		
+		SimpleReactiveSingler<? extends ContentDefinition> singler = new SimpleReactiveSingler<>();
+		singler = (SimpleReactiveSingler<? extends ContentDefinition>) interceptor.intecept(singler);
+		
+		ExecutionMetadata execMetadata = singler.getPipe().apply(ExecutionMetadata.newInstance(new UpdateContent()));
+		
+		UpdateContent update = execMetadata.getValue(new ParametizedType<UpdateContent>());
 	    
-	    Content created = FlowExecutionTestTool.create(
-				collectionName,
-				Map.of(
-					"field_with_string_type",
-					"Initial value"
-					),
-				executor);
-	    
-	    Object originalValue = created.getValue("field_with_string_type");
-
-		Content updated = FlowExecutionTestTool.update(
-				collectionName,
-				created.getValue("id").toString(),
-				new UpdateContent(),
-				executor
-				);
-
-		assertTrue(updated.getKeys().contains("field_with_string_type"));
-		assertEquals(originalValue, updated.getValue("field_with_string_type"));
+		assertFalse(update.getSetter().containsKey("field_with_string_type"));
 	}
 	
 	@RepeatedTest(2)
-	void shouldNotPopulateMissingRequiredFieldWhenStructIsNotReplaced(RepetitionInfo info) throws Throwable {
-	    FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-required.yaml");
-
-	    CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
-	    
-	    String collectionName = "populate_struct_with_required_field";
-	    
-		Content created = FlowExecutionTestTool.create(
-				collectionName,
-				Map.of(
-					"field_with_struct_type",
-					Map.of(
-						"field_with_string_type",
-						"Initial value"
-						)
-					),
-				executor);
+	void shouldNotPopulateMissingRequiredFieldWhenStructIsNotReplaced(RepetitionInfo info) {
+		CollectionSchema collection = findCollection("populate_struct_with_required_field");
 		
-		Object originalValue = assertInstanceOf(Map.class, created.getValue("field_with_struct_type"))
-	    		.get("field_with_string_type");
-		
+		assertNotNull(collection);
+		assertTrue(factory.supports(collection, (PipeSchema) null));
+		assertTrue(factory.supports(collection, (PipeStep) null));
+	    
 		SetterUpdateContent setterContent = new SetterUpdateContent();
 		setterContent.put("field_with_struct_type", new MapSetterElement());
 		
-		Content updated = FlowExecutionTestTool.update(
-				collectionName,
-				created.getValue("id").toString(),
-				info.getCurrentRepetition() == 1
-					? new UpdateContent()
-					: new UpdateContent(setterContent),
-				executor
-				);
+		UpdateContent update = new UpdateContent(setterContent);
 		
-		Map<?,?> structField = assertInstanceOf(Map.class, updated.getValue("field_with_struct_type"));
-
-		assertTrue(structField.containsKey("field_with_string_type"));
-		assertNotNull(structField.get("field_with_string_type"));
-		assertEquals(originalValue, structField.get("field_with_string_type"));
+		InputInterceptor interceptor = factory.create(collection, (PipeSchema) null);
+		
+		SimpleReactiveSingler<? extends ContentDefinition> singler = new SimpleReactiveSingler<>();
+		singler = (SimpleReactiveSingler<? extends ContentDefinition>) interceptor.intecept(singler);
+		
+		ExecutionMetadata execMetadata = singler.getPipe().apply(ExecutionMetadata.newInstance(update));
+		
+		update = execMetadata.getValue(new ParametizedType<UpdateContent>());
+		
+		assertFalse(update.getSetter().containsKey("field_with_string_type"));
 	}
 	
 	@Test
-	void shouldNotPopulateProvidedSimpleRequiredFieldInSetterUpdate() throws Throwable {
-	    FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-required.yaml");
-
-	    CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
-	    
-	    String collectionName = "populate_with_simple_required_field";
-	    
-	    Content created = FlowExecutionTestTool.create(
-				collectionName,
-				Map.of(
-					"field_with_string_type",
-					"Initial value"
-					),
-				executor);
-	    
-	    String newValue = UUID.randomUUID().toString();
+	void shouldNotPopulateProvidedSimpleRequiredFieldInSetterUpdate() {
+		CollectionSchema collection = findCollection("populate_with_simple_required_field");
+		
+		assertNotNull(collection);
+		assertTrue(factory.supports(collection, (PipeSchema) null));
+		assertTrue(factory.supports(collection, (PipeStep) null));
+		
+		String value = UUID.randomUUID().toString();
 	    
 	    SetterUpdateContent setter = new SetterUpdateContent();
-	    setter.put("field_with_string_type", new ValueSetterElement<>(newValue));
+	    setter.put("field_with_string_type", new ValueSetterElement<>(value));
 	    
-		Content updated = FlowExecutionTestTool.update(
-				collectionName,
-				created.getValue("id").toString(),
-				new UpdateContent(setter),
-				executor
-				);
-
-		assertTrue(updated.getKeys().contains("field_with_string_type"));
-		assertEquals(newValue, updated.getValue("field_with_string_type"));
+	    UpdateContent update = new UpdateContent(setter);
+		
+		InputInterceptor interceptor = factory.create(collection, (PipeSchema) null);
+		
+		SimpleReactiveSingler<? extends ContentDefinition> singler = new SimpleReactiveSingler<>();
+		singler = (SimpleReactiveSingler<? extends ContentDefinition>) interceptor.intecept(singler);
+		
+		ExecutionMetadata execMetadata = singler.getPipe().apply(ExecutionMetadata.newInstance(update));
+	    
+		Content content = execMetadata.getValue(new ParametizedType<UpdateContent>())
+				.toContent();
+		
+		assertTrue(content.getKeys().contains("field_with_string_type"));
+		assertNotNull(content.getValue("field_with_string_type"));
+		assertEquals(value, content.getValue("field_with_string_type"));
 	}
 	
 	@Test
-	void shouldNotPopulateProvidedRequiredFieldWhenStructIsNotReplaced() throws Throwable {
-	    FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-required.yaml");
-
-	    CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
-	    
-	    String collectionName = "populate_struct_with_required_field";
-	    
-		Content created = FlowExecutionTestTool.create(
-				collectionName,
-				Map.of(
-					"field_with_struct_type",
-					Map.of(
-						"field_with_string_type",
-						"Initial value"
-						)
-					),
-				executor);
+	void shouldNotPopulateProvidedRequiredFieldWhenStructIsNotReplaced() {
+		CollectionSchema collection = findCollection("populate_struct_with_required_field");
 		
-		String newValue = UUID.randomUUID().toString();
+		assertNotNull(collection);
+		assertTrue(factory.supports(collection, (PipeSchema) null));
+		assertTrue(factory.supports(collection, (PipeStep) null));
 		
+		String value = UUID.randomUUID().toString();
+	    
 		SetterUpdateContent setterContent = new SetterUpdateContent();
 		setterContent.put(
 				"field_with_struct_type",
 				new MapSetterElement(Map.of(
 						"field_with_string_type",
-						new ValueSetterElement<>(newValue)
+						new ValueSetterElement<>(value)
 						))
 				);
 		
-		Content updated = FlowExecutionTestTool.update(
-				collectionName,
-				created.getValue("id").toString(),
-				new UpdateContent(setterContent),
-				executor
-				);
+	    UpdateContent update = new UpdateContent(setterContent);
 		
-		Map<?,?> structField = assertInstanceOf(Map.class, updated.getValue("field_with_struct_type"));
+		InputInterceptor interceptor = factory.create(collection, (PipeSchema) null);
+		
+		SimpleReactiveSingler<? extends ContentDefinition> singler = new SimpleReactiveSingler<>();
+		singler = (SimpleReactiveSingler<? extends ContentDefinition>) interceptor.intecept(singler);
+		
+		ExecutionMetadata execMetadata = singler.getPipe().apply(ExecutionMetadata.newInstance(update));
+	    
+		Content content = execMetadata.getValue(new ParametizedType<UpdateContent>())
+				.toContent();
+		
+		Map<?,?> structField = assertInstanceOf(Map.class, content.getValue("field_with_struct_type"));
 
 		assertTrue(structField.containsKey("field_with_string_type"));
 		assertNotNull(structField.get("field_with_string_type"));
-		assertEquals(newValue, structField.get("field_with_string_type"));
+		assertEquals(value, structField.get("field_with_string_type"));
 	}
 	
 	@RepeatedTest(3)
-	void shouldNotPopulateProvidedRequiredArrayItemInSetterUpdate(RepetitionInfo info) throws Throwable {
-		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-required.yaml");
-
-		CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
+	void shouldNotPopulateProvidedRequiredArrayItemInSetterUpdate(RepetitionInfo info) {
+		CollectionSchema collection = findCollection("populate_array_with_required_field");
 		
-		String collectionName = "populate_array_with_required_field";
-		
-		Content created = FlowExecutionTestTool.create(
-				collectionName,
-				Map.of(
-					"field_with_array_type",
-					List.of(
-						Map.of(
-							"field_with_string_type",
-							"Initial value"
-							)
-						)
-					),
-				executor);
-		
-		String newValue = UUID.randomUUID().toString();
+		assertNotNull(collection);
+		assertTrue(factory.supports(collection, (PipeSchema) null));
+		assertTrue(factory.supports(collection, (PipeStep) null));
 		
 		SetterUpdateContent setterContent = new SetterUpdateContent();
 		
+		String value = UUID.randomUUID().toString();
+		
 		MapSetterElement mapEl = new MapSetterElement(Map.of(
 				"field_with_string_type",
-				new ValueSetterElement<>(newValue)
+				new ValueSetterElement<>(value)
 				));
 		
 		SetterElement element = switch(info.getCurrentRepetition()) {
@@ -416,20 +381,23 @@ public class RequiredPropertyTest {
 		
 		setterContent.put("field_with_array_type", element);
 		
-		Content updated = FlowExecutionTestTool.update(
-				collectionName,
-				created.getValue("id").toString(),
-				new UpdateContent(setterContent),
-				executor
-				);
+		UpdateContent update = new UpdateContent(setterContent);
 		
-		List<?> arrayValue = new ArrayList<>((Collection<?>) updated.getValue("field_with_array_type"));
+		InputInterceptor interceptor = factory.create(collection, (PipeSchema) null);
 		
-		assertThatCollection(arrayValue).isNotEmpty();
+		SimpleReactiveSingler<? extends ContentDefinition> singler = new SimpleReactiveSingler<>();
+		singler = (SimpleReactiveSingler<? extends ContentDefinition>) interceptor.intecept(singler);
 		
-		if(info.getCurrentRepetition() == 2) {
-			assertThatCollection(arrayValue).hasSize(2);
-		}
+		ExecutionMetadata execMetadata = singler.getPipe().apply(ExecutionMetadata.newInstance(update));
+	    
+		Content content = execMetadata.getValue(new ParametizedType<UpdateContent>())
+				.toContent();
+		
+		List<?> arrayValue = new ArrayList<>((Collection<?>) content.getValue("field_with_array_type"));
+		
+		assertThatCollection(arrayValue)
+		.isNotEmpty()
+		.hasSize(1);
 		
 		for(int cc = 0; cc < arrayValue.size(); cc++) {
 			Object item = arrayValue.get(cc);
@@ -437,28 +405,18 @@ public class RequiredPropertyTest {
 			Map<?,?> map = assertInstanceOf(Map.class, item);
 			
 			assertTrue(map.containsKey("field_with_string_type"));
-			
-			assertEquals(cc == 0 && info.getCurrentRepetition() == 2 ? "Initial value" : newValue, map.get("field_with_string_type"));
+			assertNotNull(map.get("field_with_string_type"));
+			assertEquals(value, map.get("field_with_string_type"));
 		}
 	}
 	
 	@Test
-	void  shouldNotUnsetSimpleRequiredField() throws Throwable {
-		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-required.yaml");
-
-	    CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
-	    
-	    String collectionName = "populate_with_simple_required_field";
-	    
-	    Content created = FlowExecutionTestTool.create(
-				collectionName,
-				Map.of(
-					"field_with_string_type",
-					"Initial value"
-					),
-				executor);
-	    
-	    Object originalValue = created.getValue("field_with_string_type");
+	void  shouldNotUnsetSimpleRequiredField() {
+		CollectionSchema collection = findCollection("populate_with_simple_required_field");
+		
+		assertNotNull(collection);
+		assertTrue(factory.supports(collection, (PipeSchema) null));
+		assertTrue(factory.supports(collection, (PipeStep) null));
 	    
 	    UnsetterUpdateContent unsetterContent = new UnsetterUpdateContent();
 	    unsetterContent.put(
@@ -466,40 +424,32 @@ public class RequiredPropertyTest {
 				new ValueUnsetterElement()
 				);
 	    
-		Content updated = FlowExecutionTestTool.update(
-				collectionName,
-				created.getValue("id").toString(),
-				new UpdateContent(unsetterContent),
-				executor
-				);
+	    assertTrue(unsetterContent.containsKey("field_with_string_type"));
+	    
+	    UpdateContent update = new UpdateContent(unsetterContent);
+		
+		InputInterceptor interceptor = factory.create(collection, (PipeSchema) null);
+		
+		SimpleReactiveSingler<? extends ContentDefinition> singler = new SimpleReactiveSingler<>();
+		singler = (SimpleReactiveSingler<? extends ContentDefinition>) interceptor.intecept(singler);
+		
+		ExecutionMetadata execMetadata = singler.getPipe().apply(ExecutionMetadata.newInstance(update));
+	    
+		update = execMetadata.getValue(new ParametizedType<>());
 
-		assertTrue(updated.getKeys().contains("field_with_string_type"));
-		assertNotNull(updated.getValue("field_with_string_type"));
-		assertEquals(originalValue, updated.getValue("field_with_string_type"));
+		assertFalse(update.getUnsetter().containsKey("field_with_string_type"));
 	}
 	
 	@Test
-	void shouldNotUnsetRequiredFieldInStruct() throws Throwable {
-	    FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-required.yaml");
-
-	    CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
-	    
-	    String collectionName = "populate_struct_with_required_field";
-	    
-		Content created = FlowExecutionTestTool.create(
-				collectionName,
-				Map.of(
-					"field_with_struct_type",
-					Map.of(
-						"field_with_string_type",
-						"Initial value"
-						)
-					),
-				executor);
+	void shouldNotUnsetRequiredFieldInStruct() {
+		CollectionSchema collection = findCollection("populate_struct_with_required_field");
 		
-		Object originalValue = assertInstanceOf(Map.class, created.getValue("field_with_struct_type"))
-	    		.get("field_with_string_type");
+		assertNotNull(collection);
+		assertTrue(factory.supports(collection, (PipeSchema) null));
+		assertTrue(factory.supports(collection, (PipeStep) null));
 		
+		String path = "field_with_struct_type.field_with_string_type";
+	    
 		UnsetterUpdateContent unsetterContent = new UnsetterUpdateContent();
 	    unsetterContent.put(
 				"field_with_struct_type",
@@ -509,19 +459,29 @@ public class RequiredPropertyTest {
 						new ValueUnsetterElement()
 					))
 				);
+	    
+	    assertTrue(unsetterContent.containsKey(path));
 		
-		Content updated = FlowExecutionTestTool.update(
-				collectionName,
-				created.getValue("id").toString(),
-				new UpdateContent(unsetterContent),
-				executor
-				);
+	    UpdateContent update = new UpdateContent(unsetterContent);
 		
-		Map<?,?> structField = assertInstanceOf(Map.class, updated.getValue("field_with_struct_type"));
-
-		assertTrue(structField.containsKey("field_with_string_type"));
-		assertNotNull(structField.get("field_with_string_type"));
-		assertEquals(originalValue, structField.get("field_with_string_type"));
+		InputInterceptor interceptor = factory.create(collection, (PipeSchema) null);
+		
+		SimpleReactiveSingler<? extends ContentDefinition> singler = new SimpleReactiveSingler<>();
+		singler = (SimpleReactiveSingler<? extends ContentDefinition>) interceptor.intecept(singler);
+		
+		ExecutionMetadata execMetadata = singler.getPipe().apply(ExecutionMetadata.newInstance(update));
+	    
+		update = execMetadata.getValue(new ParametizedType<>());
+		
+		assertFalse(update.getUnsetter().containsKey(path));
+	}
+	
+	public CollectionSchema findCollection(String name) {
+		return schema.getCollections()
+				.stream()
+				.filter(c -> c.getName().equals(name))
+				.findFirst()
+				.orElse(null);
 	}
 	
 }

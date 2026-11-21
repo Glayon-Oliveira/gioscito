@@ -5,31 +5,53 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-import com.lmlasmo.gioscito.core.flow.crud.CRUDOperationType;
-import com.lmlasmo.gioscito.core.flow.crud.interceptor.InputInterceptor;
-import com.lmlasmo.gioscito.core.flow.crud.interceptor.InputInterceptorFactory;
+import com.lmlasmo.gioscito.core.flow.InputInterceptor;
+import com.lmlasmo.gioscito.core.flow.InputInterceptorFactory;
+import com.lmlasmo.gioscito.core.flow.data.CRUDInterceptorFactory;
+import com.lmlasmo.gioscito.core.flow.data.CRUDOperationType;
 import com.lmlasmo.gioscito.core.schema.ArrayType;
-import com.lmlasmo.gioscito.core.schema.CollectionSchema;
 import com.lmlasmo.gioscito.core.schema.FieldSchema;
 import com.lmlasmo.gioscito.core.schema.FieldType;
+import com.lmlasmo.gioscito.core.schema.PipeSchema;
+import com.lmlasmo.gioscito.core.schema.PipeStep;
+import com.lmlasmo.gioscito.core.schema.StructSchema;
 import com.lmlasmo.gioscito.core.schema.StructType;
 import com.lmlasmo.gioscito.schema.property.ReadonlyProperty;
 import com.lmlasmo.gioscito.schema.property.ReadonlyProperty.OnUpdateOperation;
 import com.lmlasmo.gioscito.schema.util.ExtractHelper;
 
+@CRUDInterceptorFactory({CRUDOperationType.CREATE, CRUDOperationType.UPDATE})
 public class ReadonlyInputInterceptorFactory implements InputInterceptorFactory {
 
 	@Override
-	public InputInterceptor create(CollectionSchema collection) {
-		Map<String, OnUpdateOperation> readonlyFields = extractReadonlyFields(collection.getFields());
+	public InputInterceptor create(StructSchema struct, PipeSchema pipe) {
+		return create(struct);
+	}
+
+	@Override
+	public InputInterceptor create(StructSchema struct, PipeStep pipe) {
+		return create(struct);
+	}
+	
+	private InputInterceptor create(StructSchema struct) {
+		Map<String, OnUpdateOperation> readonlyFields = extractReadonlyFields(struct.getFields());
 		return new ReadonlyInputInterceptor(readonlyFields);
 	}
 
 	@Override
-	public boolean supports(CollectionSchema collection, CRUDOperationType type) {
-		return type == CRUDOperationType.CREATE || type == CRUDOperationType.UPDATE;
+	public boolean supports(StructSchema struct, PipeSchema pipe) {
+		return supports(struct);
 	}
 
+	@Override
+	public boolean supports(StructSchema struct, PipeStep step) {
+		return supports(struct);
+	}
+	
+	private boolean supports(StructSchema struct) {
+		return !extractReadonlyFields(struct.getFields()).isEmpty();
+	}
+	
 	private Map<String, OnUpdateOperation> extractReadonlyFields(Set<FieldSchema> fields) {
 		Map<String, OnUpdateOperation> readonlyFields = new HashMap<>();
 		

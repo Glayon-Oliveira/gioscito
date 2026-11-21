@@ -6,9 +6,7 @@ import org.springframework.web.reactive.function.server.RouterFunction;
 import org.springframework.web.reactive.function.server.RouterFunctions;
 import org.springframework.web.reactive.function.server.ServerResponse;
 
-import com.lmlasmo.gioscito.core.flow.CollectionOperationExecutor;
-import com.lmlasmo.gioscito.core.flow.CollectionOperationExecutorMap;
-import com.lmlasmo.gioscito.core.schema.CollectionSchema;
+import com.lmlasmo.gioscito.core.flow.PipeExecutorMap;
 import com.lmlasmo.gioscito.core.schema.FullSchema;
 import com.lmlasmo.gioscito.spring.resources.WebHandler;
 
@@ -18,24 +16,16 @@ import lombok.AllArgsConstructor;
 @Configuration
 public class ResourceHandlerConfiguration {
 	
-	private CollectionOperationExecutorMap collectionOperationExecutorMap;
+	private PipeExecutorMap executorMap;
 	
 	@Bean
 	public RouterFunction<ServerResponse> handler(FullSchema schema) {
-		return schema.getCollections()
-				.stream()
-				.map(c -> assemble(c, schema))
-				.map(WebHandler::handle)
-				.reduce(RouterFunction::and)
-				.orElse(RouterFunctions.route().GET("/", request -> ServerResponse.ok().build()).build());
-	}
-	
-	private WebHandler assemble(CollectionSchema collection, FullSchema schema) {
-		String collectionName = collection.getName();
-		
-		CollectionOperationExecutor executor = collectionOperationExecutorMap.get(collectionName);
-		
-		return new WebHandler(collectionName, executor);
+		return executorMap.values()
+			.stream()
+			.map(WebHandler::new)
+			.map(WebHandler::handle)
+			.reduce(RouterFunction::and)
+			.orElse(RouterFunctions.route().GET("/", request -> ServerResponse.ok().build()).build());
 	}
 	
 }

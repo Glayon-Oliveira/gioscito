@@ -496,7 +496,7 @@ public class SimpleReactiveStream<T> implements ReactiveStream<T> {
 	public static class SimpleStreamBuilder implements ReactiveStream.StreamContextBuilder {
 
 		@Override
-		public <U> ReactiveStream<U> build(Iterable<U> values) {
+		public <U> SimpleReactiveStream<U> build(Iterable<U> values) {
 			List<U> list = new ArrayList<>();
 			Stream.Builder<U> stream = Stream.builder();
 			values.forEach(stream::add);
@@ -514,12 +514,12 @@ public class SimpleReactiveStream<T> implements ReactiveStream<T> {
 		}
 
 		@Override
-		public ReactiveStream<Void> empty() {
+		public <T> SimpleReactiveStream<T> empty() {
 			return build(Collections.emptyList());
 		}
 
 		@Override
-		public <U> ReactiveStream<U> error(Supplier<? extends Throwable> error) {
+		public <U> SimpleReactiveStream<U> error(Supplier<? extends Throwable> error) {
 			ExecutionMetadata meta = ExecutionMetadata.empty();
 			meta.setError(error.get());
 
@@ -548,7 +548,7 @@ public class SimpleReactiveStream<T> implements ReactiveStream<T> {
 
 		@SuppressWarnings("unchecked")
 		@Override
-		public <R> ReactiveStream<R> inputMetadata(Function<InputMetadata, ? extends ReactiveStream<R>> metadataFn) {
+		public <R> SimpleReactiveStream<R> inputMetadata(Function<InputMetadata, ? extends ReactiveStream<R>> metadataFn) {
 			ExecutionPipe pipe = meta -> {
 				try {
 					SimpleReactiveStream<R> stream = ((SimpleReactiveStream<R>) metadataFn.apply(
@@ -568,7 +568,7 @@ public class SimpleReactiveStream<T> implements ReactiveStream<T> {
 
 		@SuppressWarnings("unchecked")
 		@Override
-		public <R> ReactiveStream<R> outputMetadata(Function<OutputMetadata, ? extends ReactiveStream<R>> metadataFn) {
+		public <R> SimpleReactiveStream<R> outputMetadata(Function<OutputMetadata, ? extends ReactiveStream<R>> metadataFn) {
 			ExecutionPipe pipe = meta -> {
 				try {
 					SimpleReactiveStream<R> stream = ((SimpleReactiveStream<R>) metadataFn.apply(

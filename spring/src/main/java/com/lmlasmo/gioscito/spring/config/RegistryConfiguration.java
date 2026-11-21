@@ -5,14 +5,16 @@ import java.util.Collection;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import com.lmlasmo.gioscito.core.flow.InterceptorFactoryRegistry;
+import com.lmlasmo.gioscito.core.flow.PipeStepExecutorFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.content.compiler.factory.AttributeContentFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.content.compiler.factory.FieldContentParserFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.content.compiler.factory.FieldContentTransformerFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.content.compiler.factory.FieldContentValidatorFactoryRegistry;
-import com.lmlasmo.gioscito.core.flow.crud.hook.HookFactoryRegistry;
-import com.lmlasmo.gioscito.core.flow.crud.interceptor.InterceptorFactoryRegistry;
+import com.lmlasmo.gioscito.core.flow.data.HookFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.data.validation.DataValidatorFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.filter.FilterFactoryRegistry;
+import com.lmlasmo.gioscito.core.schema.compiler.StepTemplateRegistry;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.DefaultPropertyOptionParser;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.DefaultPropertyOptionParserRegistry;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldParserRegistry;
@@ -155,6 +157,24 @@ public class RegistryConfiguration {
 	    customizer.forEach(rc -> rc.accept(registry));
 
 	    return registry;
+	}
+	
+	@Bean
+	public StepTemplateRegistry stepTemplateRegistry() {
+		StepTemplateRegistry registry = StepTemplateRegistry.open();
+		
+		customizer.forEach(rc -> rc.accept(registry));
+		
+		return registry;
+	}
+	
+	@Bean
+	public PipeStepExecutorFactoryRegistry stepExecutorFactoryRegistry() {
+		PipeStepExecutorFactoryRegistry registry = PipeStepExecutorFactoryRegistry.open();
+		
+		customizer.forEach(rc -> rc.accept(registry));
+		
+		return registry;
 	}
 	
 }

@@ -10,7 +10,6 @@ import java.util.stream.Stream;
 
 import com.lmlasmo.gioscito.core.schema.ArrayType;
 import com.lmlasmo.gioscito.core.schema.CollectionReservedFieldNames;
-import com.lmlasmo.gioscito.core.schema.CollectionSchema;
 import com.lmlasmo.gioscito.core.schema.FieldSchema;
 import com.lmlasmo.gioscito.core.schema.FieldType;
 import com.lmlasmo.gioscito.core.schema.StructSchema;
@@ -23,11 +22,10 @@ import lombok.NonNull;
 public class UnknownFieldVerifier {
 	
 	private Set<String> fieldKeys;
-	
 	@Getter private Set<String> systemFieldKeys;
 	
-	public UnknownFieldVerifier(@NonNull CollectionSchema collection, @NonNull Set<SystemField> systemFields) {
-		this.fieldKeys = extractPaths(collection.getFields());
+	public UnknownFieldVerifier(@NonNull StructSchema struct, @NonNull Set<String> ignoredFields, @NonNull Set<SystemField> systemFields) {
+		this.fieldKeys = extractPaths(struct.getFields(), ignoredFields);
 		
 		this.systemFieldKeys = Stream.concat(
 				new CollectionReservedFieldNames().stream(),
@@ -88,8 +86,13 @@ public class UnknownFieldVerifier {
 	}
 	
 	public static Set<String> extractPaths(Set<FieldSchema> fields) {
+		return extractPaths(fields, Set.of());
+	}
+	
+	public static Set<String> extractPaths(Set<FieldSchema> fields, Set<String> ignoredFields) {
 		return fields.stream()
 				.flatMap(f -> extractPaths(f).stream())
+				.filter(f -> !ignoredFields.contains(f))
 				.collect(Collectors.toSet());
 	}
 	

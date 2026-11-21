@@ -1,6 +1,7 @@
 package com.lmlasmo.gioscito.core.flow;
 
 import java.util.List;
+import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.BinaryOperator;
@@ -69,15 +70,69 @@ public interface ReactiveStream<T> extends ReactivePublisher<T> {
 		
 		SinglerContextBuilder singler();
 
-		ReactiveStream<Void> empty();
+		<T> ReactiveStream<T> empty();
 		
 		<U> ReactiveStream<U> error(Supplier<? extends Throwable> error);
 		
-		public <R> ReactiveStream<R> context(Function<ReactiveContext, ? extends ReactiveStream<R>> context);
+		<R> ReactiveStream<R> context(Function<ReactiveContext, ? extends ReactiveStream<R>> context);
 		
-		public <R> ReactiveStream<R> inputMetadata(Function<InputMetadata, ? extends ReactiveStream<R>> metadata);
+		<R> ReactiveStream<R> inputMetadata(Function<InputMetadata, ? extends ReactiveStream<R>> metadata);
 		
-		public <R> ReactiveStream<R> outputMetadata(Function<OutputMetadata, ? extends ReactiveStream<R>> metadata);
+		<R> ReactiveStream<R> outputMetadata(Function<OutputMetadata, ? extends ReactiveStream<R>> metadata);
+		
+		default <T> ReactiveStream<T> status(int status) {
+			return outputMetadata(mt -> {
+				mt.setStatus(status);
+				
+				return empty();
+			});
+		}
+		
+		default <R> ReactiveStream<R> status(int status, ReactiveStream<R> stream) {
+			return outputMetadata(mt -> {
+				mt.setStatus(status);
+				
+				return stream;
+			});
+		}
+
+		default <R> ReactiveSingler<R> status(int status, ReactiveSingler<R> singler) {
+			return outputMetadata(mt -> {
+				mt.setStatus(status);
+				
+				return empty();
+			})
+			.then(singler);
+		}
+		
+		default <T> ReactiveStream<T> error(@NonNull FlowException e) {
+			return status(e.getHttpStatus())
+					.thenMany(error(() -> e));
+		}
+		
+		default <T> ReactiveStream<T> error(String message) {
+			return error(() -> new FlowException(message));
+		}
+		
+		default <T> ReactiveStream<T> error(int httpStatus, String message) {
+			return error(() -> new FlowException(httpStatus, message));
+		}
+		
+		default <T> ReactiveStream<T> error(String message, @NonNull ErrorProperty property) {
+			return error(() -> new FlowException(message, Set.of(property)));
+		}
+		
+		default <T> ReactiveStream<T> error(int httpStatus, String message, @NonNull ErrorProperty property) {
+			return error(() -> new FlowException(httpStatus, message, Set.of(property)));
+		}
+		
+		default <T> ReactiveStream<T> error(String message, @NonNull Set<ErrorProperty> properties) {
+			return error(() -> new FlowException(message, properties));
+		}
+		
+		default <T> ReactiveStream<T> error(int httpStatus, String message, @NonNull Set<ErrorProperty> properties) {
+			return error(() -> new FlowException(httpStatus, message, properties));
+		}
 		
 	}
 	

@@ -31,7 +31,7 @@ class StructReferenceTransformer {
 			collections.add(collection);
 		}
 		
-		return new FullSchema(collections, structs, schema.getResources());
+		return new FullSchema(collections, structs, schema.getResources(), schema.getPipes());
 	}
 	
 	private Set<FieldSchema> transform(Set<FieldSchema> fields, Set<StructSchema> structs) {

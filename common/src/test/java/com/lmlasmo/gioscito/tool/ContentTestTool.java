@@ -6,6 +6,14 @@ import java.util.Map;
 import java.util.function.Function;
 
 import com.lmlasmo.gioscito.core.flow.content.compiler.ContentProcessorGenerator;
+import com.lmlasmo.gioscito.core.flow.content.update.AppendSetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.ArraySetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.IndexSetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.MapSetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.PrimarySetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.SetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.UpdateContent;
+import com.lmlasmo.gioscito.core.flow.content.update.ValueSetterElement;
 import com.lmlasmo.gioscito.core.schema.ArrayType;
 import com.lmlasmo.gioscito.core.schema.CollectionSchema;
 import com.lmlasmo.gioscito.core.schema.FieldSchema;
@@ -68,6 +76,84 @@ public final class ContentTestTool {
 			}
 
 			return struct.isEmpty() ? Map.of() : struct;
+		}
+		
+		return null;
+	}
+	
+	public static UpdateContent buildSetterUpdate(CollectionSchema collection, Class<? extends FieldType> targetType,
+			Function<FieldSchema, Object> valueProvider) {
+
+		return buildSetterUpdate(collection, targetType, null, false, valueProvider);
+	}
+	
+	public static UpdateContent buildSetterUpdate(CollectionSchema collection, Class<? extends FieldType> targetType,
+			int index, Function<FieldSchema, Object> valueProvider) {
+
+		return buildSetterUpdate(collection, targetType, index, false, valueProvider);
+	}
+	
+	public static UpdateContent buildSetterUpdate(CollectionSchema collection, Class<? extends FieldType> targetType,
+			boolean append, Function<FieldSchema, Object> valueProvider) {
+
+		return buildSetterUpdate(collection, targetType, null, append, valueProvider);
+	}
+	
+	private static UpdateContent buildSetterUpdate(CollectionSchema collection, Class<? extends FieldType> targetType,
+			Integer index, boolean append, Function<FieldSchema, Object> valueProvider) {
+
+		UpdateContent update = new UpdateContent();
+		
+		for (FieldSchema field : collection.getFields()) {
+			SetterElement element = resolveSetterValue(field, field.getType(), targetType, index, append, valueProvider);
+			
+			if(element != null) {
+				update.getSetter().put(field.getName(), element);
+			}
+			
+		}
+
+		return update;
+	}
+	
+	private static SetterElement resolveSetterValue(FieldSchema field, FieldType currentType, Class<? extends FieldType> targetType,
+			Integer index, boolean append, Function<FieldSchema, Object> valueProvider) {
+		
+		if (targetType.isInstance(currentType) && !(field.getType() instanceof StructType)) {
+			return new ValueSetterElement<>(valueProvider.apply(field));
+		}
+
+		if (currentType instanceof ArrayType arrayType) {
+			SetterElement element = resolveSetterValue(field, arrayType.getSubType(), targetType, index, append, valueProvider);
+			
+			if(element instanceof PrimarySetterElement primarySetter) {
+				if(index != null) {
+					return new IndexSetterElement(0, primarySetter);
+				}else if(append) {
+					return new AppendSetterElement(primarySetter);
+				}else {
+					return new ArraySetterElement(List.of(primarySetter));
+				}
+			}
+
+			return null;
+		}
+
+		if (currentType instanceof StructType structType) {
+			MapSetterElement mapSetter = new MapSetterElement();
+			
+			boolean empty = true;
+
+			for (FieldSchema subField : structType.getStructSchema().getFields()) {
+				SetterElement element = resolveSetterValue(subField, subField.getType(), targetType, index, append, valueProvider);
+
+				if (element != null) {
+					mapSetter.put(subField.getName(), element);
+					empty = false;
+				}
+			}
+
+			return !empty ? mapSetter : null;
 		}
 		
 		return null;

@@ -67,7 +67,7 @@ public class CollectionReferenceSchemaTransformer implements ComponentTransforme
 		}
 		
 		
-		return new FullSchema(collections, schema.getStructs(), schema.getResources());
+		return new FullSchema(collections, schema.getStructs(), schema.getResources(), schema.getPipes());
 	}
 	
 }

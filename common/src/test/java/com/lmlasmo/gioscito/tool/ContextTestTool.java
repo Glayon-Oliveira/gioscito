@@ -10,23 +10,31 @@ import com.lmlasmo.gioscito.registration.FieldConstraintsCommonModule;
 import com.lmlasmo.gioscito.registration.FieldPropertiesCommonModule;
 import com.lmlasmo.gioscito.registration.FieldTypesCommonModule;
 import com.lmlasmo.gioscito.registration.ResourcePropertiesCommonModule;
+import com.lmlasmo.gioscito.registration.TemplateCommonModule;
 
 public abstract class ContextTestTool {
 	
-	public static final GioscitoContext CONTEXT; 
-
+	public static final GioscitoContext CONTEXT;
+	
+	private static final InMemoryCRUDRepository REPOSITORY = new InMemoryCRUDRepository();
+	
 	static {
 		CONTEXT = GioscitoContext
-				.configurer(new InMemoryCRUDRepository())
+				.configurer(REPOSITORY)
 				.withRegistrations(Set.of(
 					new FieldTypesCommonModule(),
 					new FieldConstraintsCommonModule(),
 					new FieldPropertiesCommonModule(),
 					new ResourcePropertiesCommonModule(),
 					new CollectionAttributeCommonModule(),
-					new DefaultPropertyCommonModule()
+					new DefaultPropertyCommonModule(),
+					new TemplateCommonModule()
 				))
 				.configure();
+	}
+	
+	public static void clearRepository() {
+		REPOSITORY.clear();
 	}
 	
 }

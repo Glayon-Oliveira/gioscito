@@ -5,14 +5,14 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import com.lmlasmo.gioscito.core.schema.ArrayType;
+import com.lmlasmo.gioscito.core.schema.FieldConstraint;
+import com.lmlasmo.gioscito.core.schema.FieldType;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.ComponentParserError;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldConstraintParser;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldConstraintParserResult;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldParserRegistry;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.NullableConstraintParser;
-import com.lmlasmo.gioscito.core.schema.ArrayType;
-import com.lmlasmo.gioscito.core.schema.FieldConstraint;
-import com.lmlasmo.gioscito.core.schema.FieldType;
 
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;

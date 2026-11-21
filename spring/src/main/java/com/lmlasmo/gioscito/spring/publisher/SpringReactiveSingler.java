@@ -17,14 +17,14 @@ import com.lmlasmo.gioscito.core.flow.ReactiveStream.StreamContextBuilder;
 import com.lmlasmo.gioscito.spring.publisher.SpringReactiveStream.SpringStreamContextBuilder;
 
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.NonNull;
-import lombok.RequiredArgsConstructor;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 import reactor.util.context.Context;
 
-@RequiredArgsConstructor
+@NoArgsConstructor
 public class SpringReactiveSingler<T> implements ReactiveSingler<T> {
 	
 	public static final String REACTIVE_CONTEXT = "reactive_context";
@@ -32,7 +32,7 @@ public class SpringReactiveSingler<T> implements ReactiveSingler<T> {
 	public static final String OUTPUT_METADATA = "output_metadata";
 	
 	@Getter
-	private Mono<T> mono;
+	private Mono<T> mono = Mono.empty();
 	
 	public SpringReactiveSingler(@NonNull Mono<T> mono) {
 		this.mono = mono.contextWrite(ctx -> {
@@ -50,7 +50,7 @@ public class SpringReactiveSingler<T> implements ReactiveSingler<T> {
 		return new SpringReactiveSingler<>(Mono.justOrEmpty(value));
 	}
 	
-	public static SpringReactiveSingler<Void> empty() {
+	public static <T> SpringReactiveSingler<T> empty() {
 		return new SpringReactiveSingler<>(Mono.empty());
 	}
 	
@@ -205,7 +205,7 @@ public class SpringReactiveSingler<T> implements ReactiveSingler<T> {
 		}
 
 		@Override
-		public ReactiveSingler<Void> empty() {
+		public <T> ReactiveSingler<T> empty() {
 			return SpringReactiveSingler.empty();
 		}
 		

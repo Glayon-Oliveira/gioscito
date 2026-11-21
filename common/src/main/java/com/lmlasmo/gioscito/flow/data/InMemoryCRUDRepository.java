@@ -37,85 +37,113 @@ public class InMemoryCRUDRepository implements CRUDRepository {
 
 	@Override
 	public ReactiveSingler<Content> save(String collectionName, Content content) {
-		Map<String, Content> collection = getCollection(collectionName);
+		ReactiveSingler<Content> singler = emptySingler();
 		
-		Map<String, Object> map = new HashMap<>(content.toMap());
-		
-		String id = UUID.randomUUID().toString();
-		map.put("id", id);
+		return singler.ifEmpty(singler(content)
+				.map(o -> {
+					Map<String, Content> collection = getCollection(collectionName);
+					
+					Map<String, Object> map = new HashMap<>(content.toMap());
+					
+					String id = UUID.randomUUID().toString();
+					map.put("id", id);
 
-		Content normalized = new Content(map);
+					Content normalized = new Content(map);
 
-		collection.put(id, normalized);
-		
-		return singler(normalized);
+					collection.put(id, normalized);
+					
+					return normalized;
+				}));
 	}
 
 	@Override
 	public <T> ReactiveSingler<Content> updateById(String collectionName, String id, UpdateContent update) {
-		Map<String, Content> collection = getCollection(collectionName);
-		Content current = collection.get(id);
+		ReactiveSingler<Content> singler = emptySingler();
 
-		if(current == null) {
-			return emptySingler();
-		}
+		return singler.ifEmpty(singler(id)
+				.flatMap(o -> {
+					Map<String, Content> collection = getCollection(collectionName);
+					Content current = collection.get(o);
 
-		Content updated = applyUpdate(current, update);
+					if(current == null) {
+						return emptySingler();
+					}
 
-		collection.put(id, updated);
+					Content updated = applyUpdate(current, update);
 
-		return singler(updated);
+					collection.put(id, updated);
+					
+					return singler(updated);
+				}));
 	}
 
 	@Override
 	public <T> ReactiveSingler<Long> update(String collectionName, PsQuery psQuery, UpdateContent update) {
-		Map<String, Content> collection = getCollection(collectionName);
+		ReactiveSingler<Long> singler = emptySingler();
+		
+		return singler.ifEmpty(singler(psQuery)
+				.map(o -> {
+					Map<String, Content> collection = getCollection(collectionName);
 
-		List<Content> contents = findInternal(collectionName, psQuery);
+					List<Content> contents = (psQuery != null && !psQuery.isEmpty())
+							? findInternal(collectionName, psQuery)
+							: List.of();
 
-		contents.forEach(current -> {
-			String id = Objects.toString(current.getValue("id"));
+					contents.forEach(current -> {
+						String id = Objects.toString(current.getValue("id"));
 
-			Content updated = applyUpdate(current, update);
+						Content updated = applyUpdate(current, update);
 
-			collection.put(id, updated);
-		});
-
-		return singler((long) contents.size());
+						collection.put(id, updated);
+					});
+					
+					return (long) contents.size();
+				}));
 	}
 
 
 	@Override
 	public ReactiveSingler<Long> delete(String collectionName, PsQuery psQuery) {
-		Map<String, Content> collection = getCollection(collectionName);
-
-		List<String> ids = findInternal(collectionName, psQuery).stream().map(c -> Objects.toString(c.getValue("id")))
-				.toList();
+		ReactiveSingler<Long> singler = emptySingler();
 		
-		ids.forEach(collection::remove);
-		
-		return singler((long) ids.size());
-		
+		return singler.ifEmpty(singler(psQuery)
+				.map(o -> {
+					Map<String, Content> collection = getCollection(collectionName);
+					
+					List<String> ids = findInternal(collectionName, o).stream().map(c -> Objects.toString(c.getValue("id")))
+							.toList();
+					
+					ids.forEach(collection::remove);
+					
+					return (long) ids.size();
+				}));
 	}
 
 	@Override
 	public ReactiveSingler<Long> deleteById(String collectionName, String id) {
-		Map<String, Content> collection = getCollection(collectionName);
+		ReactiveSingler<Long> singler = emptySingler();
 		
-		Content removed = collection.remove(id);
-		
-		return singler(removed != null ? 1L : 0L);
+		return singler.ifEmpty(singler(id)
+				.map(o -> {
+					Map<String, Content> collection = getCollection(collectionName);
+					
+					return collection.remove(id) != null ? 1L : 0L;
+				}));
 	}
 
 
 	@Override
 	public ReactiveStream<Content> find(String collectionName, PsQuery psQuery) {
-		return stream(findInternal(collectionName, psQuery));
+		ReactiveStream<Content> stream = emptyStream();
+		
+		return stream.ifEmpty(stream(findInternal(collectionName, psQuery)));
 	}
 
 	@Override
 	public ReactiveSingler<Content> findById(String collectionName, String id) {
-		return singler(getCollection(collectionName).get(id));
+		ReactiveSingler<Content> singler = emptySingler();
+		
+		return singler.ifEmpty(singler(getCollection(collectionName).get(id)));
 	}
 
 	@Override
@@ -513,6 +541,11 @@ public class InMemoryCRUDRepository implements CRUDRepository {
 	@SuppressWarnings("unchecked")
 	private <T> ReactiveSingler<T> emptySingler() {
 		return new SimpleReactiveBuilder().empty().as(v -> (ReactiveSingler<T>) v);
+	}
+	
+	@SuppressWarnings("unchecked")
+	private <T> ReactiveStream<T> emptyStream() {
+		return new SimpleStreamBuilder().empty().as(v -> (ReactiveStream<T>) v);
 	}
 
 }

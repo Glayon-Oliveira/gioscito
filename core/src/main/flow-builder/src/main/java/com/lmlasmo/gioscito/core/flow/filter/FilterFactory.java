@@ -1,11 +1,11 @@
 package com.lmlasmo.gioscito.core.flow.filter;
 
-import com.lmlasmo.gioscito.core.schema.CollectionSchema;
+import com.lmlasmo.gioscito.core.schema.PipeSchema;
 
 public interface FilterFactory {
 
-	Filter create(CollectionSchema collection);
+	Filter create(PipeSchema pipe);
 	
-	boolean supports(CollectionSchema collection);
+	boolean supports(PipeSchema pipe);
 	
 }

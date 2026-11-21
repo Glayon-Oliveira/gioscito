@@ -14,20 +14,22 @@ import java.util.Map;
 import java.util.UUID;
 
 import org.assertj.core.api.AbstractCollectionAssert;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.RepetitionInfo;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.TestInstance.Lifecycle;
 
-import com.lmlasmo.gioscito.core.flow.CollectionOperationExecutorMap;
 import com.lmlasmo.gioscito.core.flow.content.Content;
 import com.lmlasmo.gioscito.core.flow.content.update.UpdateContent;
+import com.lmlasmo.gioscito.core.flow.data.CRUDService;
 import com.lmlasmo.gioscito.core.schema.CollectionSchema;
 import com.lmlasmo.gioscito.core.schema.FullSchema;
+import com.lmlasmo.gioscito.flow.SimpleReactiveSingler.SimpleReactiveBuilder;
+import com.lmlasmo.gioscito.schema.property.support.ReadonlyInputInterceptorFactory;
 import com.lmlasmo.gioscito.schema.type.StringType;
 import com.lmlasmo.gioscito.tool.ContentTestTool;
-import com.lmlasmo.gioscito.tool.FlowExecutionTestTool;
-import com.lmlasmo.gioscito.tool.FlowTestTool;
+import com.lmlasmo.gioscito.tool.ContextTestTool;
 import com.lmlasmo.gioscito.tool.SchemaTestTool;
 
 @TestInstance(Lifecycle.PER_CLASS)
@@ -35,15 +37,27 @@ public class ReadonlyPropertyTest {
 	
 	static final String ANY_VALUE = "ANY VALUE";
 	
+	FullSchema schema;
+	ReadonlyInputInterceptorFactory factory = new ReadonlyInputInterceptorFactory();
+	
+	@BeforeAll
+	void setup() throws Throwable {
+		schema = SchemaTestTool.loadSchema("/schema/property/test-readonly.yaml");
+	}
+	
+	@SuppressWarnings("unchecked")
 	@RepeatedTest(3)
-	void shouldSetReadonlyFieldToNullAllowingDefaultValueGenerationOnCreate(RepetitionInfo info) throws Throwable {
-		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-readonly.yaml");
+	void shouldSetReadonlyFieldToNullAllowingDefaultValueGenerationOnCreate(RepetitionInfo info) {
+		SimpleReactiveBuilder builder = new SimpleReactiveBuilder();
+		
 		CollectionSchema collection = getCollection(schema, "readonly_fields_with_preserve_mode");
-		CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 		
-		Content content = createContent(collection, info.getCurrentRepetition(), executor);
+		CRUDService service = CRUDService.newInstance(ContextTestTool.CONTEXT, collection);
 		
-		getFromContent(content, null, ANY_VALUE);
+		Content content = createContent(collection, info.getCurrentRepetition());
+		
+		content = service.save(content, builder)
+				.get().get();
 		
 		assertNotNull(getFromContent(content, "readonly_field"));
 		assertNotEquals(ANY_VALUE, getFromContent(content, "readonly_field"));
@@ -51,7 +65,6 @@ public class ReadonlyPropertyTest {
 		assertNotNull(getFromContent(content, "struct_field.readonly_field"));
 		assertNotEquals(ANY_VALUE, getFromContent(content, "struct_field.readonly_field"));
 		
-		@SuppressWarnings("unchecked")
 		AbstractCollectionAssert<?,?,?,?> collectionAssert = assertThatCollection(getFromContent(content, Collection.class, "array_field"));
 		
 		if(info.getCurrentRepetition() == 1) {
@@ -68,29 +81,31 @@ public class ReadonlyPropertyTest {
 	}
 	
 	@RepeatedTest(2)
-	void shouldPreserveReadonlyFieldOnSetterUpdate(RepetitionInfo info) throws Throwable {
-		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-readonly.yaml");
-		CollectionSchema collection = getCollection(schema, "readonly_fields_with_preserve_mode");
-		CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
+	void shouldPreserveReadonlyFieldOnSetterUpdate(RepetitionInfo info) {
+		SimpleReactiveBuilder builder = new SimpleReactiveBuilder();
 		
-		Content created = createContent(collection, 2, executor);
+		CollectionSchema collection = getCollection(schema, "readonly_fields_with_preserve_mode");
+		
+		CRUDService service = CRUDService.newInstance(ContextTestTool.CONTEXT, collection);
+		
+		Content content = createContent(collection, 2);
+		
+		content = service.save(content, builder)
+				.get().get();
 		
 		Map<String, Object> originalValueMap = Map.of(
-				"readonly_field", getFromContent(created, "readonly_field"),
-				"struct_field.readonly_field", getFromContent(created, "struct_field.readonly_field")
+				"readonly_field", getFromContent(content, "readonly_field"),
+				"struct_field.readonly_field", getFromContent(content, "struct_field.readonly_field")
 				);
 		
 		String newValue = UUID.randomUUID().toString();
 		
 		UpdateContent updateContent = info.getCurrentRepetition() == 1
 				? new UpdateContent()
-				: FlowExecutionTestTool.buildSetterUpdate(collection, StringType.class, t -> newValue);
+				: ContentTestTool.buildSetterUpdate(collection, StringType.class, t -> newValue);
 		
-		Content updated = FlowExecutionTestTool.update(
-				collection.getName(),
-				created.getValue("id").toString(),
-				updateContent,
-				executor);
+		Content updated = service.updateById(content.getValue("id").toString(), updateContent, builder)
+				.get().get();
 		
 		assertThat(originalValueMap)
 		.allSatisfy((k, v) -> {
@@ -104,14 +119,19 @@ public class ReadonlyPropertyTest {
 	
 	@SuppressWarnings("unchecked")
 	@RepeatedTest(3)
-	void shouldPreserveReadonlyFieldInArrayItemOnSetterUpdate(RepetitionInfo info) throws Throwable {
-		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-readonly.yaml");
+	void shouldPreserveReadonlyFieldInArrayItemOnSetterUpdate(RepetitionInfo info) {
+		SimpleReactiveBuilder builder = new SimpleReactiveBuilder();
+		
 		CollectionSchema collection = getCollection(schema, "readonly_fields_with_preserve_mode");
-		CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
 		
-		Content created = createContentForArrayTest(collection, executor);
+		CRUDService service = CRUDService.newInstance(ContextTestTool.CONTEXT, collection);
 		
-		Map<String,Object> firstItem = (Map<String,Object>) getFromContent(created, Collection.class, "array_field")
+		Content content = createContentForArrayTest(collection);
+		
+		content = service.save(content, builder)
+				.get().get();
+		
+		Map<String,Object> firstItem = (Map<String,Object>) getFromContent(content, Collection.class, "array_field")
 				.toArray()[0];
 		
 		Object originalValue = firstItem.get("readonly_field");
@@ -120,11 +140,8 @@ public class ReadonlyPropertyTest {
 		
 		UpdateContent updateContent = buildSetterForArrayTest(collection, info.getCurrentRepetition(), newValue);
 		
-		Content updated = FlowExecutionTestTool.update(
-				collection.getName(),
-				created.getValue("id").toString(),
-				updateContent,
-				executor);
+		Content updated = service.updateById(content.getValue("id").toString(), updateContent, builder)
+				.get().get();
 		
 		assertNotNull(updated.getValue("array_field"));
 		
@@ -138,23 +155,26 @@ public class ReadonlyPropertyTest {
 	}
 	
 	@RepeatedTest(5)
-	void shouldEnsureReadonlyFieldOnSetterUpdate(RepetitionInfo info) throws Throwable {
-		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-readonly.yaml");
+	void shouldEnsureReadonlyFieldOnSetterUpdate(RepetitionInfo info) {
+		SimpleReactiveBuilder builder = new SimpleReactiveBuilder();
 		CollectionSchema collection = getCollection(schema, "readonly_fields_with_ensure_mode");
-		CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
+		CRUDService service = CRUDService.newInstance(ContextTestTool.CONTEXT, collection);
 		
-		Content created = createContent(collection, 1, executor);
+		
+		Content content = createContent(collection, 1);
+		content = service.save(content, builder)
+				.get().get();
 		
 		Map<String, Object> originalValueMap = Map.of(
-				"readonly_field", getFromContent(created, "readonly_field"),
-				"struct_field.readonly_field", getFromContent(created, "struct_field.readonly_field")
+				"readonly_field", getFromContent(content, "readonly_field"),
+				"struct_field.readonly_field", getFromContent(content, "struct_field.readonly_field")
 				);
 		
 		String newValue = UUID.randomUUID().toString();
 		
 		UpdateContent updateContent = info.getCurrentRepetition() == 1
 				? new UpdateContent() 
-				: FlowExecutionTestTool.buildSetterUpdate(collection, StringType.class, t -> newValue);
+				: ContentTestTool.buildSetterUpdate(collection, StringType.class, t -> newValue);
 		
 		if(info.getCurrentRepetition() >= 3) {
 			updateContent.getSetter().remove("readonly_field");
@@ -169,11 +189,8 @@ public class ReadonlyPropertyTest {
 			updateContent.getSetter().remove("struct_field.normal_field");
 		}
 		
-		Content updated = FlowExecutionTestTool.update(
-				collection.getName(),
-				created.getValue("id").toString(),
-				updateContent,
-				executor);
+		Content updated = service.updateById(content.getValue("id").toString(), updateContent, builder)
+				.get().get();
 		
 		assertThat(originalValueMap)
 		.allSatisfy((k, v) -> {
@@ -192,14 +209,18 @@ public class ReadonlyPropertyTest {
 	
 	@SuppressWarnings("unchecked")
 	@RepeatedTest(3)
-	void shouldEnsureReadonlyFieldOnSetterUpdateInArrayItem(RepetitionInfo info) throws Throwable {
-		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-readonly.yaml");
-		CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
+	void shouldEnsureReadonlyFieldOnSetterUpdateInArrayItem(RepetitionInfo info) {
+		SimpleReactiveBuilder builder = new SimpleReactiveBuilder();
+		
 		CollectionSchema collection = getCollection(schema, "readonly_fields_with_ensure_mode");
+	
+		CRUDService service = CRUDService.newInstance(ContextTestTool.CONTEXT, collection);
 		
-		Content created = createContentForArrayTest(collection, executor);
+		Content content = createContentForArrayTest(collection);
+		content = service.save(content, builder)
+				.get().get();
 		
-		Map<String,Object> firstItem = (Map<String,Object>) getFromContent(created, Collection.class, "array_field").toArray()[0];
+		Map<String,Object> firstItem = (Map<String,Object>) getFromContent(content, Collection.class, "array_field").toArray()[0];
 		
 		Object originalValue = firstItem.get("readonly_field");
 		
@@ -207,11 +228,8 @@ public class ReadonlyPropertyTest {
 		
 		UpdateContent updateContent = buildSetterForArrayTest(collection, info.getCurrentRepetition(), newValue);
 		
-		Content updated = FlowExecutionTestTool.update(
-				collection.getName(),
-				created.getValue("id").toString(),
-				updateContent,
-				executor);
+		Content updated = service.updateById(content.getValue("id").toString(), updateContent, builder)
+				.get().get();			
 		
 		assertNotNull(updated.getValue("readonly_field"));
 		
@@ -262,7 +280,7 @@ public class ReadonlyPropertyTest {
 		return current;
 	}
 	
-	private Content createContent(CollectionSchema collection, int option, CollectionOperationExecutorMap executor) throws Throwable {
+	private Content createContent(CollectionSchema collection, int option) {
 		Map<String, Object> body = ContentTestTool.buildContent(
 				collection,
 				StringType.class,
@@ -282,42 +300,36 @@ public class ReadonlyPropertyTest {
 				throw new IllegalArgumentException("Unexpected option: " + option);
 		};
 		
-		return FlowExecutionTestTool.create(
-				collection.getName(),
-				body,
-				executor);
+		return new Content(body);
 	}
 	
-	private Content createContentForArrayTest(CollectionSchema collection, CollectionOperationExecutorMap executor) throws Throwable {
+	private Content createContentForArrayTest(CollectionSchema collection) {
 		Map<String, Object> body = ContentTestTool.buildContent(
 				collection,
 				StringType.class,
 				t -> ANY_VALUE);
 		
-		return FlowExecutionTestTool.create(
-				collection.getName(),
-				body,
-				executor);
+		return new Content(body);
 	}
 	
 	private UpdateContent buildSetterForArrayTest(CollectionSchema collection, int option, String newValue) {
 		return switch (option) {
 			case 1: {
-				yield FlowExecutionTestTool.buildSetterUpdate(
+				yield ContentTestTool.buildSetterUpdate(
 						collection,
 						StringType.class,
 						0,
 						t -> newValue);
 			}
 			case 2: {
-				yield FlowExecutionTestTool.buildSetterUpdate(
+				yield ContentTestTool.buildSetterUpdate(
 						collection,
 						StringType.class,
 						true,
 						t -> newValue);
 			}
 			case 3: {
-				yield FlowExecutionTestTool.buildSetterUpdate(
+				yield ContentTestTool.buildSetterUpdate(
 						collection,
 						StringType.class,
 						t -> newValue);

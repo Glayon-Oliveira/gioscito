@@ -100,3 +100,203 @@ structs:
 
     notes:
       type: string
+
+pipe:
+  CREATE_USER:
+    command:
+      - users
+    method: POST
+    input:
+      body: normal
+      collection: users
+    steps:
+      - create:
+          use: CRUD
+          collection: users
+          operation: CREATE
+
+  UPDATE_USER:
+    command:
+      - users
+    method: PUT
+    input:
+      query: true
+      body: update
+      collection: users
+    steps:
+      - update:
+          use: CRUD
+          collection: users
+          operation: UPDATE
+          by: query
+
+  UPDATE_USER_BY_ID:
+    command:
+      - users
+      - ${id}
+    method: PUT
+    input:
+      body: update
+      collection: users
+    steps:
+      - update:
+          use: CRUD
+          collection: users
+          operation: UPDATE
+          by: id
+
+  FIND_USERS:
+    command:
+      - users
+    method: GET
+    input:
+      query: true
+      collection: users
+    steps:
+      - find:
+          use: CRUD
+          collection: users
+          operation: FIND
+          by: query
+
+  FIND_USER_BY_ID:
+    command:
+      - users
+      - ${id}
+    method: GET
+    input:
+      collection: users
+    steps:
+      - find:
+          use: CRUD
+          collection: users
+          operation: FIND
+          by: id
+
+  DELETE_USERS:
+    command:
+      - users
+    method: DELETE
+    input:
+      query: true
+      collection: users
+    steps:
+      - delete:
+          use: CRUD
+          collection: users
+          operation: DELETE
+          by: query
+
+  DELETE_USER_BY_ID:
+    command:
+      - users
+      - ${id}
+    method: DELETE
+    input:
+      collection: users
+    steps:
+      - delete:
+          use: CRUD
+          collection: users
+          operation: DELETE
+          by: id
+
+  CREATE_POST:
+    command:
+      - posts
+    method: POST
+    input:
+      body: normal
+      collection: posts
+    steps:
+      - create:
+          use: CRUD
+          collection: posts
+          operation: CREATE
+
+  UPDATE_POST:
+    command:
+      - posts
+    method: PUT
+    input:
+      query: true
+      body: update
+      collection: posts
+    steps:
+      - update:
+          use: CRUD
+          collection: posts
+          operation: UPDATE
+          by: query
+
+  UPDATE_POST_BY_ID:
+    command:
+      - posts
+      - ${id}
+    method: PUT
+    input:
+      body: update
+      collection: posts
+    steps:
+      - update:
+          use: CRUD
+          collection: posts
+          operation: UPDATE
+          by: id
+
+  FIND_POSTS:
+    command:
+      - posts
+    method: GET
+    input:
+      query: true
+      collection: posts
+    steps:
+      - find:
+          use: CRUD
+          collection: posts
+          operation: FIND
+          by: query
+
+  FIND_POST_BY_ID:
+    command:
+      - posts
+      - ${id}
+    method: GET
+    input:
+      collection: posts
+    steps:
+      - find:
+          use: CRUD
+          collection: posts
+          operation: FIND
+          by: id
+
+  DELETE_POSTS:
+    command:
+      - posts
+    method: DELETE
+    input:
+      query: true
+      collection: posts
+    steps:
+      - delete:
+          use: CRUD
+          collection: posts
+          operation: DELETE
+          by: query
+
+  DELETE_POST_BY_ID:
+    command:
+      - posts
+      - ${id}
+    method: DELETE
+    input:
+      collection: posts
+      
+    steps:
+      - delete:
+          use: CRUD
+          collection: posts
+          operation: DELETE
+          by: id

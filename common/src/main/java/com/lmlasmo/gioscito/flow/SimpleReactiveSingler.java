@@ -6,14 +6,17 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 
+import com.lmlasmo.gioscito.core.flow.FlowException;
 import com.lmlasmo.gioscito.core.flow.InputMetadata;
 import com.lmlasmo.gioscito.core.flow.OutputMetadata;
 import com.lmlasmo.gioscito.core.flow.ReactiveContext;
+import com.lmlasmo.gioscito.core.flow.ReactiveContext.UnmodifiableReactiveContext;
 import com.lmlasmo.gioscito.core.flow.ReactiveSingler;
 import com.lmlasmo.gioscito.core.flow.ReactiveStream;
-import com.lmlasmo.gioscito.core.flow.ReactiveContext.UnmodifiableReactiveContext;
 import com.lmlasmo.gioscito.core.flow.ReactiveStream.StreamContextBuilder;
+import com.lmlasmo.gioscito.flow.SimpleReactiveStream.SimpleStreamBuilder;
 import com.lmlasmo.gioscito.util.ParametizedType;
 
 import lombok.Getter;
@@ -36,7 +39,7 @@ public class SimpleReactiveSingler<T> implements ReactiveSingler<T> {
 	}
 	
 	@Override
-	public ReactiveSingler<T> operation(Consumer<T> cons) {
+	public SimpleReactiveSingler<T> operation(Consumer<T> cons) {
 		ExecutionPipe pipe = meta -> {
 			ExecutionMetadata previewsMeta = this.pipe.applySafe(meta);
 			
@@ -56,7 +59,7 @@ public class SimpleReactiveSingler<T> implements ReactiveSingler<T> {
 	}
 
 	@Override
-	public <R> ReactiveSingler<R> map(Function<T, R> mapper) {
+	public <R> SimpleReactiveSingler<R> map(Function<T, R> mapper) {
 		ExecutionPipe pipe = meta -> {
 			ExecutionMetadata previewsMeta = this.pipe.applySafe(meta);
 			
@@ -82,7 +85,7 @@ public class SimpleReactiveSingler<T> implements ReactiveSingler<T> {
 	}
 
 	@Override
-	public <R> ReactiveSingler<R> flatMap(Function<T, ReactiveSingler<R>> mapper) {
+	public <R> SimpleReactiveSingler<R> flatMap(Function<T, ReactiveSingler<R>> mapper) {
 		ExecutionPipe pipe = meta -> {
 			ExecutionMetadata previewsMeta = this.pipe.applySafe(meta);
 			
@@ -108,7 +111,7 @@ public class SimpleReactiveSingler<T> implements ReactiveSingler<T> {
 	}
 
 	@Override
-	public <R> ReactiveStream<R> flatMapMany(Function<T, ReactiveStream<R>> mapper) {
+	public <R> SimpleReactiveStream<R> flatMapMany(Function<T, ReactiveStream<R>> mapper) {
 		ExecutionPipe pipe = meta -> {
 			ExecutionMetadata previewsMeta = this.pipe.applySafe(meta);
 			
@@ -119,6 +122,8 @@ public class SimpleReactiveSingler<T> implements ReactiveSingler<T> {
 					ExecutionPipe mapperPipe = ((SimpleReactiveStream<R>) mapper.apply(value)).getPipe();
 					
 					previewsMeta = mapperPipe.apply(previewsMeta);
+				}else if(previewsMeta.getError() == null) {
+					previewsMeta.setValue(Stream.empty());
 				}
 			}catch(Throwable e) {
 				previewsMeta.setError(e);
@@ -132,7 +137,7 @@ public class SimpleReactiveSingler<T> implements ReactiveSingler<T> {
 	}
 
 	@Override
-	public ReactiveSingler<T> filter(Predicate<T> predicate) {
+	public SimpleReactiveSingler<T> filter(Predicate<T> predicate) {
 		ExecutionPipe pipe = meta -> {
 			ExecutionMetadata previewsMeta = this.pipe.applySafe(meta);
 			
@@ -159,7 +164,7 @@ public class SimpleReactiveSingler<T> implements ReactiveSingler<T> {
 	}
 
 	@Override
-	public <R> ReactiveSingler<R> then(ReactiveSingler<R> singler) {
+	public <R> SimpleReactiveSingler<R> then(ReactiveSingler<R> singler) {
 		ExecutionPipe pipe = meta -> {
 			ExecutionMetadata previewsMeta = this.pipe.applySafe(meta);
 			previewsMeta.setValue(null);
@@ -173,7 +178,7 @@ public class SimpleReactiveSingler<T> implements ReactiveSingler<T> {
 	}
 
 	@Override
-	public <R> ReactiveStream<R> thenMany(ReactiveStream<R> stream) {
+	public <R> SimpleReactiveStream<R> thenMany(ReactiveStream<R> stream) {
 		ExecutionPipe pipe = meta -> {
 			ExecutionMetadata previewsMeta = this.pipe.applySafe(meta);
 			previewsMeta.setValue(null);
@@ -187,7 +192,7 @@ public class SimpleReactiveSingler<T> implements ReactiveSingler<T> {
 	}
 
 	@Override
-	public ReactiveSingler<T> ifEmpty(ReactiveSingler<T> singler) {
+	public SimpleReactiveSingler<T> ifEmpty(ReactiveSingler<T> singler) {
 		ExecutionPipe pipe = meta -> {
 			ExecutionMetadata previewsMeta = this.pipe.applySafe(meta);
 			
@@ -211,12 +216,12 @@ public class SimpleReactiveSingler<T> implements ReactiveSingler<T> {
 	}
 
 	@Override
-	public ReactiveSingler<T> publishOn() {
+	public SimpleReactiveSingler<T> publishOn() {
 		return this;
 	}
 
 	@Override
-	public ReactiveSingler<T> onErrorResume(Function<Throwable, ReactiveSingler<T>> fallback) {
+	public SimpleReactiveSingler<T> onErrorResume(Function<Throwable, ReactiveSingler<T>> fallback) {
 		ExecutionPipe pipe = meta -> {
 			ExecutionMetadata previewsMeta = this.pipe.applySafe(meta);
 			
@@ -242,7 +247,7 @@ public class SimpleReactiveSingler<T> implements ReactiveSingler<T> {
 	}
 
 	@Override
-	public ReactiveSingler<T> doOnError(Consumer<Throwable> cons) {
+	public SimpleReactiveSingler<T> doOnError(Consumer<Throwable> cons) {
 		ExecutionPipe pipe = meta -> {
 			ExecutionMetadata previewsMeta = this.pipe.applySafe(meta);
 			
@@ -264,7 +269,7 @@ public class SimpleReactiveSingler<T> implements ReactiveSingler<T> {
 	}
 
 	@Override
-	public <U> ReactiveSingler<T> contextWriter(Consumer<ReactiveContext> context) {
+	public <U> SimpleReactiveSingler<T> contextWriter(Consumer<ReactiveContext> context) {
 		ExecutionPipe pipe = meta -> {
 			ExecutionMetadata previewsMeta = this.pipe.applySafe(meta);
 			
@@ -282,7 +287,7 @@ public class SimpleReactiveSingler<T> implements ReactiveSingler<T> {
 	}
 
 	@Override
-	public ReactiveSingler<T> contextWriter(BiConsumer<T, ReactiveContext> context) {
+	public SimpleReactiveSingler<T> contextWriter(BiConsumer<T, ReactiveContext> context) {
 		ExecutionPipe pipe = meta -> {
 			ExecutionMetadata previewsMeta = this.pipe.applySafe(meta);
 			
@@ -310,8 +315,10 @@ public class SimpleReactiveSingler<T> implements ReactiveSingler<T> {
 		
 		Throwable error = execMeta.getError();
 		
-		if(error != null) {
-			throw new RuntimeException(error);
+		if(error instanceof FlowException ex) {
+			throw ex;
+		}else if(error != null) {
+			throw new ExecutionPipeException(error, execMeta);
 		}
 		
 		try {
@@ -329,14 +336,14 @@ public class SimpleReactiveSingler<T> implements ReactiveSingler<T> {
 
 	@Override
 	public StreamContextBuilder getStreamBuilder() {
-		return null;
+		return new SimpleStreamBuilder();
 	}
 	
 	@RequiredArgsConstructor
 	public static class SimpleReactiveBuilder implements ReactiveSingler.SinglerContextBuilder {
 		
 		@Override
-		public <U> ReactiveSingler<U> build(U value) {
+		public <U> SimpleReactiveSingler<U> build(U value) {
 			ExecutionMetadata metadata = ExecutionMetadata.empty();
 			metadata.setValue(value);
 			
@@ -349,12 +356,12 @@ public class SimpleReactiveSingler<T> implements ReactiveSingler<T> {
 		}
 
 		@Override
-		public ReactiveSingler<Void> empty() {
+		public <T> SimpleReactiveSingler<T> empty() {
 			return new SimpleReactiveSingler<>(ExecutionMetadata.empty());
 		}
 
 		@Override
-		public <T> ReactiveSingler<T> error(Supplier<? extends Throwable> error) {
+		public <T> SimpleReactiveSingler<T> error(Supplier<? extends Throwable> error) {
 			ExecutionMetadata meta = ExecutionMetadata.empty();
 			meta.setError(error.get());
 			
@@ -363,7 +370,7 @@ public class SimpleReactiveSingler<T> implements ReactiveSingler<T> {
 
 		@SuppressWarnings("unchecked")
 		@Override
-		public <R> ReactiveSingler<R> context(Function<ReactiveContext, ? extends ReactiveSingler<R>> context) {
+		public <R> SimpleReactiveSingler<R> context(Function<ReactiveContext, ? extends ReactiveSingler<R>> context) {
 			ExecutionPipe pipe = meta -> {
 				try {
 					SimpleReactiveSingler<R> singler = ((SimpleReactiveSingler<R>) context.apply(
@@ -385,7 +392,7 @@ public class SimpleReactiveSingler<T> implements ReactiveSingler<T> {
 
 		@SuppressWarnings("unchecked")
 		@Override
-		public <R> ReactiveSingler<R> inputMetadata(Function<InputMetadata, ? extends ReactiveSingler<R>> metadataFn) {
+		public <R> SimpleReactiveSingler<R> inputMetadata(Function<InputMetadata, ? extends ReactiveSingler<R>> metadataFn) {
 			ExecutionPipe pipe = meta -> {
 				try {
 					SimpleReactiveSingler<R> singler = ((SimpleReactiveSingler<R>) metadataFn.apply(
@@ -407,7 +414,7 @@ public class SimpleReactiveSingler<T> implements ReactiveSingler<T> {
 
 		@SuppressWarnings("unchecked")
 		@Override
-		public <R> ReactiveSingler<R> outputMetadata(Function<OutputMetadata, ? extends ReactiveSingler<R>> metadataFn) {
+		public <R> SimpleReactiveSingler<R> outputMetadata(Function<OutputMetadata, ? extends ReactiveSingler<R>> metadataFn) {
 			ExecutionPipe pipe = meta -> {
 				try {
 					SimpleReactiveSingler<R> singler = ((SimpleReactiveSingler<R>) metadataFn.apply(

@@ -11,8 +11,8 @@ import com.lmlasmo.gioscito.core.flow.content.FieldContentParserMap;
 import com.lmlasmo.gioscito.core.flow.content.UnknownFieldVerifier;
 import com.lmlasmo.gioscito.core.flow.content.compiler.FieldContentParserResolver;
 import com.lmlasmo.gioscito.core.flow.content.compiler.factory.FieldContentParserFactoryRegistry;
-import com.lmlasmo.gioscito.core.schema.CollectionSchema;
 import com.lmlasmo.gioscito.core.schema.FieldSchema;
+import com.lmlasmo.gioscito.core.schema.StructSchema;
 import com.lmlasmo.gioscito.core.schema.SystemField;
 
 import lombok.NonNull;
@@ -31,16 +31,20 @@ public class PsQueryProducerAssembler {
 		);
 	}
 	
-	public PsQueryProducer assemble(CollectionSchema collection) {
-		String collectionName = collection.getName();
-		
-		FieldContentParserMap parserMap = createParserMap(collection);
-		UnknownFieldVerifier verifier = new UnknownFieldVerifier(collection, systemFields);
-		
-		return new PsQueryProducer(collectionName, systemFields, verifier, parserMap);
+	public PsQueryProducer assemble(StructSchema struct) {
+		return assemble(struct, Set.of());
 	}
 	
-	private FieldContentParserMap createParserMap(CollectionSchema collection) {
+	public PsQueryProducer assemble(StructSchema struct, Set<String> ignoredFields) {
+		String structName = struct.getName();
+		
+		FieldContentParserMap parserMap = createParserMap(struct);
+		UnknownFieldVerifier verifier = new UnknownFieldVerifier(struct, ignoredFields, systemFields);
+		
+		return new PsQueryProducer(structName, systemFields, verifier, parserMap);
+	}
+	
+	private FieldContentParserMap createParserMap(StructSchema collection) {
 		Map<String, FieldContentParser> parsers = new HashMap<>();
 		
 		for(FieldSchema field: collection.getFields()) {

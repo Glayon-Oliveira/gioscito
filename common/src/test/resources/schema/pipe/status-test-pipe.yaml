@@ -1,0 +1,68 @@
+collections:
+  users: {}
+
+pipe:
+  create:
+    command:
+      - create
+    method: POST
+    input:
+      collection: users
+      body: NORMAL
+    
+    steps:
+      - CREATE:
+          use: CRUD
+          collection: users
+          operation: CREATE
+ 
+  no_content:
+    command:
+      - "no"
+      - content
+    method: GET
+    input:
+      collection: users
+      query: true
+    
+    steps:
+      - find:
+          use: CRUD
+          collection: users
+          operation: FIND
+          by: query
+          
+      - status:
+          use: STATUS
+          status: 204
+ 
+  no_content_when_empty:
+    command:
+      - "no"
+      - content
+      - empty
+    method: GET
+    
+    steps:
+      - status:
+          use: STATUS
+          empty_status: 204
+ 
+  ok_when_error:
+    command:
+      - ok
+      - error
+      - ${id}
+    method: GET
+    input:
+      collection: users
+    
+    steps:
+      - findById:
+          use: CRUD
+          collection: users
+          operation: FIND
+          by: id
+      - status:
+          use: STATUS
+          error_status: 200

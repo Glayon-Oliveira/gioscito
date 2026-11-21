@@ -1,0 +1,51 @@
+collections:
+  tasks:
+    name:
+      type: string
+      constraints:
+        nullable: false
+        not_blank:
+
+    description:
+      type: string
+      constraints:
+        not_blank:
+      
+    subtasks:
+      type: array:struct:subtask
+      constraints:
+        nullable: false
+    
+    status:
+      type: enum:ACTIVE;DEACTIVE
+      default: ACTIVE
+      constraints:
+        nullable: false   
+    
+    created_at:
+      type: datetime:timestamp
+      default: auto::now
+      readonly: PRESERVE
+      constraints:
+        nullable: false
+    
+    updated_at:
+      type: datetime:timestamp
+      default: auto::now
+      readonly: ENSURE
+      constraints:
+        nullable: false
+
+structs:
+  subtask:
+    name: string
+
+CRUD:
+  create:
+    CREATE: tasks
+  update:
+    UPDATE: tasks
+  find:
+    FIND: tasks
+  delete:
+    DELETE: tasks

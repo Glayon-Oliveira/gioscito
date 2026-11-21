@@ -3,7 +3,8 @@ package com.lmlasmo.gioscito.core.flow.filter;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.lmlasmo.gioscito.core.schema.CollectionSchema;
+import com.lmlasmo.gioscito.core.GioscitoContext;
+import com.lmlasmo.gioscito.core.schema.PipeSchema;
 
 import lombok.NonNull;
 
@@ -17,13 +18,17 @@ public class FilterChainAssembler {
 		this.registry = registry;
 	}
 	
-	public FilterChain assemble(CollectionSchema collection) {
+	public FilterChainAssembler(@NonNull GioscitoContext context) {
+		this(context.getFilterFactoryRegistry());
+	}
+	
+	public FilterChain assemble(PipeSchema pipe) {
 		List<Filter> filters = new ArrayList<>();
 		filters.add(new TopFilterDispatcher(registry.getFilterChainFactories()));
 		
 		for(FilterFactory factory: registry.getFilterFactories()) {
-			if(factory.supports(collection)) {
-				filters.add(factory.create(collection));
+			if(factory.supports(pipe)) {
+				filters.add(factory.create(pipe));
 			}
 		}
 		

@@ -1,0 +1,170 @@
+collections:
+  tasks:
+    name:
+      type: string
+      constraints:
+        nullable: false
+        not_blank:
+
+    description:
+      type: string
+      constraints:
+        not_blank:
+      
+    subtasks:
+      type: array:struct:subtask
+      constraints:
+        nullable: false
+    
+    status:
+      type: enum:ACTIVE;DEACTIVE
+      default: ACTIVE
+      constraints:
+        nullable: false   
+    
+    created_at:
+      type: datetime:timestamp
+      default: auto::now
+      readonly: PRESERVE
+      constraints:
+        nullable: false
+    
+    updated_at:
+      type: datetime:timestamp
+      default: auto::now
+      readonly: ENSURE
+      constraints:
+        nullable: false
+
+structs:
+  subtask:
+    name: string
+
+pipe:
+  CREATE:
+    command:
+      - tasks
+    method: POST
+    input:
+      collection: tasks
+      body: normal
+    
+    steps:
+      - create:
+          use: CRUD
+          collection: tasks
+          operation: CREATE
+  
+  UPDATE:
+    command:
+      - tasks
+    method: PUT
+    input:
+      collection: tasks
+      query:
+        - created_at: ignore
+        - updated_at: ignore
+        - status: ignore
+      body:
+        type: update
+        ignore_fields:
+          - created_at
+          - updated_at
+          - status
+          
+    steps:
+      - update:
+          use: CRUD          
+          collection: tasks
+          operation: UPDATE
+          by: query
+  
+  UPDATE_BY_ID:
+    command:
+      - tasks
+      - ${id}
+    method: PUT
+    input:
+      collection: tasks
+      body:
+        type: update
+        ignore_fields:
+          - created_at
+          - updated_at
+          - status      
+    
+    steps:
+      - update:
+          use: CRUD
+          collection: tasks
+          operation: UPDATE
+          by: id
+          not_found_error: false
+  
+  FIND:
+    command:
+      - tasks
+    method: GET
+    input:
+      collection: tasks
+      query:
+        - created_at: ignore
+        - updated_at: ignore
+        - status: ignore
+    
+    steps:
+      - update:
+          use: CRUD
+          collection: tasks
+          operation: FIND
+          by: query
+  
+  FIND_BY_ID:
+    command:
+      - tasks
+      - ${id}
+    method: GET
+    input:
+      collection: tasks
+    
+    steps:
+      - update:
+          use: CRUD
+          collection: tasks
+          operation: FIND
+          by: id
+          not_found_error: false
+
+  DELETE:
+    command:
+      - tasks
+    method: DELETE
+    input:
+      collection: tasks
+      query:
+        - created_at: ignore
+        - updated_at: ignore
+        - status: ignore
+    
+    steps:
+      - delete:
+          use: CRUD
+          collection: tasks
+          operation: DELETE
+          by: query
+  
+  DELETE_BY_ID:
+    command:
+      - tasks
+      - ${id}
+    method: DELETE
+    input:
+      collection: tasks
+    
+    steps:
+      - delete:
+          use: CRUD
+          collection: tasks
+          operation: DELETE
+          by: id
+          not_found_error: false

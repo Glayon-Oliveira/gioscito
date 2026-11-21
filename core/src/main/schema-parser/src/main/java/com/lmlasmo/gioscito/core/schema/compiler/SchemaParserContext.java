@@ -12,6 +12,8 @@ public interface SchemaParserContext {
     public FieldParserRegistry getFieldParserRegistry();
 
     public ResourceComponentParserRegistry getResourceParserRegistry();
+    
+    public StepTemplateRegistry getStepTemplateRegistry();
 
     public ComponentValidatorRegistry getComponentValidatorRegistry();
 

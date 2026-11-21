@@ -4,82 +4,86 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
-import java.util.HashMap;
 import java.util.Map;
-import java.util.UUID;
-import java.util.function.Supplier;
 
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.TestInstance.Lifecycle;
 
-import com.lmlasmo.gioscito.core.flow.CollectionOperationExecutorMap;
+import com.lmlasmo.gioscito.core.flow.ReactiveSingler.SinglerContextBuilder;
+import com.lmlasmo.gioscito.core.flow.content.Content;
+import com.lmlasmo.gioscito.core.flow.data.CRUDService;
 import com.lmlasmo.gioscito.core.schema.CollectionSchema;
 import com.lmlasmo.gioscito.core.schema.FullSchema;
-import com.lmlasmo.gioscito.schema.type.StringType;
-import com.lmlasmo.gioscito.tool.ContentTestTool;
-import com.lmlasmo.gioscito.tool.FlowExecutionTestTool;
-import com.lmlasmo.gioscito.tool.FlowTestTool;
+import com.lmlasmo.gioscito.flow.SimpleReactiveSingler.SimpleReactiveBuilder;
+import com.lmlasmo.gioscito.tool.ContextTestTool;
 import com.lmlasmo.gioscito.tool.SchemaTestTool;
 
 @TestInstance(Lifecycle.PER_CLASS)
 public class UniqueConstraintTest {
 
+	FullSchema schema;
+	
+	@BeforeAll
+	void setup() throws Throwable {
+		schema = SchemaTestTool.loadSchema("/schema/constraint/test-unique.yaml");
+	}
+	
+	@AfterEach
+	void down() {
+		ContextTestTool.clearRepository();
+	}
+	
 	@Test
 	void shouldFailOnCreateWithDuplicateUniqueValue() throws IOException {
-		FullSchema schema = SchemaTestTool.loadSchema("/schema/constraint/test-unique.yaml");
+		SinglerContextBuilder builder = new SimpleReactiveBuilder();
 		
-		CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
+		CollectionSchema collection = findCollection("test1");
 		
-		for(CollectionSchema collection: schema.getCollections()) {
-			Map<String, Object> mapValues = new HashMap<>();
-			
-			Supplier<Map<String, Object>> generateContent = () -> {
-				return ContentTestTool.buildContent(
-						collection,
-						StringType.class,
-						field ->  mapValues.computeIfAbsent(
-								field.getName(),
-								(key) -> UUID.randomUUID().toString()
-								)
-						);
-			};
-			
-			assertDoesNotThrow(() -> FlowExecutionTestTool.create(
-					collection.getName(),
-					generateContent.get(),
-					executor
-					));
-			
-			assertThrows(Exception.class, () -> FlowExecutionTestTool.create(
-					collection.getName(),
-					generateContent.get(),
-					executor
-					));
-		}
+		CRUDService service = CRUDService.newInstance(ContextTestTool.CONTEXT, collection);
+		
+		service.save(
+				new Content(Map.of("unique", "#1")),
+				builder)
+				.get();
+		
+		assertThrows(Exception.class, () -> {
+			service.save(
+					new Content(Map.of("unique", "#1")),
+					builder)
+					.get();
+		});
 	}
 	
 	@Test
 	void shouldCreateWithoutConflit() throws IOException {
-		FullSchema schema = SchemaTestTool.loadSchema("/schema/constraint/test-unique.yaml");
+		SinglerContextBuilder builder = new SimpleReactiveBuilder();
 		
-		CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
+		CollectionSchema collection = findCollection("test1");
 		
-		for(CollectionSchema collection: schema.getCollections()) {
-			Supplier<Map<String, Object>> generateContent = () -> {
-				return ContentTestTool.buildContent(
-						collection,
-						StringType.class,
-						field -> UUID.randomUUID().toString()
-						);
-			};
-			
-			assertDoesNotThrow(() -> FlowExecutionTestTool.create(
-					collection.getName(),
-					generateContent.get(),
-					executor
-					));
-		}
+		CRUDService service = CRUDService.newInstance(ContextTestTool.CONTEXT, collection);
+		
+		service.save(
+				new Content(Map.of("unique", "#1")),
+				builder)
+				.get();
+		
+		assertDoesNotThrow(() -> {
+			service.save(
+					new Content(Map.of("unique", "#2")),
+					builder)
+					.get();
+		});
+	}
+	
+	public CollectionSchema findCollection(String name) {
+		return schema.getCollections()
+				.stream()
+				.filter(c -> c.getName().equals(name))
+				.findFirst()
+				.orElse(null);
 	}
 	
 }

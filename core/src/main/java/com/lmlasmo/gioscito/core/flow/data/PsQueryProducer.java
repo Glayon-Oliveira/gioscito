@@ -17,11 +17,13 @@ import com.lmlasmo.gioscito.core.flow.content.ParserResult;
 import com.lmlasmo.gioscito.core.flow.content.UnknownFieldVerifier;
 import com.lmlasmo.gioscito.core.schema.SystemField;
 
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
+@AllArgsConstructor
 public class PsQueryProducer {
 	
 	private static final Pattern FILTER_PATTERN = Pattern.compile("^(?:(and|or)\\.)?(.+)\\.([^.]+)$");
@@ -30,6 +32,8 @@ public class PsQueryProducer {
 	@NonNull private Set<SystemField> systemFields;
 	@NonNull private UnknownFieldVerifier fieldVerifier;
 	@NonNull private FieldContentParserMap contentParserMap;
+	private Integer maxLimit;
+	private Integer defaultLimit;
 	
 	public PsQuery produce(Map<String, String> params) {
 		PsQuery psQuery = parse(params);
@@ -91,7 +95,17 @@ public class PsQueryProducer {
 
         switch (key) {
             case "limit":
-                query.limit(Long.parseLong(value));
+            	if(value == null && defaultLimit != null) {
+            		query.limit(defaultLimit);
+            	}else if(value != null) {
+            		long limit = Long.parseLong(value);
+            		
+            		if(maxLimit != null && limit > maxLimit) {
+            			query.limit(maxLimit);
+            		}else {
+            			query.limit(limit);
+            		}
+            	}
                 break;
             case "start":
                 query.start(Long.parseLong(value));

@@ -2,6 +2,8 @@ package com.lmlasmo.gioscito.schema.type.support;
 
 import com.lmlasmo.gioscito.core.flow.ReactiveSingler;
 import com.lmlasmo.gioscito.core.flow.ReactiveSingler.SinglerContextBuilder;
+import com.lmlasmo.gioscito.core.flow.content.update.SetterElement;
+import com.lmlasmo.gioscito.core.flow.content.update.ValueSetterElement;
 import com.lmlasmo.gioscito.core.flow.data.CRUDRepository;
 import com.lmlasmo.gioscito.core.flow.data.PsCriteria;
 import com.lmlasmo.gioscito.core.flow.data.PsQuery;
@@ -24,6 +26,12 @@ public class CollectionReferenceDataValidator implements FieldDataValidator {
 		SinglerContextBuilder builder = singler.getBuilder();
 		
 		return singler.flatMap(obj -> {
+			if(obj instanceof ValueSetterElement valueSetter) {
+				obj = valueSetter.getValue();
+			}else if(obj instanceof SetterElement) {
+				return builder.build(DataValidationResult.ok());
+			}
+			
 			if(obj == null) return builder.build(DataValidationResult.ok());
 			
 			PsQuery query = PsQuery.of(PsCriteria.where("id").eq(obj.toString()));

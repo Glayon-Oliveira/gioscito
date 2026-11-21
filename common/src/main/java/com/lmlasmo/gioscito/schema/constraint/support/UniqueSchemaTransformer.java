@@ -35,7 +35,7 @@ public class UniqueSchemaTransformer implements ComponentTransformer {
 			transformedStructs.add(new StructSchema(struct.getName(), normalizedFields));
 		}
 		
-		return new FullSchema(transformedCollections, transformedStructs, schema.getResources());
+		return new FullSchema(transformedCollections, transformedStructs, schema.getResources(), schema.getPipes());
 	}
 	
 	private Set<FieldSchema> normalizeFieldPaths(Set<FieldSchema> fields) {

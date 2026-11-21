@@ -2,9 +2,12 @@ package com.lmlasmo.gioscito.spring.resources;
 
 import static com.lmlasmo.gioscito.spring.publisher.SpringReactiveSingler.INPUT_METADATA;
 
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.web.reactive.function.server.RequestPredicate;
 import org.springframework.web.reactive.function.server.RequestPredicates;
@@ -13,12 +16,18 @@ import org.springframework.web.reactive.function.server.RouterFunctions;
 import org.springframework.web.reactive.function.server.ServerRequest;
 import org.springframework.web.reactive.function.server.ServerResponse;
 
-import com.lmlasmo.gioscito.core.flow.CollectionOperationExecutor;
 import com.lmlasmo.gioscito.core.flow.InputMetadata;
+import com.lmlasmo.gioscito.core.flow.PipeExecutor;
+import com.lmlasmo.gioscito.core.flow.ReactivePublisher;
 import com.lmlasmo.gioscito.core.flow.ReactiveSingler;
-import com.lmlasmo.gioscito.core.flow.ReactiveStream;
 import com.lmlasmo.gioscito.core.flow.content.Content;
+import com.lmlasmo.gioscito.core.flow.content.ContentDefinition;
 import com.lmlasmo.gioscito.core.flow.content.update.UpdateContent;
+import com.lmlasmo.gioscito.core.schema.PipeInput;
+import com.lmlasmo.gioscito.core.schema.PipeInput.Body;
+import com.lmlasmo.gioscito.core.schema.PipeInput.BodyType;
+import com.lmlasmo.gioscito.core.schema.PipeInput.Param;
+import com.lmlasmo.gioscito.core.schema.PipeSchema;
 import com.lmlasmo.gioscito.spring.publisher.SpringReactiveSingler;
 import com.lmlasmo.gioscito.spring.publisher.SpringReactiveStream;
 
@@ -34,161 +43,97 @@ public class WebHandler {
 	private static final ParameterizedTypeReference<UpdateContent> UPDATE_TYPE = new ParameterizedTypeReference<>() {};
 	private static final ParameterizedTypeReference<Map<String, Object>> MAP_TYPE = new ParameterizedTypeReference<>() {};
 
-	@NonNull private String collectionName;
-	@NonNull private CollectionOperationExecutor operationExecutor;
+	@NonNull private PipeExecutor executor;
 		
+	@SuppressWarnings("unchecked")
 	public RouterFunction<ServerResponse> handle() {
-		return  create()
-				.and(update())
-				.and(updateById())
-				.and(find())
-				.and(findById())
-				.and(delete())
-				.and(deleteById());
-	}
-	
-	private RouterFunction<ServerResponse> create() {
-		RequestPredicate predicate = RequestPredicates.POST("/"+collectionName)
-				.and(RequestPredicates.accept(MediaType.APPLICATION_JSON));
+		PipeSchema pipe = executor.getPipe();
+		PipeInput input = pipe.getInput();
+		boolean defined = input.isDefined();
+		Body body = input.getBody();
 		
-		return RouterFunctions.route(predicate, req -> {
-					InputMetadata inputMetadata = inputMetadata(req);
+		String pathPattern = String.join("/", pipe.getCommand());
+		
+		RequestPredicate predicate = RequestPredicates.method(HttpMethod.valueOf(pipe.getMethod()))
+				.and(RequestPredicates.path(pathPattern));
+		
+		if(defined) {
+			if(body != null) {
+				predicate = predicate.and(RequestPredicates.accept(MediaType.APPLICATION_JSON));
+			}
 			
-					ReactiveSingler<Content> singler = req.bodyToMono(MAP_TYPE)
-							.map(Content::new)
-							.as(SpringReactiveSingler::new)
-							.as(operationExecutor::create);
+			if(!input.getHeaders().isEmpty()) {
+				Set<String> headers = input.getHeaders(); 
+				
+				predicate = predicate.and(RequestPredicates.headers(h -> 
+					headers.stream()
+					.anyMatch(s -> h.asHttpHeaders().containsHeader(pathPattern))
+					));
+			}
+			
+			if(!input.getParams().stream().anyMatch(Param::isRequired)) {
+				for(Param param: input.getParams()) {
+					if(!param.isRequired()) {
+						continue;
+					}
 					
-					Mono<Content> mono = ((SpringReactiveSingler<Content>) singler)
-							.getMono()
-							.contextWrite(ctx -> ctx.put(INPUT_METADATA, inputMetadata));
-					 
-					 return ServerResponse.status(201)
-							 .body(mono, CONTENT_TYPE_REFERENCE);
-				});
-	}
-	
-	private <T> RouterFunction<ServerResponse> update() {
-		RequestPredicate predicate = RequestPredicates.PUT("/"+collectionName)
-				.and(RequestPredicates.accept(MediaType.APPLICATION_JSON));
+					predicate = predicate.and(RequestPredicates.queryParam(param.getName(), s -> true));
+				}
+			}
+		}
 		
 		return RouterFunctions.route(predicate, req -> {
-					InputMetadata inputMetadata = inputMetadata(req);
-					
-					ReactiveSingler<Long> singler = req.bodyToMono(UPDATE_TYPE)
-							.as(SpringReactiveSingler::new)
-							.as(operationExecutor::update);
-					
-					Mono<Long> mono = ((SpringReactiveSingler<Long>) singler)
-							.getMono()
-							.contextWrite(ctx -> ctx.put(INPUT_METADATA, inputMetadata));
-					 
-					return mono.then(ServerResponse.noContent().build());
-				});
-	}
-	
-	private RouterFunction<ServerResponse> updateById() {
-		RequestPredicate predicate = RequestPredicates.PUT("/"+collectionName+"/{id}")
-				.and(RequestPredicates.accept(MediaType.APPLICATION_JSON));
-		
-		return RouterFunctions.route(predicate, req -> {
-					InputMetadata inputMetadata = inputMetadata(req);
-					
-					String id = req.pathVariable("id");
-					
-					ReactiveSingler<Content> singler = req.bodyToMono(UPDATE_TYPE)
-							.as(SpringReactiveSingler::new)
-							.as(a -> operationExecutor.updateById(id, a));
-					
-					Mono<Content> mono = ((SpringReactiveSingler<Content>) singler)
-							.getMono()
-							.contextWrite(ctx -> ctx.put(INPUT_METADATA, inputMetadata));
-					 
-					 return ServerResponse.ok()
-							 .body(mono, CONTENT_TYPE_REFERENCE);
-				});
-	}
-	
-	private RouterFunction<ServerResponse> delete() {
-		RequestPredicate predicate = RequestPredicates.DELETE("/"+collectionName);
-		
-		return RouterFunctions.route(predicate, req -> {
-					InputMetadata inputMetadata = inputMetadata(req);
-					
-					ReactiveSingler<Long> singler = SpringReactiveSingler.empty()
-							.as(operationExecutor::delete);
-					
-					Mono<Long> mono = ((SpringReactiveSingler<Long>) singler)
-							.getMono()
-							.contextWrite(ctx -> ctx.put(INPUT_METADATA, inputMetadata));
-					
-					return mono.then(ServerResponse.noContent().build());
-				});
-	}
-	
-	private RouterFunction<ServerResponse> deleteById() {
-		RequestPredicate predicate = RequestPredicates.DELETE("/"+collectionName+"/{id}");
-		
-		return RouterFunctions.route(predicate, req -> {
-					InputMetadata inputMetadata = inputMetadata(req);
-					String id = req.pathVariable("id");
-					
-					ReactiveSingler<Long> singler = SpringReactiveSingler.just(id)
-							.as(operationExecutor::deleteById);
-					
-					Mono<Long> mono = ((SpringReactiveSingler<Long>) singler)
-							.getMono()
-							.contextWrite(ctx -> ctx.put(INPUT_METADATA, inputMetadata));
-					
-					return mono.then(ServerResponse.noContent().build());
-				});
-	}
-	
-	private RouterFunction<ServerResponse> find() {
-		RequestPredicate predicate = RequestPredicates.GET("/"+collectionName);
-		
-		return RouterFunctions.route(predicate, req -> {
-					InputMetadata inputMetadata = inputMetadata(req);
-					
-					ReactiveStream<Content> stream = SpringReactiveSingler.empty()
-							.toStream(operationExecutor::find);
-					
-					Flux<Content> flux = ((SpringReactiveStream<Content>) stream)
-							.getFlux()
-							.contextWrite(ctx -> ctx.put(INPUT_METADATA, inputMetadata));
-					
-					return ServerResponse.ok()
-							.body(flux, CONTENT_TYPE_REFERENCE);
-				});
-	}
-	
-	private RouterFunction<ServerResponse> findById() {
-		RequestPredicate predicate = RequestPredicates.GET("/"+collectionName+"/{id}");
-		
-		return RouterFunctions.route(predicate, req -> {
-					InputMetadata inputMetadata = inputMetadata(req);
-					String id = req.pathVariable("id");
-					
-					ReactiveSingler<Content> singler = SpringReactiveSingler.just(id)
-							.as(operationExecutor::findById);
-					
-					Mono<Content> mono = ((SpringReactiveSingler<Content>) singler)
-							.getMono()
-							.contextWrite(ctx -> ctx.put(INPUT_METADATA, inputMetadata));
-					
-					return mono.flatMap(c ->
-						ServerResponse.ok()
-						.bodyValue(c, CONTENT_TYPE_REFERENCE)
-					)
-					.switchIfEmpty(ServerResponse.notFound().build());
-				});
+			InputMetadata inputMetadata = inputMetadata(req);
+			
+			ReactiveSingler<? extends ContentDefinition> singler = new SpringReactiveSingler<>();
+			
+			if(body != null && body.getType() == BodyType.NORMAL) {
+				singler = req.bodyToMono(MAP_TYPE)
+						.map(Content::new)
+						.as(SpringReactiveSingler::new);
+			}else if(body != null) {
+				singler = req.bodyToMono(UPDATE_TYPE)
+						.as(SpringReactiveSingler::new);
+			}
+			
+			ReactivePublisher<? extends ContentDefinition> result = executor.exec(singler);
+			
+			if(result instanceof SpringReactiveSingler<?>) {
+				Mono<ContentDefinition> mono = ((SpringReactiveSingler<ContentDefinition>) result)
+						.getMono()
+						.contextWrite(ctx -> ctx.put(INPUT_METADATA, inputMetadata));
+				
+				return ServerResponse.ok().body(mono, CONTENT_TYPE_REFERENCE);
+			}else if(result instanceof SpringReactiveStream<?>) {
+				Flux<? extends ContentDefinition> flux = ((SpringReactiveStream<? extends ContentDefinition>) result)
+						.getFlux()
+						.contextWrite(ctx -> ctx.put(INPUT_METADATA, inputMetadata));
+				
+				
+				
+				return ServerResponse.ok()
+						.body(flux, CONTENT_TYPE_REFERENCE);
+			}else {
+				throw new IllegalStateException();
+			}
+		});
 	}
 	
 	private InputMetadata inputMetadata(ServerRequest req) {
+		String path = req.path();
+		
+		if(path.startsWith("/")) {
+			path = path.substring(1);
+		}else if(path.endsWith("/")) {
+			path = path.substring(0, path.length()-1);
+		}
+		
+		List<String> parts = List.of(path.split("/"));
+		String method = req.method().name();
 		Map<String, String> headers = req.headers().asHttpHeaders().toSingleValueMap();
 		Map<String, String> params = req.queryParams().toSingleValueMap();
 		
-		return new InputMetadata(params, headers);
+		return new InputMetadata(parts, method, params, headers);
 	}
 	
 }

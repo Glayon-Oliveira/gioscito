@@ -25,9 +25,9 @@ public final class SchemaTestTool {
 	}
 	
 	public static FullSchema loadSchema(String resource) throws IOException {
-		InputStream input = SchemaTestTool.class.getResourceAsStream(resource);
-
-		return generator(yaml()).generate(input);
+		try(InputStream input = SchemaTestTool.class.getResourceAsStream(resource)) {
+			return generator(yaml()).generate(input);
+		}
 	}
 	
 	public static FullSchema loadSchemaFromFile(String resource) throws IOException {

@@ -1,8 +1,5 @@
 package com.lmlasmo.gioscito;
 
-import static com.lmlasmo.gioscito.tool.FlowExecutionTestTool.create;
-import static com.lmlasmo.gioscito.tool.FlowExecutionTestTool.get;
-import static com.lmlasmo.gioscito.tool.FlowExecutionTestTool.update;
 import static org.assertj.core.api.Assertions.assertThatCollection;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -14,13 +11,14 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.RepetitionInfo;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.TestInstance.Lifecycle;
 
-import com.lmlasmo.gioscito.core.flow.CollectionOperationExecutorMap;
 import com.lmlasmo.gioscito.core.flow.content.Content;
 import com.lmlasmo.gioscito.core.flow.content.update.AppendSetterElement;
 import com.lmlasmo.gioscito.core.flow.content.update.ArraySetterElement;
@@ -31,31 +29,51 @@ import com.lmlasmo.gioscito.core.flow.content.update.UnsetterUpdateContent;
 import com.lmlasmo.gioscito.core.flow.content.update.UpdateContent;
 import com.lmlasmo.gioscito.core.flow.content.update.ValueSetterElement;
 import com.lmlasmo.gioscito.core.flow.content.update.ValueUnsetterElement;
+import com.lmlasmo.gioscito.core.flow.data.CRUDService;
+import com.lmlasmo.gioscito.core.schema.CollectionSchema;
 import com.lmlasmo.gioscito.core.schema.FullSchema;
-import com.lmlasmo.gioscito.tool.FlowTestTool;
+import com.lmlasmo.gioscito.flow.SimpleReactiveSingler.SimpleReactiveBuilder;
+import com.lmlasmo.gioscito.tool.ContextTestTool;
 import com.lmlasmo.gioscito.tool.SchemaTestTool;
 
 @TestInstance(Lifecycle.PER_CLASS)
 public class SnapshotPropertyTest {
+	
+	FullSchema schema;
+	
+	@BeforeAll
+	void setup() throws Throwable {
+		schema = SchemaTestTool.loadSchema("/schema/property/test-snapshot.yaml");
+	}
+	
+	@AfterEach
+	void down() {
+		ContextTestTool.clearRepository();
+	}
 
 	@Test
 	@SuppressWarnings("unchecked")
-	void shouldPopulateSnapshotFieldsInCreate() throws Throwable {
-		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-snapshot.yaml");
-	    CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
-	    
-		Content user = create(
-				"users",
-				Map.of(
+	void shouldPopulateSnapshotFieldsInCreate() {
+		SimpleReactiveBuilder builder = new SimpleReactiveBuilder();
+		CollectionSchema userCollection = findCollection("users");
+		CollectionSchema postCollection = findCollection("posts");
+		
+		CRUDService userService = CRUDService.newInstance(ContextTestTool.CONTEXT, userCollection);
+		CRUDService postService = CRUDService.newInstance(ContextTestTool.CONTEXT, postCollection);
+		
+		Content user = new Content(Map.of(
 					"username", "john",
 					"profile", Map.of(
 						"bio", "developer",
 						"age", 30
 						)
-					),
-				executor);
+					));
 		
-		Content post = create("posts", Map.of("author", user.getValue("id")), executor);
+		user = userService.save(user, builder)
+				.get().get();
+		
+		Content post = postService.save(new Content(Map.of("author", user.getValue("id"))), builder) 
+				.get().get();			
 
 		assertEquals("john", post.getValue("username"));
 
@@ -67,9 +85,13 @@ public class SnapshotPropertyTest {
 
 	@RepeatedTest(2)
 	@SuppressWarnings("unchecked")
-	void shouldPopulateNullWhenSnapshotPathCannotBeResolved(RepetitionInfo info) throws Throwable {
-		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-snapshot.yaml");
-	    CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
+	void shouldPopulateNullWhenSnapshotPathCannotBeResolved(RepetitionInfo info) {
+		SimpleReactiveBuilder builder = new SimpleReactiveBuilder();
+		CollectionSchema userCollection = findCollection("users");
+		CollectionSchema postCollection = findCollection("posts");
+		
+		CRUDService userService = CRUDService.newInstance(ContextTestTool.CONTEXT, userCollection);
+		CRUDService postService = CRUDService.newInstance(ContextTestTool.CONTEXT, postCollection);
 	    
 	    Map<String, Object> profile = new HashMap<>();
 		profile.put("bio", null);
@@ -81,9 +103,12 @@ public class SnapshotPropertyTest {
 				throw new IllegalArgumentException("Unexpected value: " + info.getCurrentRepetition());
 			};
 	    
-		Content user = create("users", body, executor);
-		Content post = create("posts", Map.of("author", user.getValue("id")), executor);
-
+		Content user = userService.save(new Content(body), builder)
+				.get().get();
+		
+		Content post = postService.save(new Content(Map.of("author", user.getValue("id"))), builder)
+				.get().get();
+		
 		Map<String, Object> author = (Map<String, Object>) post.getValue("author_profile");
 
 		assertTrue(author.containsKey("bio"));
@@ -94,12 +119,19 @@ public class SnapshotPropertyTest {
 	}
 
 	@Test
-	void shouldNotRecalculateSnapshotAfterSourceUpdate() throws Throwable {
-		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-snapshot.yaml");
-	    CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
+	void shouldNotRecalculateSnapshotAfterSourceUpdate() {
+		SimpleReactiveBuilder builder = new SimpleReactiveBuilder();
+		CollectionSchema userCollection = findCollection("users");
+		CollectionSchema postCollection = findCollection("posts");
+		
+		CRUDService userService = CRUDService.newInstance(ContextTestTool.CONTEXT, userCollection);
+		CRUDService postService = CRUDService.newInstance(ContextTestTool.CONTEXT, postCollection);
 	    
-		Content user = create("users", Map.of("username", "john"), executor);
-		Content post = create("posts", Map.of("author", user.getValue("id")), executor);
+		Content user = userService.save(new Content(Map.of("username", "john")), builder)
+				.get().get();
+				
+		Content post = postService.save(new Content(Map.of("author", user.getValue("id"))), builder)
+				.get().get();
 		
 		SetterUpdateContent setterUpdate = new SetterUpdateContent(
 				Map.of(
@@ -107,52 +139,55 @@ public class SnapshotPropertyTest {
 					new ValueSetterElement<>("mary")
 					)
 				);
-
-		update("users", user.getValue("id").toString(), new UpdateContent(setterUpdate), executor);
-
-		Content found = get("posts", post.getValue("id").toString(), executor);
-
+		
+		userService.updateById(user.getValue("id").toString(), new UpdateContent(setterUpdate), builder)
+			.get();
+		
+		Content found = postService.findById(post.getValue("id").toString(), builder)
+				.get().get();
+		
 		assertEquals("john", found.getValue("username"));
 	}
-	//
+	
 	@Test
 	@SuppressWarnings("unchecked")
-	void shouldPopulateSnapshotArrayFieldsOnCreate() throws Throwable {
-		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-snapshot.yaml");
-	    CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
-	    
-	    Content user1 = create(
-				"users",
-				Map.of(
-					"username", "john",
-					"profile", Map.of(
-						"bio", "developer",
-						"age", 30 
-						)
-					),
-				executor);
+	void shouldPopulateSnapshotArrayFieldsOnCreate() {
+		SimpleReactiveBuilder builder = new SimpleReactiveBuilder();
+		CollectionSchema userCollection = findCollection("users");
+		CollectionSchema postCollection = findCollection("posts");
 		
-		Content user2 = create(
-				"users",
-				Map.of(
+		CRUDService userService = CRUDService.newInstance(ContextTestTool.CONTEXT, userCollection);
+		CRUDService postService = CRUDService.newInstance(ContextTestTool.CONTEXT, postCollection);
+	    
+	    Content user1 = new Content(Map.of(
+				"username", "john",
+				"profile", Map.of(
+					"bio", "developer",
+					"age", 30 
+					)
+				));
+	    
+	    user1 = userService.save(user1, builder).get().get();
+	    
+		Content user2 = new Content(Map.of(
 					"username", "carter",
 					"profile", Map.of(
 						"bio", "mail carrier",
 						"age", 24 
 						)
-					),
-				executor
-				);
+					)); 
+				
+		user2 = userService.save(user2, builder)
+				.get().get();
 		
-		Content post = create(
-				"posts",
-				Map.of(
+		Content post = new Content(Map.of(
 					"colaboration", List.of(
 							user1.getValue("id"),
 							user2.getValue("id")
 							)
-					),
-				executor);
+					));
+		
+		post = postService.save(post, builder).get().get();
 		
 		Collection<Object> colaborators = (Collection<Object>) post.getValue("colaborators");
 		
@@ -178,16 +213,19 @@ public class SnapshotPropertyTest {
 	
 	@Test
 	@SuppressWarnings("unchecked")
-	void shouldPopulateNullItemsWhenIdIsNull() throws Throwable {
-		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-snapshot.yaml");
-	    CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
+	void shouldPopulateNullItemsWhenIdIsNull() {
+		SimpleReactiveBuilder builder = new SimpleReactiveBuilder();
+		CollectionSchema collection = findCollection("posts");
+		
+		CRUDService service = CRUDService.newInstance(ContextTestTool.CONTEXT, collection);
 	    
 	    List<String> ids = new ArrayList<>();
 	    ids.add(null);
 	    ids.add(null);
 	    
-		Content post = create("posts", Map.of("colaboration", ids), executor);
-		
+		Content post = service.save(new Content(Map.of("colaboration", ids)), builder)
+				.get().get();
+				
 		Collection<Object> colaborators = (Collection<Object>) post.getValue("colaborators");
 		
 		assertThatCollection(colaborators)
@@ -197,9 +235,13 @@ public class SnapshotPropertyTest {
 	
 	@RepeatedTest(2)
 	@SuppressWarnings("unchecked")
-	void shouldPopulateNullOnItemWhenSnapshotPathCannotBeResolved(RepetitionInfo info) throws Throwable {
-		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-snapshot.yaml");
-	    CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
+	void shouldPopulateNullOnItemWhenSnapshotPathCannotBeResolved(RepetitionInfo info) {
+		SimpleReactiveBuilder builder = new SimpleReactiveBuilder();
+		CollectionSchema userCollection = findCollection("users");
+		CollectionSchema postCollection = findCollection("posts");
+		
+		CRUDService userService = CRUDService.newInstance(ContextTestTool.CONTEXT, userCollection);
+		CRUDService postService = CRUDService.newInstance(ContextTestTool.CONTEXT, postCollection);
 	    
 	    Map<String, Object> body = null;
 	    
@@ -222,8 +264,11 @@ public class SnapshotPropertyTest {
 				throw new IllegalArgumentException("Unexpected value: " + info.getCurrentRepetition());
 		}
 	    
-		Content user = create("users", body, executor);
-		Content post = create("posts", Map.of("colaboration", List.of(user.getValue("id"))), executor);
+		Content user = userService.save(new Content(body), builder)
+				.get().get();
+		
+		Content post = postService.save(new Content(Map.of("colaboration", List.of(user.getValue("id")))), builder)
+				.get().get();
 
 		Collection<Object> colaborators = (Collection<Object>) post.getValue("colaborators");
 
@@ -239,34 +284,36 @@ public class SnapshotPropertyTest {
 	
 	@SuppressWarnings("unchecked")
 	@Test
-	void shouldUpdateSnapshotWhenIdChanges() throws Throwable {
-		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-snapshot.yaml");
-	    CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
+	void shouldUpdateSnapshotWhenIdChanges() {
+		SimpleReactiveBuilder builder = new SimpleReactiveBuilder();
+		CollectionSchema userCollection = findCollection("users");
+		CollectionSchema postCollection = findCollection("posts");
+		
+		CRUDService userService = CRUDService.newInstance(ContextTestTool.CONTEXT, userCollection);
+		CRUDService postService = CRUDService.newInstance(ContextTestTool.CONTEXT, postCollection);
 	    
-		Content user1 = create(
-				"users",
-				Map.of(
+		Content user1 = new Content(Map.of(
 					"username", "john",
 					"profile", Map.of(
 						"bio", "developer",
 						"age", 30 
 						)
-					),
-				executor);
+					));
 		
-		Content user2 = create(
-				"users",
-				Map.of(
+		user1 = userService.save(user1, builder).get().get();
+		
+		Content user2 = new Content(Map.of(
 					"username", "carter",
 					"profile", Map.of(
 						"bio", "mail carrier",
 						"age", 24 
 						)
-					),
-				executor
-				);
+					));
 		
-		Content post = create("posts", Map.of("author", user1.getValue("id")), executor);
+		user2 = userService.save(user2, builder).get().get();
+		
+		Content post = postService.save(new Content(Map.of("author", user1.getValue("id"))), builder)
+				.get().get();				
 		
 		SetterUpdateContent setterUpdate = new SetterUpdateContent(
 				Map.of(
@@ -274,10 +321,11 @@ public class SnapshotPropertyTest {
 					new ValueSetterElement<>(user2.getValue("id"))
 					)
 				);
-
-		update("posts", post.getValue("id").toString(), new UpdateContent(setterUpdate), executor);
-
-		Content found = get("posts", post.getValue("id").toString(), executor);
+		
+		postService.updateById(post.getValue("id").toString(), new UpdateContent(setterUpdate), builder).get();
+ 
+		Content found = postService.findById(post.getValue("id").toString(), builder)
+				.get().get();			
 		
 		Map<String, Object> author = (Map<String, Object>) found.getValue("author_profile");
 
@@ -287,12 +335,19 @@ public class SnapshotPropertyTest {
 	}
 	
 	@Test
-	void shouldUpdateSnapshotsWithNullWhenIdIsNull() throws Throwable {
-		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-snapshot.yaml");
-	    CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
+	void shouldUpdateSnapshotsWithNullWhenIdIsNull() {
+		SimpleReactiveBuilder builder = new SimpleReactiveBuilder();
+		CollectionSchema userCollection = findCollection("users");
+		CollectionSchema postCollection = findCollection("posts");
+		
+		CRUDService userService = CRUDService.newInstance(ContextTestTool.CONTEXT, userCollection);
+		CRUDService postService = CRUDService.newInstance(ContextTestTool.CONTEXT, postCollection);
 	    
-		Content user = create("users", Map.of("username", "john"), executor);
-		Content post = create("posts", Map.of("author", user.getValue("id")), executor);
+		Content user = userService.save(new Content(Map.of("username", "john")), builder)
+				.get().get();
+		
+		Content post = postService.save(new Content(Map.of("author", user.getValue("id"))), builder)
+				.get().get();
 		
 		SetterUpdateContent setterUpdate = new SetterUpdateContent(
 				Map.of(
@@ -301,36 +356,46 @@ public class SnapshotPropertyTest {
 					)
 				);
 
-		update("posts", post.getValue("id").toString(), new UpdateContent(setterUpdate), executor);
+		postService.updateById(post.getValue("id").toString(), new UpdateContent(setterUpdate), builder).get();
 
-		Content found = get("posts", post.getValue("id").toString(), executor);
+		Content found = postService.findById(post.getValue("id").toString(), builder)
+				.get().get();
 
 		assertTrue(found.getKeys().contains("username"));
 		assertTrue(found.getKeys().contains("author_profile"));
 		assertNull(found.getValue("username"));
 		assertNull(found.getValue("author_profile"));
 	}
-	//
+	
 	@Test
 	@SuppressWarnings("unchecked")
-	void shouldUpdateSnapshotFieldsWhenReplacingIds() throws Throwable {
-		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-snapshot.yaml");
-	    CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
-	    
-	    Content user1 = create("users", userBody("john", "developer", 30), executor);
-		Content user2 = create("users", userBody("carter", "mail carrier", 24), executor);
-		Content user3 = create("users", userBody("kan", "teacher", 89), executor);
+	void shouldUpdateSnapshotFieldsWhenReplacingIds() {
+		SimpleReactiveBuilder builder = new SimpleReactiveBuilder();
+		CollectionSchema userCollection = findCollection("users");
+		CollectionSchema postCollection = findCollection("posts");
 		
-		Content post = create(
-				"posts",
-				Map.of(
+		CRUDService userService = CRUDService.newInstance(ContextTestTool.CONTEXT, userCollection);
+		CRUDService postService = CRUDService.newInstance(ContextTestTool.CONTEXT, postCollection);
+	    
+	    Content user1 = userService.save(new Content(userBody("john", "developer", 30)), builder)
+	    		.get().get();
+	    		
+		Content user2 = userService.save(new Content(userBody("carter", "mail carrier", 24)), builder)
+				.get().get();
+		
+		Content user3 = userService.save(new Content(userBody("kan", "teacher", 89)), builder)
+				.get().get();
+		
+		Content post = new Content(Map.of(
 					"colaboration", List.of(
 							user1.getValue("id"),
 							user2.getValue("id")
 							)
-					),
-				executor);
+					));
 		
+		post = postService.save(post, builder)
+				.get().get();
+				
 		SetterUpdateContent setterUpdate = new SetterUpdateContent(
 				Map.of(
 					"colaboration",
@@ -342,9 +407,10 @@ public class SnapshotPropertyTest {
 					)
 				);
 
-		update("posts", post.getValue("id").toString(), new UpdateContent(setterUpdate), executor);
+		postService.updateById(post.getValue("id").toString(), new UpdateContent(setterUpdate), builder).get();
 		
-		Content found = get("posts", post.getValue("id").toString(), executor);
+		Content found = postService.findById(post.getValue("id").toString(), builder)
+				.get().get();
 		
 		Collection<Object> colaborators = (Collection<Object>) found.getValue("colaborators");
 		
@@ -378,34 +444,43 @@ public class SnapshotPropertyTest {
 	
 	@Test
 	@SuppressWarnings("unchecked")
-	void shouldUpdateSnapshotFieldsWhenSetIdInIndex() throws Throwable {
-		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-snapshot.yaml");
-	    CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
-	    
-	    Content user1 = create("users", userBody("john", "developer", 30), executor);
-		Content user2 = create("users", userBody("carter", "mail carrier", 24), executor);
-		Content user3 = create("users", userBody("kan", "teacher", 89), executor);
+	void shouldUpdateSnapshotFieldsWhenSetIdInIndex() {
+		SimpleReactiveBuilder builder = new SimpleReactiveBuilder();
+		CollectionSchema userCollection = findCollection("users");
+		CollectionSchema postCollection = findCollection("posts");
 		
-		Content post = create(
-				"posts",
-				Map.of(
+		CRUDService userService = CRUDService.newInstance(ContextTestTool.CONTEXT, userCollection);
+		CRUDService postService = CRUDService.newInstance(ContextTestTool.CONTEXT, postCollection);
+	    
+		Content user1 = userService.save(new Content(userBody("john", "developer", 30)), builder)
+	    		.get().get();
+	    		
+		Content user2 = userService.save(new Content(userBody("carter", "mail carrier", 24)), builder)
+				.get().get();
+		
+		Content user3 = userService.save(new Content(userBody("kan", "teacher", 89)), builder)
+				.get().get();
+		
+		Content post = new Content(Map.of(
 					"colaboration", List.of(
 							user1.getValue("id"),
 							user2.getValue("id")
 							)
-					),
-				executor);
+					));
 		
+		post = postService.save(post, builder).get().get();
+				
 		SetterUpdateContent setterUpdate = new SetterUpdateContent(
 				Map.of(
 					"colaboration",
 					new IndexSetterElement(1, new ValueSetterElement<>(user3.getValue("id")))
 					)
 				);
-
-		update("posts", post.getValue("id").toString(), new UpdateContent(setterUpdate), executor);
 		
-		Content found = get("posts", post.getValue("id").toString(), executor);
+		postService.updateById(post.getValue("id").toString(), new UpdateContent(setterUpdate), builder).get();
+
+		Content found = postService.findById(post.getValue("id").toString(), builder)
+				.get().get();
 		
 		Collection<Object> colaborators = (Collection<Object>) found.getValue("colaborators");
 		
@@ -424,23 +499,31 @@ public class SnapshotPropertyTest {
 	
 	@Test
 	@SuppressWarnings("unchecked")
-	void shouldUpdateSnapshotFieldsWhenAppendId() throws Throwable {
-		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-snapshot.yaml");
-	    CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
-	    
-	    Content user1 = create("users", userBody("john", "developer", 30), executor);
-		Content user2 = create("users", userBody("carter", "mail carrier", 24), executor);
-		Content user3 = create("users", userBody("kan", "teacher", 89), executor);
+	void shouldUpdateSnapshotFieldsWhenAppendId() {
+		SimpleReactiveBuilder builder = new SimpleReactiveBuilder();
+		CollectionSchema userCollection = findCollection("users");
+		CollectionSchema postCollection = findCollection("posts");
 		
-		Content post = create(
-				"posts",
-				Map.of(
+		CRUDService userService = CRUDService.newInstance(ContextTestTool.CONTEXT, userCollection);
+		CRUDService postService = CRUDService.newInstance(ContextTestTool.CONTEXT, postCollection);
+	    
+		Content user1 = userService.save(new Content(userBody("john", "developer", 30)), builder)
+	    		.get().get();
+	    		
+		Content user2 = userService.save(new Content(userBody("carter", "mail carrier", 24)), builder)
+				.get().get();
+		
+		Content user3 = userService.save(new Content(userBody("kan", "teacher", 89)), builder)
+				.get().get();
+		
+		Content post = new Content(Map.of(
 					"colaboration", List.of(
 							user1.getValue("id"),
 							user2.getValue("id")
 							)
-					),
-				executor);
+					));
+		
+		post = postService.save(post, builder).get().get();
 		
 		SetterUpdateContent setterUpdate = new SetterUpdateContent(
 				Map.of(
@@ -449,9 +532,10 @@ public class SnapshotPropertyTest {
 					)
 				);
 
-		update("posts", post.getValue("id").toString(), new UpdateContent(setterUpdate), executor);
-		
-		Content found = get("posts", post.getValue("id").toString(), executor);
+		postService.updateById(post.getValue("id").toString(), new UpdateContent(setterUpdate), builder).get();
+
+		Content found = postService.findById(post.getValue("id").toString(), builder)
+				.get().get();
 		
 		Collection<Object> colaborators = (Collection<Object>) found.getValue("colaborators");
 		
@@ -469,12 +553,19 @@ public class SnapshotPropertyTest {
 	}
 	
 	@Test
-	void shouldRemoveSnapshotsWhenUnsetId() throws Throwable {
-		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-snapshot.yaml");
-	    CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
+	void shouldRemoveSnapshotsWhenUnsetId() {
+		SimpleReactiveBuilder builder = new SimpleReactiveBuilder();
+		CollectionSchema userCollection = findCollection("users");
+		CollectionSchema postCollection = findCollection("posts");
+		
+		CRUDService userService = CRUDService.newInstance(ContextTestTool.CONTEXT, userCollection);
+		CRUDService postService = CRUDService.newInstance(ContextTestTool.CONTEXT, postCollection);
 	    
-		Content user = create("users", Map.of("username", "john"), executor);
-		Content post = create("posts", Map.of("author", user.getValue("id")), executor);
+		Content user = userService.save(new Content(Map.of("username", "john")), builder)
+				.get().get();
+				
+		Content post = postService.save(new Content(Map.of("author", user.getValue("id"))), builder)
+				.get().get();
 		
 		UnsetterUpdateContent unsetterUpdate = new UnsetterUpdateContent(
 				Map.of(
@@ -483,25 +574,32 @@ public class SnapshotPropertyTest {
 					)
 				);
 
-		update("posts", post.getValue("id").toString(), new UpdateContent(unsetterUpdate), executor);
+		postService.updateById(post.getValue("id").toString(), new UpdateContent(unsetterUpdate), builder).get();
 
-		Content found = get("posts", post.getValue("id").toString(), executor);
+		Content found = postService.findById(post.getValue("id").toString(), builder)
+				.get().get();
 
 		assertThatCollection(found.getKeys())
 		.doesNotContain("username")
 		.doesNotContain("author_profile");
 	}
-	//
 	
 	@SuppressWarnings("unchecked")
 	@Test
-	void shouldRemoveSnapshotItemWhenUnsetIdInIndex() throws Throwable {
-		FullSchema schema = SchemaTestTool.loadSchema("/schema/property/test-snapshot.yaml");
-	    CollectionOperationExecutorMap executor = FlowTestTool.executorMap(schema);
-	    
-		Content user = create("users", Map.of("username", "john"), executor);
-		Content post = create("posts", Map.of("colaboration", List.of(user.getValue("id"))), executor);
+	void shouldRemoveSnapshotItemWhenUnsetIdInIndex() {
+		SimpleReactiveBuilder builder = new SimpleReactiveBuilder();
+		CollectionSchema userCollection = findCollection("users");
+		CollectionSchema postCollection = findCollection("posts");
 		
+		CRUDService userService = CRUDService.newInstance(ContextTestTool.CONTEXT, userCollection);
+		CRUDService postService = CRUDService.newInstance(ContextTestTool.CONTEXT, postCollection);
+	    
+		Content user = userService.save(new Content(Map.of("username", "john")), builder)
+				.get().get();
+				
+		Content post = postService.save(new Content(Map.of("colaboration", List.of(user.getValue("id")))), builder)
+				.get().get();
+	    
 		UnsetterUpdateContent unsetterUpdate = new UnsetterUpdateContent(
 				Map.of(
 					"colaboration",
@@ -509,9 +607,10 @@ public class SnapshotPropertyTest {
 					)
 				);
 
-		update("posts", post.getValue("id").toString(), new UpdateContent(unsetterUpdate), executor);
+		postService.updateById(post.getValue("id").toString(), new UpdateContent(unsetterUpdate), builder).get();
 
-		Content found = get("posts", post.getValue("id").toString(), executor);
+		Content found = postService.findById(post.getValue("id").toString(), builder)
+				.get().get();
 		
 		Collection<Object> colaborators = (Collection<Object>) found.getValue("colaborators");
 		
@@ -530,6 +629,14 @@ public class SnapshotPropertyTest {
 		body.put("profile", profile);
 		
 		return body;
+	}
+	
+	CollectionSchema findCollection(String name) {
+		return schema.getCollections()
+				.stream()
+				.filter(c -> c.getName().equals(name))
+				.findFirst()
+				.orElse(null);
 	}
 	
 }

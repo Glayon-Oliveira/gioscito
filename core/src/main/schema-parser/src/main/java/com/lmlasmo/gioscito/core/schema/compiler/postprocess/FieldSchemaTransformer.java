@@ -35,7 +35,7 @@ public interface FieldSchemaTransformer extends ComponentTransformer {
 				)
 				.collect(Collectors.toUnmodifiableSet());
 		
-		return new FullSchema(collections, structs, schema.getResources());
+		return new FullSchema(collections, structs, schema.getResources(), schema.getPipes());
 	}
 	
 }

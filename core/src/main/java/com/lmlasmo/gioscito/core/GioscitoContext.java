@@ -9,19 +9,21 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import com.lmlasmo.gioscito.core.flow.FlowBuilderContext;
+import com.lmlasmo.gioscito.core.flow.InterceptorFactoryRegistry;
+import com.lmlasmo.gioscito.core.flow.PipeStepExecutorFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.WithContentBuilderContext;
 import com.lmlasmo.gioscito.core.flow.WithFlowBuilderContext;
 import com.lmlasmo.gioscito.core.flow.content.compiler.factory.AttributeContentFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.content.compiler.factory.FieldContentParserFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.content.compiler.factory.FieldContentTransformerFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.content.compiler.factory.FieldContentValidatorFactoryRegistry;
-import com.lmlasmo.gioscito.core.flow.crud.hook.HookFactoryRegistry;
-import com.lmlasmo.gioscito.core.flow.crud.interceptor.InterceptorFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.data.CRUDRepository;
+import com.lmlasmo.gioscito.core.flow.data.HookFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.data.validation.DataValidatorFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.filter.FilterFactoryRegistry;
 import com.lmlasmo.gioscito.core.schema.CollectionReservedFieldNames;
 import com.lmlasmo.gioscito.core.schema.compiler.SchemaParserContext;
+import com.lmlasmo.gioscito.core.schema.compiler.StepTemplateRegistry;
 import com.lmlasmo.gioscito.core.schema.compiler.WithSchemaParserContext;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.DefaultPropertyOptionParserRegistry;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldParserRegistry;
@@ -47,6 +49,7 @@ public class GioscitoContext implements BaseContext, SchemaParserContext, FlowBu
 	@NonNull private ResourceComponentParserRegistry resourceParserRegistry = ResourceComponentParserRegistry.open();
 	@NonNull private ComponentValidatorRegistry componentValidatorRegistry = ComponentValidatorRegistry.open();
 	@NonNull private ComponentTransformerRegistry componentTransformerRegistry = ComponentTransformerRegistry.open();
+	@NonNull private StepTemplateRegistry stepTemplateRegistry = StepTemplateRegistry.open();
 	
 	@NonNull private DefaultPropertyOptionParserRegistry defaultPropertyOptionParserRegistry = DefaultPropertyOptionParserRegistry.open();
 	@NonNull private DefaultPropertyOptionValidatorRegistry defaultPropertyOptionValidatorRegistry = DefaultPropertyOptionValidatorRegistry.open();
@@ -60,6 +63,8 @@ public class GioscitoContext implements BaseContext, SchemaParserContext, FlowBu
 	@NonNull private InterceptorFactoryRegistry interceptorFactoryRegistry = InterceptorFactoryRegistry.open();
 	@NonNull private DataValidatorFactoryRegistry dataValidatorFactoryRegistry = DataValidatorFactoryRegistry.open();
 	@NonNull private HookFactoryRegistry hookFactoryRegistry = HookFactoryRegistry.open();
+	
+	@NonNull private PipeStepExecutorFactoryRegistry pipeStepExecutorFactoryRegistry = PipeStepExecutorFactoryRegistry.open();
 	
 	@NonNull private CollectionReservedFieldNames collectionReservedFieldNames = new CollectionReservedFieldNames();
 	
@@ -95,6 +100,7 @@ public class GioscitoContext implements BaseContext, SchemaParserContext, FlowBu
 	    requiredEntities.addAll(List.of(
     		this.fieldParserRegistry,
             this.resourceParserRegistry,
+            this.stepTemplateRegistry,
             this.componentValidatorRegistry,
             this.componentTransformerRegistry,
             this.defaultPropertyOptionParserRegistry,
@@ -107,6 +113,7 @@ public class GioscitoContext implements BaseContext, SchemaParserContext, FlowBu
             this.hookFactoryRegistry,
             this.interceptorFactoryRegistry,
             this.dataValidatorFactoryRegistry,
+            this.pipeStepExecutorFactoryRegistry,
             this.repository
 	    ));
 	    
@@ -126,6 +133,7 @@ public class GioscitoContext implements BaseContext, SchemaParserContext, FlowBu
 		    this.resourceParserRegistry,
 		    this.componentValidatorRegistry,
 		    this.componentTransformerRegistry,
+		    this.stepTemplateRegistry,
 		    this.defaultPropertyOptionParserRegistry,
 	        this.defaultPropertyOptionValidatorRegistry,
 		    this.fieldContentParserFactoryRegistry,
@@ -135,7 +143,8 @@ public class GioscitoContext implements BaseContext, SchemaParserContext, FlowBu
 		    this.filterFactoryRegistry,
 		    this.hookFactoryRegistry,
 		    this.interceptorFactoryRegistry,
-		    this.dataValidatorFactoryRegistry
+		    this.dataValidatorFactoryRegistry,
+		    this.pipeStepExecutorFactoryRegistry
     	);
 	    
 	    return this;
@@ -177,18 +186,19 @@ public class GioscitoContext implements BaseContext, SchemaParserContext, FlowBu
 	}
 	
 	private void configureContexts() {
-		this.setBaseContext();
+		this.setContext();
 		this.setSchemaContext();
 		this.setContentContext();
 		this.setFlowContext();
 	}
 	
-	private void setBaseContext() {
+	private void setContext() {
 		Stream.of(
 			this.fieldParserRegistry.getTypes(),
 	        this.fieldParserRegistry.getProperties(),
 	        this.fieldParserRegistry.getConstraints(),
 	        this.resourceParserRegistry.getResources(),
+	        this.stepTemplateRegistry.getTemplates(),
 	        this.componentValidatorRegistry.getValidators(),
 	        this.componentTransformerRegistry.getTransformers(),
 	        this.defaultPropertyOptionParserRegistry.getOptions(),
@@ -207,7 +217,8 @@ public class GioscitoContext implements BaseContext, SchemaParserContext, FlowBu
 	        this.hookFactoryRegistry.getOnCreate(),
 	        this.hookFactoryRegistry.getOnUpdate(),
 	        this.hookFactoryRegistry.getOnFind(),
-	        this.hookFactoryRegistry.getOnDelete()
+	        this.hookFactoryRegistry.getOnDelete(),
+	        this.pipeStepExecutorFactoryRegistry.getFactories()
 		)
 		.flatMap(Set::stream)
 		.filter(e -> WithBaseContext.class.isInstance(e) || WithContext.class.isInstance(e))
@@ -226,6 +237,7 @@ public class GioscitoContext implements BaseContext, SchemaParserContext, FlowBu
 			(Set<?>) this.fieldParserRegistry.getProperties(),
 			(Set<?>) this.fieldParserRegistry.getConstraints(),
 			(Set<?>) this.resourceParserRegistry.getResources(),
+			(Set<?>) this.stepTemplateRegistry.getTemplates(),
 			(Set<?>) this.defaultPropertyOptionParserRegistry.getOptions(),
 	        (Set<?>) this.defaultPropertyOptionValidatorRegistry.getValidators()
 		)
@@ -237,6 +249,7 @@ public class GioscitoContext implements BaseContext, SchemaParserContext, FlowBu
 	
 	private void setContentContext() {
 		Stream.of(
+			this.stepTemplateRegistry.getTemplates(),
 			this.componentValidatorRegistry.getValidators(),
 	        this.componentTransformerRegistry.getTransformers(),
 	        this.defaultPropertyOptionParserRegistry.getOptions(),
@@ -246,7 +259,8 @@ public class GioscitoContext implements BaseContext, SchemaParserContext, FlowBu
 	        this.fieldContentValidatorFactoryRegistry.getProperties(),
 	        this.fieldContentTransformerFactoryRegistry.getProperties(),
 	        this.attributeContentFactoryRegistry.getValidatorFactories(),
-	        this.attributeContentFactoryRegistry.getTransformerFactories()
+	        this.attributeContentFactoryRegistry.getTransformerFactories(),
+	        this.pipeStepExecutorFactoryRegistry.getFactories()
 		)
 		.flatMap(Set::stream)
 		.filter(WithContentBuilderContext.class::isInstance)
@@ -256,6 +270,7 @@ public class GioscitoContext implements BaseContext, SchemaParserContext, FlowBu
 	
 	private void setFlowContext() {
 		Stream.of(
+			this.stepTemplateRegistry.getTemplates(),
 			this.defaultPropertyOptionParserRegistry.getOptions(),
 		    this.defaultPropertyOptionValidatorRegistry.getValidators(),
 			this.filterFactoryRegistry.getFilterFactories(),
@@ -266,7 +281,8 @@ public class GioscitoContext implements BaseContext, SchemaParserContext, FlowBu
 	        this.hookFactoryRegistry.getOnCreate(),
 	        this.hookFactoryRegistry.getOnUpdate(),
 	        this.hookFactoryRegistry.getOnFind(),
-	        this.hookFactoryRegistry.getOnDelete()
+	        this.hookFactoryRegistry.getOnDelete(),
+	        this.pipeStepExecutorFactoryRegistry.getFactories()
 		)
 		.flatMap(Set::stream)
 		.filter(WithFlowBuilderContext.class::isInstance)
@@ -300,6 +316,15 @@ public class GioscitoContext implements BaseContext, SchemaParserContext, FlowBu
 			}
 			
 		    context.setResourceParserRegistry(registry);
+		    return this;
+		}
+		
+		public Configurer withRegistry(@NonNull StepTemplateRegistry registry) {
+			if(context.isClosed()) {
+				throw new IllegalStateException("The context is alway configured");
+			}
+			
+		    context.setStepTemplateRegistry(registry);
 		    return this;
 		}
 
@@ -408,6 +433,15 @@ public class GioscitoContext implements BaseContext, SchemaParserContext, FlowBu
 			}
 			
 		    context.setHookFactoryRegistry(registry);
+		    return this;
+		}
+		
+		public Configurer withRegistry(@NonNull PipeStepExecutorFactoryRegistry registry) {
+			if(context.isClosed()) {
+				throw new IllegalStateException("The context is alway configured");
+			}
+			
+		    context.setPipeStepExecutorFactoryRegistry(registry);
 		    return this;
 		}
 		

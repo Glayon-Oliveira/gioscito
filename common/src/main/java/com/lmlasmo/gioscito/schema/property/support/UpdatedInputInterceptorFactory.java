@@ -4,32 +4,51 @@ import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
 
-import com.lmlasmo.gioscito.core.flow.crud.CRUDOperationType;
-import com.lmlasmo.gioscito.core.flow.crud.interceptor.InputInterceptor;
-import com.lmlasmo.gioscito.core.flow.crud.interceptor.InputInterceptorFactory;
+import com.lmlasmo.gioscito.core.flow.InputInterceptor;
+import com.lmlasmo.gioscito.core.flow.InputInterceptorFactory;
+import com.lmlasmo.gioscito.core.flow.data.CRUDInterceptorFactory;
+import com.lmlasmo.gioscito.core.flow.data.CRUDOperationType;
 import com.lmlasmo.gioscito.core.schema.ArrayType;
 import com.lmlasmo.gioscito.core.schema.CollectionSchema;
 import com.lmlasmo.gioscito.core.schema.FieldSchema;
+import com.lmlasmo.gioscito.core.schema.PipeSchema;
+import com.lmlasmo.gioscito.core.schema.PipeStep;
+import com.lmlasmo.gioscito.core.schema.StructSchema;
 import com.lmlasmo.gioscito.core.schema.StructType;
 import com.lmlasmo.gioscito.schema.property.UpdatedProperty;
 import com.lmlasmo.gioscito.schema.util.ExtractHelper;
 
+@CRUDInterceptorFactory(value = CRUDOperationType.UPDATE)
 public class UpdatedInputInterceptorFactory implements InputInterceptorFactory {
 
 	@Override
-	public InputInterceptor create(CollectionSchema collection) {
+	public InputInterceptor create(StructSchema struct, PipeSchema pipe) {
+		return create((CollectionSchema) struct);
+	}
+
+	@Override
+	public InputInterceptor create(StructSchema struct, PipeStep pipe) {
+		return create((CollectionSchema) struct);
+	}
+	
+	private InputInterceptor create(CollectionSchema collection) {
 		Set<String> restrictedFields = extractRestrictedFields(collection.getFields());
 		
 		return new UpdatedInputInterceptor(restrictedFields);
 	}
 
 	@Override
-	public boolean supports(CollectionSchema collection, CRUDOperationType type) {
-		if(type == CRUDOperationType.UPDATE) {
-			return !extractRestrictedFields(collection.getFields()).isEmpty();
-		}
-		
-		return false;
+	public boolean supports(StructSchema struct, PipeSchema pipe) {
+		return supports( struct);
+	}
+	
+	@Override
+	public boolean supports(StructSchema struct, PipeStep step) {
+		return supports(struct);
+	}
+
+	private boolean supports(StructSchema struct) {
+		return !extractRestrictedFields(struct.getFields()).isEmpty();
 	}
 	
 	private Set<String> extractRestrictedFields(Set<FieldSchema> fields) {

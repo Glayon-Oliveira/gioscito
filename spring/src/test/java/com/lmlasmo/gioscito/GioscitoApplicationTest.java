@@ -318,7 +318,7 @@ class GioscitoApplicationTest {
 	            .bodyValue(body)
 	            .exchange()
 	            .expectStatus().isOk();
-
+	    
 	    Map<?,?> updated = get("posts", post.get("id").toString());
 	    
 	    Map<?,?> metadata = (Map<?,?>) updated.get("metadata");

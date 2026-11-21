@@ -3,6 +3,7 @@ package com.lmlasmo.gioscito.schema.constraint.support;
 import com.lmlasmo.gioscito.core.flow.FlowBuilderContext;
 import com.lmlasmo.gioscito.core.flow.ReactiveSingler.SinglerContextBuilder;
 import com.lmlasmo.gioscito.core.flow.WithFlowBuilderContext;
+import com.lmlasmo.gioscito.core.flow.content.update.ValueSetterElement;
 import com.lmlasmo.gioscito.core.flow.data.CRUDRepository;
 import com.lmlasmo.gioscito.core.flow.data.PsCriteria;
 import com.lmlasmo.gioscito.core.flow.data.PsQuery;
@@ -38,10 +39,18 @@ public class UniqueDataValidatorFactory implements FieldDataValidatorFactory, Wi
 			SinglerContextBuilder builder = singler.getBuilder();
 			
 			return singler.flatMap(c -> {
+				Object value = c instanceof ValueSetterElement setter
+						? setter.getValue()
+						: c;
+				
+				if(value == null) {
+					return builder.build(DataValidationResult.ok());
+				}
+				
 				return builder.context(ctx -> {
 					String collectionName = ctx.get("collectionName").toString();
 					
-					PsQuery query = PsQuery.of(PsCriteria.where(fieldPath).eq(c));
+					PsQuery query = PsQuery.of(PsCriteria.where(fieldPath).eq(value));
 					
 					return repository.exists(collectionName, query)
 							.filter(e -> !e)

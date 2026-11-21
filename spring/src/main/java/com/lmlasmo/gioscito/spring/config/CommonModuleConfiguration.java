@@ -3,15 +3,16 @@ package com.lmlasmo.gioscito.spring.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import com.lmlasmo.gioscito.core.flow.InterceptorFactoryRegistry;
+import com.lmlasmo.gioscito.core.flow.PipeStepExecutorFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.content.compiler.factory.AttributeContentFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.content.compiler.factory.FieldContentParserFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.content.compiler.factory.FieldContentTransformerFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.content.compiler.factory.FieldContentValidatorFactoryRegistry;
-import com.lmlasmo.gioscito.core.flow.crud.hook.HookFactoryRegistry;
-import com.lmlasmo.gioscito.core.flow.crud.interceptor.InterceptorFactoryRegistry;
-import com.lmlasmo.gioscito.core.flow.data.CRUDRepository;
+import com.lmlasmo.gioscito.core.flow.data.HookFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.data.validation.DataValidatorFactoryRegistry;
 import com.lmlasmo.gioscito.core.flow.filter.FilterFactoryRegistry;
+import com.lmlasmo.gioscito.core.schema.compiler.StepTemplateRegistry;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.DefaultPropertyOptionParserRegistry;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.FieldParserRegistry;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.ResourceComponentParserRegistry;
@@ -24,14 +25,13 @@ import com.lmlasmo.gioscito.registration.FieldConstraintsCommonModule;
 import com.lmlasmo.gioscito.registration.FieldPropertiesCommonModule;
 import com.lmlasmo.gioscito.registration.FieldTypesCommonModule;
 import com.lmlasmo.gioscito.registration.ResourcePropertiesCommonModule;
+import com.lmlasmo.gioscito.registration.TemplateCommonModule;
 
 import lombok.AllArgsConstructor;
 
 @AllArgsConstructor
 @Configuration("commonModuleConfig")
 public class CommonModuleConfiguration {
-	
-	private CRUDRepository repository;
 	
 	private FieldParserRegistry fieldParserRegistry;
 	private ResourceComponentParserRegistry resourceComponentParserRegistry;
@@ -51,6 +51,9 @@ public class CommonModuleConfiguration {
 	private HookFactoryRegistry hookFactoryRegistry;
 	private FilterFactoryRegistry filterFactoryRegistry;
 	
+	private StepTemplateRegistry stepTemplateRegistry;
+	private PipeStepExecutorFactoryRegistry pipeStepExecutorFactoryRegistry;
+	
 	@Bean
 	public FieldTypesCommonModule typesModule() {
 		FieldTypesCommonModule module = new FieldTypesCommonModule();
@@ -62,7 +65,6 @@ public class CommonModuleConfiguration {
 		
 		module.add(interceptorFactoryRegistry);
 		module.add(dataValidatorFactoryRegistry);
-		module.add(repository);
 		
 		return module;
 	}
@@ -76,7 +78,6 @@ public class CommonModuleConfiguration {
 		module.add(componentTransformerRegistry);
 		module.add(contentValidatorFactoryRegistry);
 		module.add(dataValidatorFactoryRegistry);
-		module.add(repository);
 		
 		return module;
 	}
@@ -95,7 +96,6 @@ public class CommonModuleConfiguration {
 		module.add(dataValidatorFactoryRegistry);
 		module.add(interceptorFactoryRegistry);
 		module.add(hookFactoryRegistry);
-		module.add(repository);
 		
 		return module;
 	}
@@ -106,7 +106,6 @@ public class CommonModuleConfiguration {
 		
 		module.add(attributeContentFactoryRegistry);
 		module.add(filterFactoryRegistry);
-		module.add(repository);
 		
 		return module;
 	}
@@ -128,6 +127,19 @@ public class CommonModuleConfiguration {
 		
 		module.add(optionParserRegistry);
 		module.add(optionValidatorRegistry);
+		
+		return module;
+	}
+	
+	@Bean
+	public TemplateCommonModule templateCommonModule() {
+		TemplateCommonModule module = new TemplateCommonModule();
+		
+		module.add(stepTemplateRegistry);
+		module.add(pipeStepExecutorFactoryRegistry);
+		module.add(resourceComponentParserRegistry);
+		module.add(componentValidatorRegistry);
+		module.add(componentTransformerRegistry);
 		
 		return module;
 	}

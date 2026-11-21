@@ -4,15 +4,20 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import com.lmlasmo.gioscito.core.flow.FlowBuilderContext;
+import com.lmlasmo.gioscito.core.flow.InputInterceptor;
+import com.lmlasmo.gioscito.core.flow.InputInterceptorFactory;
 import com.lmlasmo.gioscito.core.flow.WithFlowBuilderContext;
-import com.lmlasmo.gioscito.core.flow.crud.CRUDOperationType;
-import com.lmlasmo.gioscito.core.flow.crud.interceptor.InputInterceptor;
-import com.lmlasmo.gioscito.core.flow.crud.interceptor.InputInterceptorFactory;
+import com.lmlasmo.gioscito.core.flow.data.CRUDInterceptorFactory;
+import com.lmlasmo.gioscito.core.flow.data.CRUDOperationType;
 import com.lmlasmo.gioscito.core.flow.data.CRUDRepository;
 import com.lmlasmo.gioscito.core.schema.CollectionSchema;
 import com.lmlasmo.gioscito.core.schema.FieldSchema;
+import com.lmlasmo.gioscito.core.schema.PipeSchema;
+import com.lmlasmo.gioscito.core.schema.PipeStep;
+import com.lmlasmo.gioscito.core.schema.StructSchema;
 import com.lmlasmo.gioscito.schema.type.CollectionReferenceType;
 
+@CRUDInterceptorFactory({CRUDOperationType.CREATE, CRUDOperationType.UPDATE})
 public class CollectionReferenceInputInterceptorFactory implements InputInterceptorFactory, WithFlowBuilderContext {
 	
 	private CRUDRepository repository;
@@ -23,7 +28,16 @@ public class CollectionReferenceInputInterceptorFactory implements InputIntercep
 	}
 
 	@Override
-	public InputInterceptor create(CollectionSchema collection) {
+	public InputInterceptor create(StructSchema struct, PipeSchema pipe) {
+		return create((CollectionSchema) struct);
+	}
+
+	@Override
+	public InputInterceptor create(StructSchema struct, PipeStep pipe) {
+		return create((CollectionSchema) struct);
+	}
+	
+	private InputInterceptor create(CollectionSchema collection) {
 		if(repository == null) {
 			throw new IllegalStateException("The context was not provided");
 		}
@@ -46,8 +60,17 @@ public class CollectionReferenceInputInterceptorFactory implements InputIntercep
 	}
 
 	@Override
-	public boolean supports(CollectionSchema collection, CRUDOperationType type) {
-		if(type == CRUDOperationType.UPDATE) {
+	public boolean supports(StructSchema struct, PipeSchema pipe) {
+		return supports(struct);
+	}
+
+	@Override
+	public boolean supports(StructSchema struct, PipeStep step) {
+		return supports(struct);
+	}
+	
+	private boolean supports(StructSchema struct) {
+		if(struct instanceof CollectionSchema collection) {
 			return collection.getFields()
 					.stream()
 					.anyMatch(f -> f.getType() instanceof CollectionReferenceType);

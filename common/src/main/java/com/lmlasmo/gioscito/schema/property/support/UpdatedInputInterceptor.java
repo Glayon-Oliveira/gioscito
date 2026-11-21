@@ -3,11 +3,12 @@ package com.lmlasmo.gioscito.schema.property.support;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
+import com.lmlasmo.gioscito.core.flow.InputInterceptor;
 import com.lmlasmo.gioscito.core.flow.ReactiveSingler;
 import com.lmlasmo.gioscito.core.flow.ReactiveSingler.SinglerContextBuilder;
+import com.lmlasmo.gioscito.core.flow.content.ContentDefinition;
 import com.lmlasmo.gioscito.core.flow.content.update.UpdateContent;
 import com.lmlasmo.gioscito.core.flow.content.update.SetterUpdateContent.KeyOptions;
-import com.lmlasmo.gioscito.core.flow.crud.interceptor.InputInterceptor;
 
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -19,12 +20,12 @@ public class UpdatedInputInterceptor implements InputInterceptor {
 	
 	@SuppressWarnings("unchecked")
 	@Override
-	public <U extends ReactiveSingler<R>, R> U intecept(U singler) {
+	public <T extends ContentDefinition> ReactiveSingler<T> intecept(ReactiveSingler<T> singler) {
 		SinglerContextBuilder builder = singler.getBuilder();
 		
-		return (U) singler.flatMap(c -> {
+		return singler.flatMap(c -> {
 			if(c instanceof UpdateContent update) {
-				return (U) processUpdate(update, restrictedFields, builder);
+				return (ReactiveSingler<T>) processUpdate(update, restrictedFields, builder);
 			}
 			
 			return builder.build(c);

@@ -90,3 +90,17 @@ structs:
       readonly: ENSURE
       default: auto::now
       
+CRUD:
+  create:
+    CREATE_TASK: tasks
+    CREATE_CATEGORY: categories
+  update:
+    UPDATE_TASK: tasks
+    UPDATE_CATEGORY: categories
+  find:
+    FIND_TASK: tasks
+    FIND_CATEGORY: categories
+  delete:
+    DELETE_TASK: tasks
+    DELETE_CATEGORY: categories
+    

@@ -4,12 +4,23 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
-import lombok.RequiredArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
-@RequiredArgsConstructor
+@NoArgsConstructor
 public class OutputMetadata {
 
+	@Getter private Integer status;
+	
 	private Map<String, Object> headers = new HashMap<>();
+	
+	public void setStatus(int status) {
+		if(Integer.toString(status).length() != 3) {
+			throw new IllegalArgumentException("The HTTP status must be between 100 and 999.");
+		}
+		
+		this.status = status;
+	}
 	
 	public Map<String, Object> getHeaders() {
 		return Collections.unmodifiableMap(headers);

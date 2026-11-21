@@ -37,4 +37,8 @@ public class ComponentValidationResult {
 		return new ComponentValidationResult(Set.of(error));
 	}
 	
+	public static ComponentValidationResult fail(String name, String message) {
+		return new ComponentValidationResult(Set.of(new ComponentValidationError(name, message)));
+	}
+	
 }

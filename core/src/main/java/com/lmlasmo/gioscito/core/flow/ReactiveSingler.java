@@ -1,6 +1,7 @@
 package com.lmlasmo.gioscito.core.flow;
 
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -8,6 +9,8 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 import com.lmlasmo.gioscito.core.flow.ReactiveStream.StreamContextBuilder;
+
+import lombok.NonNull;
 
 public interface ReactiveSingler<T> extends ReactivePublisher<T> {
 	
@@ -53,15 +56,60 @@ public interface ReactiveSingler<T> extends ReactivePublisher<T> {
 		
 		StreamContextBuilder stream();
 
-		ReactiveSingler<Void> empty();
+		<T> ReactiveSingler<T> empty();
 		
 		<T> ReactiveSingler<T> error(Supplier<? extends Throwable> error);
 		
-		public <R> ReactiveSingler<R> context(Function<ReactiveContext, ? extends ReactiveSingler<R>> context);
+		<R> ReactiveSingler<R> context(Function<ReactiveContext, ? extends ReactiveSingler<R>> context);
 		
-		public <R> ReactiveSingler<R> inputMetadata(Function<InputMetadata, ? extends ReactiveSingler<R>> metadata);
+		<R> ReactiveSingler<R> inputMetadata(Function<InputMetadata, ? extends ReactiveSingler<R>> metadata);
 		
-		public <R> ReactiveSingler<R> outputMetadata(Function<OutputMetadata, ? extends ReactiveSingler<R>> metadata);
+		<R> ReactiveSingler<R> outputMetadata(Function<OutputMetadata, ? extends ReactiveSingler<R>> metadata);
+		
+		default <T> ReactiveSingler<T> status(int status) {
+			return outputMetadata(mt -> {
+				mt.setStatus(status);
+				
+				return empty();
+			});
+		}
+
+		default <R> ReactiveSingler<R> status(int status, ReactiveSingler<R> singler) {
+			return outputMetadata(mt -> {
+				mt.setStatus(status);
+				
+				return singler;
+			});
+		}
+		
+		default <T> ReactiveSingler<T> error(@NonNull FlowException e) {
+			return status(e.getHttpStatus())
+					.then(error(() -> e));
+		}
+		
+		default <T> ReactiveSingler<T> error(String message) {
+			return error(new FlowException(message));
+		}
+		
+		default <T> ReactiveSingler<T> error(int httpStatus, String message) {
+			return error(new FlowException(httpStatus, message));
+		}
+		
+		default <T> ReactiveSingler<T> error(String message, @NonNull ErrorProperty property) {
+			return error(new FlowException(message, Set.of(property)));
+		}
+		
+		default <T> ReactiveSingler<T> error(int httpStatus, String message, @NonNull ErrorProperty property) {
+			return error(new FlowException(httpStatus, message, Set.of(property)));
+		}
+		
+		default <T> ReactiveSingler<T> error(String message, @NonNull Set<ErrorProperty> errors) {
+			return error(new FlowException(message, errors));
+		}
+		
+		default <T> ReactiveSingler<T> error(int httpStatus, String message, @NonNull Set<ErrorProperty> properties) {
+			return error(new FlowException(httpStatus, message, properties));
+		}
 		
 	}
 	

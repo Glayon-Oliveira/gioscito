@@ -5,14 +5,18 @@ import java.util.List;
 import java.util.Set;
 
 import com.lmlasmo.gioscito.core.flow.FlowBuilderContext;
+import com.lmlasmo.gioscito.core.flow.InputInterceptor;
+import com.lmlasmo.gioscito.core.flow.InputInterceptorFactory;
 import com.lmlasmo.gioscito.core.flow.WithFlowBuilderContext;
-import com.lmlasmo.gioscito.core.flow.crud.CRUDOperationType;
-import com.lmlasmo.gioscito.core.flow.crud.interceptor.InputInterceptor;
-import com.lmlasmo.gioscito.core.flow.crud.interceptor.InputInterceptorFactory;
+import com.lmlasmo.gioscito.core.flow.data.CRUDInterceptorFactory;
+import com.lmlasmo.gioscito.core.flow.data.CRUDOperationType;
 import com.lmlasmo.gioscito.core.schema.ArrayType;
 import com.lmlasmo.gioscito.core.schema.CollectionSchema;
 import com.lmlasmo.gioscito.core.schema.FieldSchema;
 import com.lmlasmo.gioscito.core.schema.FieldType;
+import com.lmlasmo.gioscito.core.schema.PipeSchema;
+import com.lmlasmo.gioscito.core.schema.PipeStep;
+import com.lmlasmo.gioscito.core.schema.StructSchema;
 import com.lmlasmo.gioscito.schema.property.SnapshotProperty;
 import com.lmlasmo.gioscito.schema.property.SnapshotProperty.AliasPair;
 import com.lmlasmo.gioscito.schema.type.CollectionReferenceType;
@@ -23,6 +27,7 @@ import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 
+@CRUDInterceptorFactory(value = {CRUDOperationType.CREATE, CRUDOperationType.UPDATE}, onlyCRUD = true)
 public class SnapshotInputInterceptorFactory implements InputInterceptorFactory, WithFlowBuilderContext {
 	
 	@Setter
@@ -40,7 +45,16 @@ public class SnapshotInputInterceptorFactory implements InputInterceptorFactory,
 	}
 
 	@Override
-	public InputInterceptor create(CollectionSchema collection) {
+	public InputInterceptor create(StructSchema struct, PipeSchema pipe) {
+		return create((CollectionSchema) struct);
+	}
+
+	@Override
+	public InputInterceptor create(StructSchema struct, PipeStep pipe) {
+		return create((CollectionSchema) struct);
+	}
+	
+	private InputInterceptor create(CollectionSchema collection) {
 		if(this.context == null) {
 			throw new IllegalStateException("The context was not provided");
 		}
@@ -74,11 +88,19 @@ public class SnapshotInputInterceptorFactory implements InputInterceptorFactory,
 	}
 
 	@Override
-	public boolean supports(CollectionSchema collection, CRUDOperationType type) {
-		return Set.of(CRUDOperationType.CREATE, CRUDOperationType.UPDATE).contains(type)
-				&& collection.getFields()
-						.stream()
-						.anyMatch(f -> ExtractHelper.extractProperty(f, SnapshotProperty.class).isPresent());
+	public boolean supports(StructSchema struct, PipeSchema pipe) {
+		return supports(struct);
+	}
+
+	@Override
+	public boolean supports(StructSchema struct, PipeStep step) {
+		return supports(struct);
+	}
+	
+	private boolean supports(StructSchema struct) {
+		return struct.getFields()
+				.stream()
+				.anyMatch(f -> ExtractHelper.extractProperty(f, SnapshotProperty.class).isPresent());
 	}
 	
 }

@@ -17,5 +17,6 @@ public class FullSchema {
 	@NonNull private Set<CollectionSchema> collections;
 	@NonNull private Set<StructSchema> structs;
 	@NonNull private Set<ResourceSchema> resources;
+	@NonNull private Set<PipeSchema> pipes;
 	
 }

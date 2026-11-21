@@ -4,6 +4,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import com.lmlasmo.gioscito.core.schema.PipeSchema;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.CollectionSchemaParserResult;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.ComponentParserError;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.ComponentParserResult;
@@ -23,23 +24,27 @@ public class FullSchemaGenerationException extends RuntimeException {
     private Set<CollectionSchemaParserResult> collectionFailures;
     private Set<StructSchemaParserResult> structFailures;
     private Set<ResourceSchemaParserResult> resourceFailures;
+    private Set<PipeComponentResult<PipeSchema>> pipeFailures;
 
     public FullSchemaGenerationException(
             @NonNull Set<CollectionSchemaParserResult> collectionsResults,
             @NonNull Set<StructSchemaParserResult> structResults,
-            @NonNull Set<ResourceSchemaParserResult> resourceResults
+            @NonNull Set<ResourceSchemaParserResult> resourceResults,
+            @NonNull Set<PipeComponentResult<PipeSchema>> pipeFailures
             ) {
-        super(buildMessage(collectionsResults, structResults, resourceResults));
+        super(buildMessage(collectionsResults, structResults, resourceResults, pipeFailures));
 
         this.collectionFailures = filterCollectionFailures(collectionsResults);
         this.structFailures = filterStructFailures(structResults);
         this.resourceFailures = filterResourceFailures(resourceResults);
+        this.pipeFailures = pipeFailures;
     }
 
     private static String buildMessage(
             Set<CollectionSchemaParserResult> collectionsResults,
             Set<StructSchemaParserResult> structResults,
-            Set<ResourceSchemaParserResult> resourceResults
+            Set<ResourceSchemaParserResult> resourceResults,
+            Set<PipeComponentResult<PipeSchema>> pipeFailures
             ) {
         StringBuilder strBuilder = new StringBuilder("Failed FullSchema generation:\n");
 
@@ -63,6 +68,13 @@ public class FullSchemaGenerationException extends RuntimeException {
                     .filter(ResourcePropertyParserResult::isFailure)
                     .forEach(p -> appendComponentError(strBuilder, p.getError()));
                 });
+        
+        filterPipeFailures(pipeFailures)
+        	.forEach(p -> {
+        		strBuilder.append("\tFailed PipeSchema':\n");
+        		
+        		appendComponentError(2, strBuilder, p.getErrors());
+        	});
 
         return strBuilder.toString();
     }
@@ -82,6 +94,12 @@ public class FullSchemaGenerationException extends RuntimeException {
     private static Set<ResourceSchemaParserResult> filterResourceFailures(Set<ResourceSchemaParserResult> resources) {
         return resources.stream()
                 .filter(ResourceSchemaParserResult::isFailure)
+                .collect(Collectors.toUnmodifiableSet());
+    }
+    
+    private static Set<PipeComponentResult<PipeSchema>> filterPipeFailures(Set<PipeComponentResult<PipeSchema>> pipes) {
+        return pipes.stream()
+                .filter(PipeComponentResult::isFailure)
                 .collect(Collectors.toUnmodifiableSet());
     }
 
@@ -111,8 +129,25 @@ public class FullSchemaGenerationException extends RuntimeException {
         	String tabPrefix = isNextLayer ? "\t\t\t\t" : "\t\t\t";
         	
         	strBuilder.append("%sType error: %s\n".formatted(tabPrefix, err.getName()));
-        	strBuilder.append("%stMessage: %s\n".formatted(tabPrefix, err.getMessage()));
+        	strBuilder.append("%sMessage: %s\n".formatted(tabPrefix, err.getMessage()));
         }
+    }
+    
+    private static void appendComponentError(int tabNumber, StringBuilder strBuilder, Set<PipeComponentError> errors) {
+    	String prefix = "";
+    	
+    	for(int cc = 0; cc < tabNumber; cc++) {
+    		prefix += "\t";
+    	}
+    	
+    	for(PipeComponentError err: errors) {
+    		strBuilder.append("%sType error: %s\n".formatted(prefix, err.getName()));
+        	strBuilder.append("%sMessage: %s\n".formatted(prefix, err.getMessage()));
+        	
+        	if(err.getErrors() != null) {
+        		appendComponentError(tabNumber+1, strBuilder, err.getErrors());
+        	}
+    	}
     }
     
 }

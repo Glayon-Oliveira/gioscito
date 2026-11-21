@@ -45,4 +45,12 @@ public class ContentProcessor {
 		return result;
 	}
 	
+	public Content parse(Content content) {
+		return parser.parse(content);
+	}
+	
+	public UpdateContent parse(UpdateContent update) {
+		return parser.parse(update);
+	}
+	
 }

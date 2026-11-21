@@ -1,5 +1,7 @@
 package com.lmlasmo.gioscito.core.schema.compiler;
 
+import static com.lmlasmo.gioscito.core.schema.compiler.PipeComponentResult.fail;
+
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
@@ -8,6 +10,7 @@ import java.util.stream.Collectors;
 import com.lmlasmo.gioscito.core.GioscitoContext;
 import com.lmlasmo.gioscito.core.schema.CollectionSchema;
 import com.lmlasmo.gioscito.core.schema.FullSchema;
+import com.lmlasmo.gioscito.core.schema.PipeSchema;
 import com.lmlasmo.gioscito.core.schema.ResourceSchema;
 import com.lmlasmo.gioscito.core.schema.StructSchema;
 import com.lmlasmo.gioscito.core.schema.compiler.parser.CollectionSchemaParserResult;
@@ -26,12 +29,14 @@ public class FullSchemaAssembler {
 	@NonNull private CollectionSchemaAssembler collectionAssembler;
 	@NonNull private StructSchemaAssembler structAssembler;
 	@NonNull private ResourceSchemaAssembler resourceAssembler;
+	@NonNull private PipeAssembler pipeAssembler; 
 	
 	public FullSchemaAssembler(@NonNull GioscitoContext context) {
 		this(
 			new CollectionSchemaAssembler(context),
 			new StructSchemaAssembler(context),
-			new ResourceSchemaAssembler(context)
+			new ResourceSchemaAssembler(context),
+			new PipeAssembler(context)
 		);
 	}
 	
@@ -42,6 +47,7 @@ public class FullSchemaAssembler {
 		Set<CollectionSchemaParserResult> collections = new LinkedHashSet<>();
 		Set<StructSchemaParserResult> structs = new LinkedHashSet<>();
 		Set<ResourceSchemaParserResult> resources = new LinkedHashSet<>();
+		Set<PipeComponentResult<PipeSchema>> pipes = new LinkedHashSet<>();
 		
 		try {
 			if(collectionMap != null) {
@@ -53,16 +59,18 @@ public class FullSchemaAssembler {
 			}
 			
 			resources.addAll(resolveResources(roughSchema));
+			pipes.addAll(resolvePipes(roughSchema));
 		}catch(Exception e) {
 			throw new RuntimeException("Failed parse FullSchema", e);
 		}
 		
-		return resolve(collections, structs, resources);
+		return resolve(collections, structs, resources, pipes);
 	}
 	
 	private FullSchema resolve(Set<CollectionSchemaParserResult> collectionsResults, 
 			Set<StructSchemaParserResult> structsResults, 
-			Set<ResourceSchemaParserResult> resourcesResults) {
+			Set<ResourceSchemaParserResult> resourcesResults,
+			Set<PipeComponentResult<PipeSchema>> pipeResults) {
 		
 		Set<CollectionSchema> collections = collectionsResults.stream()
 				.filter(CollectionSchemaParserResult::isSuccessful)
@@ -79,15 +87,21 @@ public class FullSchemaAssembler {
 				.map(ResourceSchemaParserResult::get)
 				.collect(Collectors.toUnmodifiableSet());
 		
+		Set<PipeSchema> pipes = pipeResults.stream()
+				.filter(PipeComponentResult::isSuccessful)
+				.map(r -> r.getValue())
+				.collect(Collectors.toUnmodifiableSet());
+		
 		if(
 			collections.size() != collectionsResults.size() || 
 			structs.size() != structsResults.size() ||
-			resources.size() != resourcesResults.size()
+			resources.size() != resourcesResults.size() ||
+			pipes.size() != pipeResults.size()
 			) {
-			throw new FullSchemaGenerationException(collectionsResults, structsResults, resourcesResults);
+			throw new FullSchemaGenerationException(collectionsResults, structsResults, resourcesResults, pipeResults);
 		}
 		
-		return new FullSchema(collections, structs, resources);
+		return new FullSchema(collections, structs, resources, pipes);
 	}
 	
 	private Set<CollectionSchemaParserResult> resolveCollections(Map<String, Object> collectionMap) {
@@ -130,12 +144,47 @@ public class FullSchemaAssembler {
 		Set<ResourceSchemaParserResult> resources = new LinkedHashSet<>();
 		
 		roughSchemaMap.forEach((k,v) -> {
-			ResourceSchemaParserResult resource = resourceAssembler.resolve(k, v);
+			if(k.equals("pipe")) {
+				return;
+			}
+			
+			ResourceSchemaParserResult resource = resourceAssembler.assemble(k, v);
 			
 			resources.add(resource);
 		});
 		
 		return resources;
+	}
+	
+	private Set<PipeComponentResult<PipeSchema>> resolvePipes(Map<String, Object> roughSchemaMap) {
+		Set<PipeComponentResult<PipeSchema>> pipes = new LinkedHashSet<>();
+		
+		if(!roughSchemaMap.containsKey("pipe")) {
+			return pipes;
+		}
+		
+		Object value = roughSchemaMap.remove("pipe");
+		
+		if(value instanceof Map<?,?> pipeMap) {
+			pipeMap.forEach((k, v) -> {
+				if(v instanceof Map<?,?> map) {
+					PipeComponentResult<PipeSchema> pipe = pipeAssembler.assemble(k.toString(), (Map<String, Object>) map);
+					pipes.add(pipe);
+				}else {
+					pipes.add(fail(new PipeComponentError(
+							"Pipe - " + k.toString(),
+							"Must be a values map.")
+							));
+				}
+			});
+		}else {
+			pipes.add(fail(new PipeComponentError(
+					"Pipe",
+					"Each value of pipe must be a values map.")
+					));
+		}
+		
+		return pipes;
 	}
 	
 }

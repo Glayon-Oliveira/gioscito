@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import com.lmlasmo.gioscito.core.flow.ErrorProperty;
+import com.lmlasmo.gioscito.core.flow.FlowException;
 import com.lmlasmo.gioscito.core.flow.content.ContentParserException;
 import com.lmlasmo.gioscito.core.flow.content.ContentValidationException;
 import com.lmlasmo.gioscito.core.flow.content.ParserError;
@@ -34,6 +36,29 @@ public class MainRestAdviceController {
 		LOGGER.error(e.getMessage(), e);
 		
 		return new ProblemDetail(HttpStatus.INTERNAL_SERVER_ERROR);
+	}
+	
+	@ExceptionHandler(FlowException.class)
+	public ProblemDetail flowException(FlowException ex) {
+		if(ex.getHttpStatus() == 500) {
+			return webInput(ex);
+		}
+		
+		Map<String, Object> properties = new HashMap<>();
+		
+		for(ErrorProperty error: ex.getProperties()) {
+			if(error.getName().equals("timestamp")) {
+				continue;
+			}
+			
+			properties.put(error.getName(), error.getValue());
+		}
+		
+		return new ProblemDetail(
+				HttpStatus.valueOf(ex.getHttpStatus()),
+				ex.getMessage(),
+				properties
+				);
 	}
 
 	@ExceptionHandler(UnknownFieldsException.class)
