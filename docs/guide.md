@@ -13,63 +13,178 @@ The schema goes through two stages:
 
 In the end, the schema provides the definitions used by operations on data.
 
-## 1.2. Operations on data
+### 1.2. Pipeline definition
 
-CRUD operations are responsible for conducting requests received for a collection. Each operation has its own flow, which organizes the necessary steps before and after interaction with the repository.
+Once the schema has been interpreted and processed, it is used to create the pipelines that define how incoming requests are handled.
 
-Requests may involve content for creation or update, query parameters, or identifiers, depending on the operation.
+A pipeline represents a configured execution flow. It consists of an input, an ordered sequence of steps, and an output. Each pipeline is identified by the required `command` and `method` properties.
 
-When an operation involves `Content`, its data undergoes parsing, transformations, and validations according to the collection schema. Collection data validations are also performed.
+The input defines the request data made available to the pipeline, while the output controls how the final result is delivered.
 
-In query-based operations, the received parameters are converted into a structured representation of the query, used by the repository.
+Steps provide the pipeline's functionality. Each step is configured through a template, which supplies its behavior and defines the available configuration. The combination of these steps determines the processing performed by the pipeline.
 
-## 1.3. Repository and output
+### 1.3. Pipeline execution
 
-After the previous stages, the flow executes the corresponding operation on the repository, which is responsible for accessing or modifying the stored data.
+When a request is received, the corresponding pipeline prepares its execution context and input according to its configuration. This includes making command variables and query information available, checking required request parameters and headers, and applying the configured input processing, including filters and input interceptors.
 
-The result returned by the repository continues through the flow, passing through behaviors subsequent to the operation, including hooks and output interceptors, until it is delivered as the result of the request.
+Once input processing is complete, the pipeline executes its steps in order. Each step receives the result produced by the preceding step and generates an output that may be empty.
 
-The stages and components involved vary according to the operation. Therefore, not all operations go through the same input and data processing procedures.
+During execution, steps can work with two types of content: regular content, represented as a map of values, and update content, represented as a map of update operators. However, the pipeline output can only produce regular content.
 
 
 # 2. Schema definition and preparation
 
-The schema defines the collections, reusable structures, and resources that Gioscito will use during data processing. Its preparation comprises the interpretation of declarations and a subsequent stage of validation and transformation.
+The schema defines the collections, reusable structures, resources, and pipeline configurations that Gioscito will use. Its preparation comprises the interpretation of declarations and a subsequent stage of validation and transformation.
+
+### Example
+
+```yaml
+collections:
+  users:
+    name: string
+    tags:
+      type: array:string
+      constraints:
+        nullable: false
+    age:
+      type: integer
+      required: true
+      constraints:
+        nullable: true
+    address: struct:Address
+    
+    created_at:
+      type: datetime:timestamp
+      readonly: PRESERVE
+      default: auto::now
+      constraint:
+        nullable: false
+
+structs:
+  Address:
+    street: string
+    number: integer
+
+  SearchCriteria:
+    title: string
+    age: integer
+
+application_settings:
+  timeout: 30
+  enabled: true
+
+pipe:
+  search_users:
+    command:
+      - users
+      - ${id}
+      - search
+    method: POST
+    input:
+      collection: users
+      body:
+        type: NORMAL
+        ignore_fields:
+          - tags
+      param:
+        minimum_age:
+          field: age
+          required: true
+      header:
+        - Authorization
+      query:
+        - name
+        - age
+    
+    output:
+      limit:
+        max: 100
+        default: 20
+
+    steps:
+      - normalize_search:
+          use: NORMALIZE_SEARCH
+          input:
+            struct: SearchCriteria
+            body: NORMAL
+            binding:
+              title: name
+            type: UNI
+
+      - find_users:
+          use: CRUD
+          collection: users
+          operation: FIND
+          by: query
+
+  service_status:
+    command:
+      - status
+    method: GET
+    output: {}
+    steps:
+      - status_response:
+          use: STATUS
+          status: 200
+
+# **Note:** This example is intended to illustrate the general schema structure and should not be used as a reference for determining which resources, properties, or configurations are supported.
+```
 
 ## 2.1. Schema structure
 
-A YAML schema has two high-level reserved properties:
+A YAML schema has three high-level reserved properties:
 
 - `collections`: defines collections and their respective fields.
 - `structs`: defines reusable structures, also composed of fields.
+- `pipe`: defines pipeline configurations.
 
 In addition to these properties, user-defined names can represent resources.
 
-Fields of collections and structs can declare a type directly or use a map to specify the type, constraints, and additional properties.
+Fields of collections and structs can declare a type directly or use a map to specify the type, constraints, and additional properties. The `default` property specifies a default value for a field, while `nullable` is a constraint that determines whether the field can hold a null value.
 
 The `array` and `struct` types allow representing composite structures. Arrays are one-dimensional, while fields of type `struct` reference structures declared in the schema.
 
-### Example
-		
-    collections:
-      users:
-        name: string
-        tags: array:string
-        age:
-          type: integer
-          required: true
-          constraints:
-            not_null: true
-        address: struct:Address
+### Pipeline configuration
 
-    structs:
-      Address:
-        street: string
-        number: integer
+The `pipe` property defines the pipelines available in the schema. Each pipeline is identified by its required `command` and `method` properties.
 
-    application_settings:
-      timeout: 30
-      enabled: true
+The `command` property represents a sequence of URI segments, which can be fixed or variable. Each segment must follow the applicable URI segment rules. Variable segments are declared using braces and must reference fields in the data structure associated with the pipeline. The `id` variable is also permitted when the referenced structure is a collection.
+
+Defining variables in `command` requires an input configuration, since the input establishes the data structure used to validate those references.
+
+The `method` property specifies the HTTP method associated with the pipeline. Supported methods are `GET`, `POST`, `PUT`, `PATCH`, and `DELETE`.
+
+#### Input configuration
+
+The input configuration is optional. When defined, it must reference either a collection or a reusable structure through the `collection` or `struct` property, respectively.
+
+Additional properties configure how request data is made available to the pipeline:
+
+- `body`: Defines the expected body content type. It accepts `NORMAL` or `UPDATE`, or a map containing a `type` property and an optional `ignore_fields` collection. The latter specifies fields to be removed from the incoming body.
+- `param`: Defines a mapping between request parameter names and fields in the referenced data structure. Each entry can directly specify the field name or use a map containing `field` and an optional `required` property. The latter indicates whether the parameter is mandatory and defaults to `false`.
+- `header`: Defines a collection of request headers that must be present.
+- `query`: Defines whether query processing is enabled or specifies which fields can be considered when building queries. It accepts a boolean or a collection of strings or maps. `true` enables query processing, while `false` disables it. String entries identify the fields considered, while map entries associate field names with the `ignore` directive. A collection must use one of these two forms and cannot mix strings and maps.
+
+#### Steps
+
+A pipeline contains an ordered collection of steps. Each step is represented by a map containing a single entry, whose value is a configuration map. The `use` property identifies the template that supplies the step's behavior and determines its available configuration options.
+
+Depending on the template, a step can define an input configuration containing the following properties:
+
+- `collection` or `struct`: References a collection or reusable structure, following the same rules as the pipeline input.
+- `body`: Defines the expected body content type, accepting `NORMAL` or `UPDATE`.
+- `binding`: Maps input body fields to fields in the step's referenced structure. Each map key identifies a destination field, while its value identifies the corresponding source field. This is useful when the source and destination structures use different field names.
+- `type`: Specifies the expected input cardinality. `UNI` represents a single value, `MULTI` represents a stream of values, and `EITHER` accepts either form.
+
+Each step has input and output contracts that describe the content it receives and produces. These contracts can be configured directly in the step declaration, but templates can also define or control them, potentially reducing or eliminating the need for explicit configuration.
+
+Templates may impose requirements on their configuration and on the content handled by their steps. Their selection and configuration must therefore account for the requirements of other steps to avoid incompatibilities throughout the pipeline.
+
+#### Output configuration
+
+The output configuration controls the final result produced by the pipeline.
+
+The `limit` property accepts a map containing `max`, `default`, or both, with numeric values. `max` defines the maximum accepted limit, while `default` specifies the limit used when none is provided. These values are applied when initializing the query associated with the pipeline.
 
 ## 2.2. Schema interpretation
 
@@ -87,12 +202,45 @@ Transformations can modify the representation of components and add attributes t
 
 Post-processing also resolves references to structs. Each reference is associated with the corresponding structure, producing a `StructType`. If the referenced structure does not exist, processing throws an exception.
 
-At the end of this stage, the schema is prepared to be used by Gioscito's operations and data processing mechanisms.
+### Pipeline validation
+
+Pipeline definitions are validated during this stage to ensure that their references, configurations, and execution contracts are consistent.
+
+**References and declarations**
+
+The validation checks whether variable segments in `command` correspond to fields in the referenced data structure. The `id` variable is always accepted when the referenced structure is a collection.
+
+Fields referenced by input parameters must also exist in the associated structure.
+
+The referenced collections and structures must exist. Bindings configured for step inputs are also checked to ensure that their source and destination fields are valid.
+
+**Pipeline equivalence**
+
+Pipelines are checked for equivalence to prevent conflicting definitions. This check considers:
+
+- The number of segments in `command` and the corresponding fixed segment names. Variable segments in the same position are considered equivalent, regardless of their names.
+- The `method` property.
+- Required parameters, excluding optional parameters.
+- All declared headers.
+
+**Input and output compatibility**
+
+The validation checks the relationship between the pipeline input and its first step, as well as between successive steps.
+
+The first step must accept the content provided by the pipeline input. For example, if the step requires a body but the pipeline input does not define one, validation fails. Bindings between the pipeline input and the first step are also checked.
+
+For successive steps, each input must be compatible with the preceding output. If a step requires a body but the preceding output does not provide one, validation fails. When an output uses `SAME`, the validation looks for the most recent preceding body, which may also come from the pipeline input. If no such body exists, validation fails.
+
+The compatibility of input and output cardinality is also verified. Step inputs can accept `UNI`, `MULTI`, or `EITHER`, while outputs can produce `UNI`, `STREAM`, `EITHER`, or `SAME`. The `SAME` output type uses the most recent preceding output type, following the same lookup approach used for body compatibility.
+
+An output of type `EITHER` is accepted by the following step even when its input accepts only one cardinality. The pipeline input always provides `UNI`, so its first step must accept that type.
+
+At the end of this stage, the schema is prepared for pipeline creation and execution.
 
 
 # 3. Content processing
 
-Contnet processing applies schema definitions to collection content, interpreting values, validating them, and performing the corresponding transformations.
+Content processing applies schema definitions to both regular content and update content, interpreting values, validating them, and performing the corresponding transformations.
 
 ## 3.1. Field processing
 
@@ -110,7 +258,15 @@ Constraints are validated before properties that have corresponding validators.
 
 Although properties can define both validations and transformations, constraints are preferable for independent validations. A property can perform validations when behavior depends on a property with more complex operation.
 
-## 3.2. Attribute processing
+### 3.2. Default values and nullability
+
+Fields can define a `default` property and a `nullable` constraint.
+
+The `nullable` constraint determines whether a field can hold a null value. When set to `false`, a null value causes a validation error. However, when a default value is defined, this constraint does not reject the null value.
+
+The `default` property specifies a value compatible with the field's type. During transformation, the default value is assigned to the field, preventing any further transformations from being applied to it.
+
+## 3.3. Attribute processing
 
 In addition to fields, content may have attributes that participate in its processing.
 
@@ -118,43 +274,49 @@ Attribute processing can consider the complete content and use one or more relat
 
 Attributes can be introduced during schema post-processing, not being limited to declarations made directly in YAML.
 
-## 3.3. Nested structures
+## 3.4. Nested structures
 
 Arrays and structs allow content to have nested structures. The processing of these structures considers their inner elements and fields, allowing the application of parsing, validations, and transformations at different levels.
 
 Behavior can act on the internal values of a structure, on the array or struct itself, or on both, according to the scope defined for processing.
 
-# 4. CRUD operations
+# 4. Pipeline execution
 
-CRUD operations conduct requests for data creation, query, update, and deletion. Each operation has its own flow, which organizes input handling, necessary checks, interaction with the repository, and result handling.
+Pipelines define how incoming requests are processed, from input preparation to final output. Their execution involves preparing the execution context, processing the request input, executing the configured steps, and controlling the resulting output.
 
-## 4.1. Flow organization
+This section describes the mechanisms involved in pipeline execution and how their different stages interact.
 
-An operation begins with the preparation of information necessary for its execution. In addition to the main content, the request may provide parameters and headers, provided as input metadata. Parameters can be used to define query, pagination, and sorting criteria, while headers remain available to the components involved in processing.
+## 4.1. Execution flow
 
-Each operation uses this information according to its purpose. Operations that work with specific records can use an identifier, while query and update operations can use query criteria to determine which records will be considered.
+Pipeline execution begins with the preparation of the information required by its steps. The request input is processed according to the pipeline configuration before execution enters the configured step sequence.
 
-The query is built from input parameters, following its own conversion and interpretation rules.
+Each step receives the result of the preceding step and produces an output that can be used by subsequent steps. The execution continues through the configured steps until the pipeline output controls the final result delivered to the client.
 
-After preparing the information, the request passes through the filter chain and corresponding checks. Execution is then forwarded to the operation-specific handling.
+The following sections describe the mechanisms involved in these stages and their respective behaviors.
 
-During this process, the context allows sharing information between stages. The operation result in the repository can also undergo additional processing before being delivered.
+### 4.2. Command variables
 
-## 4.2. Parameters and headers
+Variables declared in the pipeline command are extracted from the request and added to the execution context under their respective names. Their values are parsed according to the corresponding fields in the data structure referenced by the pipeline input. Parsing errors are reported during input preparation.
 
-Operations can receive, in addition to the main content, input metadata containing parameters and headers.
+## 4.4. Parameters and headers
 
-Parameters (params) are mainly used to provide additional information to the operation, such as filtering, pagination, and sorting criteria. In the query operation, these parameters are interpreted to build a PsQuery, according to the rules described in the next section.
+Pipelines can receive, in addition to the main content, input metadata containing parameters and headers.
 
-Headers are provided separately from parameters. They are not converted into query criteria and can be used by components participating in operation processing.
+Configured parameters are associated with fields in the referenced data structure. Their values are parsed according to the corresponding field types, and any parsing errors are reported. Required parameters and headers that are absent also cause an error.
+
+Parameters are mainly used to provide additional information to the pipeline, such as filtering, pagination, and sorting criteria. When query processing is enabled, these parameters are interpreted to build a `PsQuery`, according to the rules described in the next section. The resulting query is made available in the execution context under the `query` key.
+
+Headers are provided separately from parameters. They are not converted into query criteria and can be used by components participating in pipeline execution.
 
 On output, metadata can contain headers that will be forwarded along with the result. Thus, input and output metadata allow transporting complementary information without incorporating it directly into the processed content.
 
-## 4.3. Conversion of parameters into queries
+## 4.4. Conversion of parameters into queries
 
-In the query operation, input parameters are used to build a PsQuery. This process recognizes filtering, pagination, and sorting parameters and converts their values according to the rules of each category.
+When query processing is enabled, input parameters are used to build a `PsQuery`. This process recognizes filtering, pagination, and sorting parameters and converts their values according to the rules of each category.
 
-### 4.3.1. Filters
+The resulting `PsQuery` is stored in the execution context under the `query` key.
+
+### 4.4.1. Filters
 
 Filtering parameters follow the format:
 
@@ -192,114 +354,62 @@ category.in=FOOD,TRANSPORT
 deleted.exists=false
 name.regex=^Jo.*
 
-### 4.3.2. Pagination
+### 4.4.2. Pagination
 
 Pagination uses the limit and start parameters.
 
 - limit defines the number of records per page. Its default value is -1, indicating no limit.
 - start defines the query start. Its default value is 0.
 
+The pipeline output can configure a maximum (max) and a default (default) for limit. When max is configured, the requested limit cannot exceed it. If limit is not provided, the configured default is used, if any.
+
 When limit is provided, start represents the page number, starting at zero. When limit is not provided, start represents the offset from which records will be retrieved.
 
-### 4.3.3. Sorting
+### 4.4.3. Sorting
 
 Sorting is defined by the sort parameter, which provides the fields used to sort the results.
 
 The direction can be indicated individually per field: the - prefix indicates descending order (DESC), while the absence of this prefix indicates ascending order (ASC). When a direction is provided globally at the end of the specification, it is applied to all fields.
 
-### 4.3.4. Query field validation
+### 4.4.4. Query field validation
 
 After query construction, the fields used in filtering and sorting criteria are verified against the collection schema.
 
 Therefore, paths provided in parameters must correspond to fields declared in the schema. Value conversion does not replace this verification: it ensures value interpretation, while subsequent validation checks the compatibility of used fields with the collection structure.
 
-## 4.4. Comparison of flows
+Fields marked as ignored in the query configuration are treated as unknown fields. If a parameter with one of these names is provided, it causes an error, just like any other unknown field.
 
-The table presents the main stages of each operation and allows identifying their differences.
+## 4.5. Input filters
 
-| Stage | Create | Find | Find by id | Update | Update by id | Delete | Delete by id |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Input | Content | Parameters | Identifier | Changes and parameters | Changes and identifier | Parameters | Identifier |
-| Query preparation | — | Yes | — | Yes | — | Yes | — |
-| Filter chain | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
-| Field verification | Content | Query | — | Content and query | Content | Query | — |
-| Input interceptors | Two groups | No division | No division | Two groups | Two groups | No division | No division |
-| Content processing | Yes | — | — | Yes | Yes | — | — |
-| Data validation | Yes | — | — | Yes | Yes | — | — |
-| Repository operation | Creation | Query | Query | Update | Update | Deletion | Deletion |
-| Hook | Creation | Query | Query | Update | Update | Deletion | Deletion |
-| Output interceptors | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+The request passes through the configured input filter chain before the remaining input processing takes place. This occurs before ignored body fields are removed, input interceptors are executed, and content processing is performed.
 
-In operations that use query criteria, received parameters are interpreted and converted into a query. Used fields are verified against the collection.
+## 4.6. Ignored body fields
 
-In operations that receive content or changes, provided fields are also verified. The content undergoes data processing and validation before being forwarded to the repository.
+The pipeline input can configure fields to be ignored in the request body. These fields are removed before input interceptors and content processing are executed, so they are not included in the subsequent processing stages.
 
-## 4.5. Create
+## 4.7. Input interceptors
 
-Creation receives the content to be stored in a collection.
+Input interceptors are executed in two groups, around the content processing stage.
 
-After initial checks, the content passes through two groups of input interceptors, with data processing and validation between them.
+Interceptors implementing `PreContentProcessing` are executed first, before content processing. The remaining input interceptors are executed afterward.
 
-Next, the operation is performed on the repository. The result passes through the creation hook and output interceptors before being delivered.
+Input interceptors are associated with the data structure referenced by the pipeline input and are available only when an input is configured. When no body is configured, no content processing takes place between the two groups, but their execution order remains the same.
 
-## 4.6. Find
+## 4.8. Content processing
 
-Querying can be performed by criteria or directly by identifier.
+Content processing is performed when a body is configured in the pipeline input. Since the body relies on the input's referenced data structure, content processing requires an input to be defined.
 
-In the first form, received parameters are used to determine which records will be queried. In the second, the identifier is provided directly.
+The body can be processed as regular content (`NORMAL`) or update content (`UPDATE`). In either case, the corresponding schema definitions are applied according to the content processing rules described in the previous chapter.
 
-Both forms pass through the filter chain and input interceptors before querying the repository. After the query, the result passes through the hook and output interceptors.
+## 4.8. Step execution
 
-## 4.7. Update
+Pipeline steps are executed in their configured order. The first step receives the flow produced during input preparation, while each subsequent step receives the output of the preceding one.
 
-Updating receives instructions describing the changes to be performed and can occur by criteria or by identifier.
+For each step, the incoming content is first processed according to its configured bindings, if any. It then passes through the step's input interceptors before the step is executed. After execution, its output passes through the output interceptors and becomes the incoming flow for the next step, if one exists. This process is repeated until all configured steps have been invoked.
 
-In update by criteria, parameters determine which records will be affected. In update by identifier, the record is determined directly by ID.
+The incoming flow must be compatible with the step's expected input type. An incompatible flow produces an error.
 
-In both forms, changes undergo data processing and validation before the repository operation. The result passes through the update hook and output interceptors.
-
-## 4.7.1. Update instructions
-
-Changes are represented by definition (setters) and removal (unsetters) instructions. These instructions allow defining values, adding items to arrays, or removing fields and items.
-
-The paths used in instructions allow reaching fields at different depth levels. When defining a nested field, only the indicated field is modified, preserving the other fields of its ancestors. To replace an entire field, simply direct the instruction to the field itself, including when the new value is null.
-
-Definition instructions can perform the following operations:
-
-- Define or replace a field value.
-- **INDEX**: Entirely replace an array item at a specific position.
-- **APPEND**: Add an item to the end of an array.
-
-Removal instructions allow:
-
-- Removing a field.
-- Removing an array item at a specific position.
-
-When different instructions affect related fields, conflicts may occur. For example, defining a field and simultaneously removing one of its descendants represents incompatible instructions.
-
-Operations on arrays follow certain compatibility rules. The complete replacement of an array prevails over changes directed at its items, as these cease to have effect on the replaced content. Likewise, adding an item to the end of the array does not replace existing items, but modifies the array itself.
-
-In these cases, definition instructions take precedence over removal instructions. Thus, when a setter conflicts with an unsetter, the removal instruction is discarded, preserving the definition. This resolution also considers hierarchical paths, not just instructions directed at the exact same field.
-
-## 4.8. Delete
-
-Deletion can be performed by criteria or directly by identifier.
-
-In deletion by criteria, parameters determine which records will be removed. In deletion by identifier, the ID directly determines the record.
-
-Unlike creation and update operations, there is no content to process or collection data to validate. After input interceptors, the operation is performed on the repository, followed by the deletion hook and output interceptors.
-
-## 4.9. Complementary behaviors
-
-Filters, interceptors, and hooks allow adding behaviors to operation flows.
-
-Filters participate in the filter chain, executed during operation preparation.
-
-Input interceptors act before the repository operation. In creation and update operations, they are divided according to their position relative to content processing.
-
-Hooks allow executing behaviors associated with the performed operation. Each operation has its own hook, executed after interaction with the repository.
-
-Output interceptors act after the hook. Some can receive execution priority over other output interceptors.
+An error reported by a step does not prevent subsequent steps from being invoked. After all steps have been executed, if no status has been defined, the pipeline uses `200` as the default status.
 
 # 5. Features of default extensions
 
@@ -336,7 +446,6 @@ In `LOCAL` modes, any offsets provided do not alter the resulting time. `OFFSET`
 | --- | --- | --- | --- |
 | `min` | Number | `integer`, `decimal` | Defines the minimum allowed value. |
 | `max` | Number | `integer`, `decimal` | Defines the maximum allowed value. |
-| `not_null` | Boolean or omitted | All | Prevents the field from receiving a null value. When omitted, the default is `true`. |
 | `not_blank` | Boolean or omitted | `string` | Prevents empty values or values composed only of whitespace. When omitted, the default is `true`. |
 | `size` | Map | `string` | Restricts text size. The map accepts `min`, with the minimum size, and `max`, with the maximum size. Both receive numeric values. |
 | `regex` | String or map | `string` | Validates text using a regular expression. In map form, it receives `value`, containing the regular expression, and `message`, containing the error message. Both are strings. |
@@ -385,6 +494,101 @@ Examples:
     identifier:
       type: uuid
       default: auto::uuid
+      
+## 5.5. Resources
+
+Resources are named definitions declared in the schema. Each resource type defines its own configuration structure and behavior.
+
+### 5.5.1. CRUD
+
+The `CRUD` resource generates pipelines for the four CRUD operations, using the `CRUD` template.
+
+```yaml
+CRUD:
+  create:
+    CREATE: tasks
+  update:
+    UPDATE: tasks
+  find:
+    FIND: tasks
+  delete:
+    DELETE: tasks
+```
+
+Each operation accepts a map where each key defines a pipeline name (`pipeName`) and its value identifies the collection (`collectionName`).
+
+- `create`: generates one pipeline using the `CREATE` operation.
+- `update`: generates two pipelines, one using `query` and another using `id`.
+- `find`: generates two pipelines, one using `query` and another using `id`.
+- `delete`: generates two pipelines, one using `query` and another using `id`.
+
+For `update`, `find`, and `delete`, the pipeline using `id` receives the `_BY_ID` suffix in its name. Its generated step uses `by: id` and `not_found_error: true`.
+
+The generated steps follow the configuration and behavior described for the `CRUD` template.
+
+## 5.6. Templates
+
+Templates define the behavior provided by pipeline steps. Each template has its own configuration properties.
+
+### 5.6.1. CRUD
+
+The `CRUD` template provides steps for creating, finding, updating, and deleting records from a collection.
+
+```yaml
+steps:
+  - <step-name>:
+      use: CRUD
+      collection: tasks
+      operation: FIND
+      by: id
+      not_found_error: false
+```
+
+- `use`: identifies the template used by the step.
+- `collection`: identifies the collection used as the structural type for the generated step.
+- `operation`: operation to execute. Accepted values are:
+  - `CREATE`: creates a record.
+  - `FIND`: retrieves records.
+  - `UPDATE`: updates records.
+  - `DELETE`: deletes records.
+- `by`: determines how records are selected. Accepted values are `id` and `query`. This property is only available for `FIND`, `UPDATE`, and `DELETE`.
+- `not_found_error`: determines whether an error is raised when no record matching the specified identifier is found. It is only available when `by` is set to `id`. When omitted or set to `false`, a missing record produces an empty result instead of an error.
+
+**Notes:**
+- The template automatically configures the generated step's input and output using the specified collection as its structural type. Therefore, no separate input and output configuration is required for the step.
+- When `by` is set to `id`, the identifier must be available in the execution context under the `id` key. Defining it as a command variable is recommended.
+
+**Generated step behavior**
+
+| Operation | Input Body | Output body | Flow type | Status |
+|---|---|---|---|---|
+| `CREATE` | NORMAL | NORMAL | `UNI` | `201` |
+| `FIND` (`id`) | No content | | NORMAL | `UNI` | `200` |
+| `FIND` (`query`) | No content | No content | — | `200` |
+| `UPDATE` | UPDATE | NORMAL, except when `by` is `query` | `EITHER` | `200` |
+| `DELETE` | No content | No content | `UNI` | `204` |
+
+### 5.6.2. STATUS
+
+The `STATUS` template defines the status associated with a step's output.
+
+```yaml
+steps:
+  - <step-name>:
+      use: STATUS
+      status: 204
+      empty_status: 204
+      error_status: 200
+```
+
+- `use`: identifies the template used by the step.
+- `status`: status assigned to the resulting flow.
+- `empty_status`: status assigned when the incoming flow is empty.
+- `error_status`: status used when an error occurs. The original error is rethrown with the specified status.
+
+**Generated step behavior**
+
+The generated step declares `SAME` for both its input and output flow types, as well as for its body. It does not modify the incoming flow or its content; it only changes the associated status.
 
 # 6. Spring runtime
 
@@ -484,7 +688,19 @@ Example:
 
 # Reference
 
-## 1. Registries
+## Context
+
+| `GioscitoContext` | Configuration context for Gioscito, bringing together registries, registrations, and the repository. |
+| `BaseContext` | Base context shared by the context components. |
+| `SchemaParserContext` | Holds the registries of schema parsers and schema processing components. |
+| `ContentBuilderContext` | Holds the factory registries for content processing components. |
+| `FlowBuilderContext` | Holds the factory registries for components that make up the execution flow. |
+| `WithBaseContext` | Contract for setting a `BaseContext`. Applicable to all components in registries known to `GioscitoContext`. |
+| `WithSchemaParserContext` | Contract for setting a `SchemaParserContext`. Applicable to components in registries known to `SchemaParserContext`. |
+| `WithContentBuilderContext` | Contract for setting a `ContentBuilderContext`. Applicable to components in registries known to `ContentBuilderContext`, schema processing components, and components in registries related to the `default` property. |
+| `WithFlowBuilderContext` | Contract for setting a `FlowBuilderContext`. Applicable to components in registries known to `FlowBuilderContext`. |
+
+## 2. Registries
 
 | Resource | Description |
 |---|---|
@@ -492,7 +708,7 @@ Example:
 | `Registration` | Contract for registration specifications. Declares required classes through `requires()` and defines the registration process. |
 | `AbstractRegistration` | Base class for modules that implement one or more `Registration`. Provides dependency storage and helper methods to control the registration process. |
 
-## 2. Schema
+## 3. Schema
 
 The schema model, its elements, and interpretation mechanisms are defined by the following resources.
 
@@ -503,6 +719,7 @@ The schema model, its elements, and interpretation mechanisms are defined by the
 | `CollectionSchema` | Represents the definition of a collection. |
 | `StructSchema` | Represents the definition of a reusable structure. |
 | `ResourceSchema` | Represents the definition of a resource. |
+| `PipeSchema` | Represents the definition of a pipe. |
 | `FieldSchema` | Represents the definition of a field, including type, constraints, and properties. |
 | `FieldType` | Contract for field types. |
 | `ArrayType` | Represents a field type composed of array elements. |
@@ -511,6 +728,14 @@ The schema model, its elements, and interpretation mechanisms are defined by the
 | `FieldConstraint` | Contract for field constraints. |
 | `FieldProperty` | Contract for field properties. |
 | `ResourceProperty` | Contract for resource properties. |
+| `PipeInput` | Defines the pipe input configuration. |
+| `PipeOutput` | Defines the pipe output configuration. |
+| `PipeStep` | Contract for a pipe step. |
+| `PipeStepInput` | Defines the input configuration of a pipe step. |
+| `PipeStepOutput` | Defines the output configuration of a pipe step. |
+| `PipeStepProperty` | Contract for a pipe step property. |
+| `StepTemplate` | Contract for a template that creates a pipe step. |
+| `StepTemplateRegistry` | Receives `StepTemplate` |
 | `FieldTypeParser` | Contract for interpreting and creating `FieldType`. |
 | `FieldConstraintParser` | Contract for interpreting and creating `FieldConstraint`. |
 | `FieldPropertyParser` | Contract for interpreting and creating `FieldProperty`. |
@@ -523,13 +748,14 @@ The schema model, its elements, and interpretation mechanisms are defined by the
 | `ResourceComponentParserRegistration` | `Registration` that requires `ResourceComponentParserRegistry`. |
 | `ComponentTransformer` | Contract for schema component transformers. |
 | `ComponentValidator` | Contract for schema component validators. |
+| `PipeSchemaValidator` | Validates pipe schema components before pipeline validation. |
 | `PreValidator` | Annotation that identifies transformers executed before component validation. |
 | `ComponentTransformerRegistry` | Receives `ComponentTransformer`. |
 | `ComponentValidatorRegistry` | Receives `ComponentValidator`. |
 | `ComponentTransformerRegistration` | `Registration` that requires `ComponentTransformerRegistry`. |
 | `ComponentValidatorRegistration` | `Registration` that requires `ComponentValidatorRegistry`. |
 
-## 3. Content processing
+## 4. Content processing
 
 Content processing components are organized around `Content`, collection processors, and entities responsible for parsing, validation, and transformation.
 
@@ -558,14 +784,14 @@ Content processing components are organized around `Content`, collection process
 | `AttributeContentFactoryRegistry` | Receives `AttributeContentValidatorFactory` and `AttributeContentTransformerFactory`. |
 | `AttributeContentRegistration` | `Registration` that requires `AttributeContentFactoryRegistry`. |
 
-## 4. System fields
+## 5. System fields
 
 | Resource | Description |
 |---|---|
 | `SystemField` | Contract for defining reserved system fields. |
 | `IDField` | `SystemField` implementation that reserves the `id` field. |
 
-## 5. Execution flow
+## 6. Execution flow
 
 Resources related to operation execution, interception, filtering, data validation, and hook execution.
 
@@ -576,8 +802,13 @@ Resources related to operation execution, interception, filtering, data validati
 | `OutputMetadata` | Output metadata, containing headers. |
 | `ReactiveSingler` | Reactive contract to represent a single result. |
 | `ReactiveStream` | Reactive contract to represent a sequence of results. |
-| `CollectionOperationExecutor` | Executor of operations on collections. |
+| `PipeExecutor` | Responsible for executing a pipeline. |
+| `PipeStepChain` | Responsible for executing the step chain. |
+| `PipeStepExecutor` | Contract for creating the executor associated with a step. |
+| `PipeStepExecutorFactory` | Contract for creating a step executor. |
+| `PipeStepExecutorFactoryRegistry` | Receives `PipeStepExecutorFactory`. |
 | `CRUDRepository` | Contract for implementing persistence operations. |
+| `CRUDService` | Generic service for persistence operations. |
 | `InputInterceptor` | Contract for input interceptors. |
 | `OutputInterceptor` | Contract for output interceptors. |
 | `TopOutputInterceptor` | Output interceptor specification with elevated priority. |
