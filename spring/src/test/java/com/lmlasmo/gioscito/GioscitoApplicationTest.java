@@ -34,7 +34,7 @@ class GioscitoApplicationTest {
 	@Autowired
 	private WebTestClient testClient;
 	
-	@Autowired
+	@Autowired(required = false)
 	private ReactiveMongoTemplate template;
 	
 	@BeforeAll

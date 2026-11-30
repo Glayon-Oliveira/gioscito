@@ -5,6 +5,7 @@ import java.util.Map;
 
 import org.bson.Document;
 import org.bson.types.ObjectId;
+import org.springframework.context.annotation.Profile;
 import org.springframework.data.mongodb.core.FindAndModifyOptions;
 import org.springframework.data.mongodb.core.ReactiveMongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
@@ -25,6 +26,7 @@ import lombok.AllArgsConstructor;
 import lombok.NonNull;
 
 @Repository
+@Profile("!inMemoryData")
 @AllArgsConstructor
 public class MongoRepository implements CRUDRepository {
 	

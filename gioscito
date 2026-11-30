@@ -1,40 +1,91 @@
+
 #!/bin/sh
 
 set -eu
 
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+
 PROJECT_ROOT="$SCRIPT_DIR"
 
 MVNW="$PROJECT_ROOT/mvnw"
+
 JAR="$PROJECT_ROOT/spring/target/gioscito.jar"
 
-if [ ! -f "$MVNW" ]; then
-    echo "Error: Maven Wrapper not found: $MVNW" >&2
-    exit 1
+BUILD=false
+RUN_TESTS=false
+
+APP_ARGS=""
+
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        -b)
+            BUILD=true
+            ;;
+        -t)
+            RUN_TESTS=true
+            ;;
+        *)
+            APP_ARGS="$APP_ARGS
+$1"
+            ;;
+    esac
+
+    shift
+done
+
+if [ ! -f "$JAR" ]; then
+    BUILD=true
 fi
 
-if ! command -v java >/dev/null 2>&1; then
-    echo "Error: Java not found in PATH." >&2
-    exit 1
-fi
+if [ "$BUILD" = true ]; then
 
-if [ ! -x "$MVNW" ]; then
-    if ! chmod +x "$MVNW"; then
-        echo "Error: Unable to make the Maven Wrapper executable." >&2
+    if [ ! -f "$MVNW" ]; then
+        echo "Error: Maven Wrapper not found: $MVNW" >&2
         exit 1
+    fi
+
+    if ! command -v java >/dev/null 2>&1; then
+        echo "Error: Java not found in PATH." >&2
+        exit 1
+    fi
+
+    if [ ! -x "$MVNW" ]; then
+        if ! chmod +x "$MVNW"; then
+            echo "Error: Unable to make the Maven Wrapper executable." >&2
+            exit 1
+        fi
+    fi
+
+    echo "Building Gioscito..."
+
+    if [ "$RUN_TESTS" = true ]; then
+        "$MVNW" -f "$PROJECT_ROOT/pom.xml" -pl spring -am package
+    else
+        "$MVNW" -f "$PROJECT_ROOT/pom.xml" -pl spring -am package -DskipTests
+    fi
+
+else
+    if [ "$RUN_TESTS" = true ]; then
+        echo "Warning: -t has no effect when building is not required." >&2
     fi
 fi
 
-echo "Building Gioscito..."
-
-"$MVNW" -f "$PROJECT_ROOT/pom.xml" -pl spring -am package
-
 if [ ! -f "$JAR" ]; then
     echo "Error: Executable JAR not found: $JAR" >&2
-    echo "Check the Spring Boot packaging configuration." >&2
     exit 1
 fi
 
 echo "Starting Gioscito..."
 
-exec java -jar "$JAR" "$@"
+set --
+OLD_IFS="$IFS"
+IFS='
+'
+
+for ARG in $APP_ARGS; do
+    set -- "$@" "$ARG"
+done
+
+IFS="$OLD_IFS"
+
+exec java -jar "$JAR" --spring.profiles.active=inMemoryData "$@"

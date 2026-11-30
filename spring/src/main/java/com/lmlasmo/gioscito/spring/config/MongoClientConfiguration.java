@@ -5,11 +5,13 @@ import org.springframework.boot.mongodb.autoconfigure.MongoClientSettingsBuilder
 import org.springframework.boot.mongodb.autoconfigure.MongoProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 
 import jakarta.annotation.PostConstruct;
 import lombok.AllArgsConstructor;
 
 @Configuration
+@Profile("!inMemoryData")
 @AllArgsConstructor
 public class MongoClientConfiguration {
 

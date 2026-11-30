@@ -272,7 +272,7 @@ public class InMemoryCRUDRepository implements CRUDRepository {
 				}
 				
 				yield (field instanceof String str)
-					? Pattern.compile(Objects.toString(value)).matcher(str).matches()
+					? Pattern.compile(Objects.toString(value)).matcher(str).find()
 					: false;
 			}
 
@@ -530,21 +530,21 @@ public class InMemoryCRUDRepository implements CRUDRepository {
 		return map;
 	}
 
-	private <T> ReactiveSingler<T> singler(T value) {
+	protected <T> ReactiveSingler<T> singler(T value) {
 		return new SimpleReactiveBuilder().build(value);
 	}
 
-	private <T> ReactiveStream<T> stream(Iterable<T> values) {
+	protected <T> ReactiveStream<T> stream(Iterable<T> values) {
 		return new SimpleStreamBuilder().build(values);
 	}
 
 	@SuppressWarnings("unchecked")
-	private <T> ReactiveSingler<T> emptySingler() {
+	protected <T> ReactiveSingler<T> emptySingler() {
 		return new SimpleReactiveBuilder().empty().as(v -> (ReactiveSingler<T>) v);
 	}
 	
 	@SuppressWarnings("unchecked")
-	private <T> ReactiveStream<T> emptyStream() {
+	protected <T> ReactiveStream<T> emptyStream() {
 		return new SimpleStreamBuilder().empty().as(v -> (ReactiveStream<T>) v);
 	}
 
