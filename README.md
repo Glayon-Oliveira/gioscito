@@ -1,6 +1,6 @@
 # Gioscito
 
-Gioscito is a declarative CMS/framework developed in Java, based on the definition of schemas to structure data and provide CRUD operations. Its goal is to allow the definition of data structures through schemas, reducing the need to manually implement the components corresponding to each structure.
+Gioscito is a declarative CMS/framework developed in Java, based on schema definitions to structure data and configure its processing. Its goal is to allow the definition of data structures and processing workflows through schemas, reducing the need to manually implement the components responsible for handling each structure.
 
 The project was designed to keep the framework independent of the runtime. Currently, its runtime implementation uses Spring and MongoDB.
 
@@ -8,21 +8,17 @@ The project was designed to keep the framework independent of the runtime. Curre
 
 ## Overview
 
-Gioscito uses schemas to define the data structures handled by the application. From these definitions, the framework provides validation, transformation, and processing mechanisms used in executing CRUD operations.
+Gioscito uses schemas to define the data structures handled by the application. Based on these definitions, the framework provides validation, transformation, and processing mechanisms, which can be composed into pipelines to define how data is handled.
 
-Its architecture separates the framework's core contracts and mechanisms from default implementations and the runtime responsible for running the application.
+Its architecture separates the framework's core contracts and mechanisms from default implementations and the runtime responsible for executing pipelines.
 
 ## Architecture
 
 The project is organized into five modules:
 
-- **core:** contains the framework's core components, including the structures and contracts used in defining and processing schemas.
-- **core-flow:** contains the contracts and mechanisms related to operation processing flows.
-- **extension:** provides default implementations and features that complement the framework, including types, constraints, and properties.
-- **flow-extension:** provides default implementations and features that complement processing flows.
+- **core:** contains the framework's core components, including the structures and contracts used in defining and processing schemas and and mechanisms related to operation processing flows.
+- **common:** provides default implementations and features that complement the framework, including types, constraints, properties and templates.
 - **spring:** implements the Spring-based runtime, integrating the framework and its default implementations to run the application. This module uses MongoDB as the database.
-
-The `core` and `core-flow` modules constitute the framework itself. The `extension` and `flow-extension` modules provide implementations that extend its features, while `spring` provides the runtime currently used by the project.
 
 ## Requirements
 
@@ -49,24 +45,29 @@ The project provides two execution scripts:
 - `gioscito`: for Shell environments.
 - `gioscito.cmd`: for Windows environments.
 
-When using the scripts directly, it is necessary to configure the environment variables required by the runtime, including MongoDB connection information.
+Both scripts use the `inMemoryData` Spring profile by default, allowing the application to run without configuring an external database.
 
-Configuration example in Shell:
+The scripts support the following options:
 
-```sh
-export GIOSCITO_MONGODB_HOST=localhost
-export GIOSCITO_MONGODB_PORT=27017
-export GIOSCITO_MONGODB_USER=root
-export GIOSCITO_MONGODB_PASSWORD=root
-export GIOSCITO_MONGODB_DATABASE=gioscito
-export GIOSCITO_MONGODB_AUTHENTICATION_DATABASE=admin
-```
+| Option | Description |
+|---|---|
+| `-b` | Forces a new build before starting the application. |
+| `-t` | Runs tests during the build. Only takes effect when a build is performed. |
 
-The presented values are examples for a local environment and must be adjusted according to the MongoDB configuration. This list does not necessarily cover all variables required by the runtime.
+By default, the scripts look for the executable JAR at `spring/target/gioscito.jar`. If it is not found, a build is automatically performed without running tests.
 
-The `application.yaml` file of the `spring` module and the `docker-compose` file can also be consulted as references to identify available configurations and values defined for execution.
+Therefore:
 
-For detailed information about environment variables and configuration options, consult the gioscito manual.
+- With no options, an existing JAR is executed; otherwise, a build without tests is performed.
+- With `-b`, a new build is performed without tests.
+- With `-t`, tests are only run if a build is necessary.
+- With `-b -t`, a new build is performed with tests.
+
+Additional arguments are forwarded to the application.
+
+For alternative runtime configurations, environment variables and other settings may be required. The `application.yaml` file of the `spring` module and the `docker-compose` file can be consulted as references for available configurations.
+
+For detailed information about runtime environment variables and configuration options, consult the Gioscito manual.
 
 ## Documentation
 
